@@ -35,6 +35,10 @@ services:
     volumes:
       - wp_data:/var/www/html
       - ./uploads.ini:/usr/local/etc/php/conf.d/uploads.ini
+      - ./wp-content/plugins/ecommerceboys-store:/var/www/html/wp-content/plugins/ecommerceboys-store
+      - ./public:/var/www/html/catalogo
+      - ./admin:/var/www/html/control-operativo
+      - ./data:/var/www/html/data
 
   phpmyadmin:
     image: phpmyadmin:latest

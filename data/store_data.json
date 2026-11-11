@@ -1,0 +1,1410 @@
+{
+    "store": {
+        "name": "Tienda EcommerceBoys",
+        "slogan": "Tu tienda de barrio digital — Domicilios en menos de 45 min",
+        "whatsapp_phone": "573001234567",
+        "whatsapp_display": "+57 300 123 4567",
+        "nequi_phone": "3001234567",
+        "nequi_qr_url": "assets\/img\/nequi_qr_tienda.png",
+        "address": "Calle 64 # 43 - 28, Barrio Los Andes",
+        "city": "Barranquilla, Colombia",
+        "geo_lat": 10.9878,
+        "geo_lng": -74.7889,
+        "primary_radius_km": 1.5,
+        "secondary_radius_km": 2.5,
+        "loyverse_api_token": "loy_token_live_ecomboys_2026",
+        "loyverse_store_id": "STORE-BARRANQUILLA-01",
+        "packaging_cost_unit": 800,
+        "first_purchase_discount": 5000,
+        "first_purchase_min_order": 25000,
+        "points_ratio_cop": 1000
+    },
+    "couriers": [
+        {
+            "id": "courier-1",
+            "name": "Carlos Morales",
+            "phone": "573105550101",
+            "vehicle": "Motocicleta Yamaha YBR 125",
+            "plate": "XYZ-45E",
+            "active_deliveries": 1,
+            "status": "active",
+            "pin": "1101"
+        },
+        {
+            "id": "courier-2",
+            "name": "Andrés Rodríguez",
+            "phone": "573125550202",
+            "vehicle": "Motocicleta Boxer CT 100",
+            "plate": "ABC-12F",
+            "active_deliveries": 0,
+            "status": "active",
+            "pin": "2202"
+        },
+        {
+            "id": "courier-3",
+            "name": "Luisa Pérez",
+            "phone": "573145550303",
+            "vehicle": "Bicicleta Eléctrica de Carga",
+            "plate": "ECO-03",
+            "active_deliveries": 0,
+            "status": "active",
+            "pin": "3303"
+        }
+    ],
+    "shipping_zones": {
+        "primary": {
+            "name": "Zona Primaria (Radio ≤ 1.5 km)",
+            "max_time_min": 45,
+            "cost": 0,
+            "description": "Entrega express garantizada en 45 min o menos. ¡Envío GRATIS!",
+            "neighborhoods": [
+                "Los Andes",
+                "Boston",
+                "El Recreo",
+                "Modelo",
+                "Concepción",
+                "Montecristo"
+            ]
+        },
+        "secondary": {
+            "name": "Zona Secundaria (Radio 1.5 a 2.5 km)",
+            "max_time_min": 60,
+            "cost": 3000,
+            "description": "Tarifa plana de $3.000 COP. Tiempo estimado 45 a 60 min.",
+            "neighborhoods": [
+                "El Prado",
+                "Bellavista",
+                "San Francisco",
+                "Lucero",
+                "Rebolo",
+                "Alto Prado"
+            ]
+        }
+    },
+    "categories": [
+        {
+            "id": "combos",
+            "name": "Combos Familiares ⭐",
+            "badge": "Ahorro Especial"
+        },
+        {
+            "id": "abarrotes",
+            "name": "Abarrotes & Despensa",
+            "badge": "Canasta Familiar"
+        },
+        {
+            "id": "lacteos",
+            "name": "Lácteos & Huevos",
+            "badge": "Frescos"
+        },
+        {
+            "id": "bebidas",
+            "name": "Bebidas & Snacks",
+            "badge": "Frías & Snacks"
+        },
+        {
+            "id": "aseo",
+            "name": "Aseo & Limpieza",
+            "badge": "Hogar"
+        }
+    ],
+    "products": [
+        {
+            "id": "AREQUIPE-TRADICIONAL-COLANTA-VASO-250G",
+            "sku": "LAC-041",
+            "barcode": "7701899691436",
+            "name": "Arequipe Tradicional Colanta Vaso 250g",
+            "category": "lacteos",
+            "brand": "Colanta",
+            "price": 5800,
+            "counter_price": 5800,
+            "stock": 40,
+            "unit": "Vaso plástico 250g",
+            "weight_volume": "250g neto",
+            "storage_condition": "Conservar refrigerado una vez abierto.",
+            "origin": "Antioquia, Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80",
+            "description": "Dulce de leche colombiano espeso y cremoso para untar en galletas, obleas y postres.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "COMBO-DESAYUNO",
+            "sku": "COMBO-001",
+            "barcode": "7701001000018",
+            "name": "Combo Desayuno Familiar",
+            "category": "combos",
+            "brand": "Tienda Selección",
+            "price": 28500,
+            "counter_price": 28500,
+            "original_price": 33200,
+            "savings_amount": 4700,
+            "savings_pct": 14,
+            "is_combo": true,
+            "combo_items": [
+                "Huevos AA Canasta x30 unid.",
+                "Leche Entera Colanta 1L x2",
+                "Pan Tajado Bimbo Grande 600g",
+                "Café Sello Rojo 250g"
+            ],
+            "stock": 35,
+            "unit": "Combo 4 productos",
+            "weight_volume": "4.2 kg aprox.",
+            "storage_condition": "Mantener lácteos en refrigeración entre 2°C y 6°C.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=600&q=80",
+            "description": "Todo lo indispensable para los desayunos de la semana con un ahorro garantizado de $4.700 COP frente a compras individuales.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "COMBO-ALMUERZO",
+            "sku": "COMBO-002",
+            "barcode": "7701001000025",
+            "name": "Combo Almuerzo Casero Completo",
+            "category": "combos",
+            "brand": "Tienda Selección",
+            "price": 34900,
+            "counter_price": 34900,
+            "original_price": 41000,
+            "savings_amount": 6100,
+            "savings_pct": 15,
+            "is_combo": true,
+            "combo_items": [
+                "Arroz Diana 5kg",
+                "Aceite Gourmet Familiar 1000ml",
+                "Lentejas Selectas 500g x2",
+                "Atún Van Camp's en Agua x2",
+                "Sal Refinada 1kg"
+            ],
+            "stock": 30,
+            "unit": "Combo 5 productos",
+            "weight_volume": "8.3 kg aprox.",
+            "storage_condition": "Conservar en lugar fresco, seco y protegido de la luz solar.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80",
+            "description": "Base completa de almuerzos para 4 personas con víveres seleccionados de primera calidad y $6.100 COP de ahorro.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "COMBO-ASEO",
+            "sku": "COMBO-003",
+            "barcode": "7701001000032",
+            "name": "Combo Aseo Hogar Impecable",
+            "category": "combos",
+            "brand": "Tienda Selección",
+            "price": 24500,
+            "counter_price": 24500,
+            "original_price": 29800,
+            "savings_amount": 5300,
+            "savings_pct": 18,
+            "is_combo": true,
+            "combo_items": [
+                "Detergente Fab Polvo 2kg",
+                "Limpido Clorox 1000ml",
+                "Suavitel Fresco Aroma 850ml",
+                "Jabón Axion Lavaplatos 450g",
+                "Esponjas Multiusos x3"
+            ],
+            "stock": 40,
+            "unit": "Combo 5 productos",
+            "weight_volume": "4.5 kg aprox.",
+            "storage_condition": "Mantener cerrado en lugar ventilado fuera del alcance de niños.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=600&q=80",
+            "description": "Kit de limpieza quincenal para mantener tu hogar desinfectado y perfumado al mejor precio barrial.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "COMBO-PARRILLERO",
+            "sku": "COMBO-004",
+            "barcode": "7701001000049",
+            "name": "Combo Picada & Asado Vecinal",
+            "category": "combos",
+            "brand": "Tienda Selección",
+            "price": 42000,
+            "counter_price": 42000,
+            "original_price": 49500,
+            "savings_amount": 7500,
+            "savings_pct": 15,
+            "is_combo": true,
+            "combo_items": [
+                "Cerveza Águila Six-Pack Lata",
+                "Gaseosa Coca-Cola 1.5L",
+                "Papas Margarita Pollo x2",
+                "Trociscos Frito-Lay 110g",
+                "Queso Costeño 500g"
+            ],
+            "stock": 30,
+            "unit": "Combo Fin de Semana",
+            "weight_volume": "5.0 kg aprox.",
+            "storage_condition": "Mantener bebidas frías antes del consumo.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80",
+            "description": "El combo ideal para disfrutar el fin de semana con amigos o en familia, con snacks, queso fresco y bebidas heladas.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "COMBO-LONCHERA",
+            "sku": "COMBO-005",
+            "barcode": "7701001000056",
+            "name": "Combo Merienda & Lonchera Escolar",
+            "category": "combos",
+            "brand": "Tienda Selección",
+            "price": 21900,
+            "counter_price": 21900,
+            "original_price": 26000,
+            "savings_amount": 4100,
+            "savings_pct": 16,
+            "is_combo": true,
+            "combo_items": [
+                "Pan Tajado Bimbo 600g",
+                "Yogur Alpina Fresa 1L",
+                "Jugo Hit Mora 1.5L",
+                "Mantequilla Colanta 250g"
+            ],
+            "stock": 35,
+            "unit": "Combo Infantil",
+            "weight_volume": "3.6 kg aprox.",
+            "storage_condition": "Conservar lácteos bajo refrigeración constante.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1577401239170-897942555fb3?auto=format&fit=crop&w=600&q=80",
+            "description": "Snacks nutritivos y meriendas escolares para toda la semana escolar de los niños sin gastar de más.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "ARROZ-DIANA-5KG",
+            "sku": "AB-001",
+            "barcode": "7702001001015",
+            "name": "Arroz Diana Blanco Grano Largo 5kg",
+            "category": "abarrotes",
+            "brand": "Diana",
+            "price": 21500,
+            "counter_price": 21500,
+            "stock": 60,
+            "unit": "Bolsa 5kg",
+            "weight_volume": "5000g neto",
+            "storage_condition": "Almacenar en lugar seco, fresco y libre de humedad.",
+            "origin": "Tolima \/ Huila, Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80",
+            "description": "Arroz blanco de grano largo seleccionado, rendidor, blanco y no se pega en la cocción. Alimento básico enriquecido con vitaminas.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "ACEITE-GOURMET-1L",
+            "sku": "AB-002",
+            "barcode": "7702001001022",
+            "name": "Aceite Vegetal Gourmet Familiar 1000ml",
+            "category": "abarrotes",
+            "brand": "Gourmet",
+            "price": 11800,
+            "counter_price": 11800,
+            "stock": 50,
+            "unit": "Botella 1000ml",
+            "weight_volume": "1000ml neto",
+            "storage_condition": "Conservar a temperatura ambiente protegido de la luz directa.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80",
+            "description": "Aceite vegetal premium 100% puro con cero grasas trans, ideal para freír crocante, saltear y aderezar ensaladas.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "PAN-TAJADO-BIMBO",
+            "sku": "AB-003",
+            "barcode": "7702001001039",
+            "name": "Pan Tajado Blanco Bimbo Tradicional 600g",
+            "category": "abarrotes",
+            "brand": "Bimbo",
+            "price": 6800,
+            "counter_price": 6800,
+            "stock": 40,
+            "unit": "Empaque 600g",
+            "weight_volume": "600g (aprox. 22 rebanadas)",
+            "storage_condition": "Mantener la bolsa sellada en lugar fresco y seco.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80",
+            "description": "Pan tajado fresco, suave y nutritivo, fortificado con hierro, calcio y vitaminas del complejo B. Perfecto para sándwiches y tostadas.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "CAFE-SELLO-ROJO-250G",
+            "sku": "AB-004",
+            "barcode": "7702001001046",
+            "name": "Café Tradicional Sello Rojo Tostión Media 250g",
+            "category": "abarrotes",
+            "brand": "Sello Rojo",
+            "price": 7200,
+            "counter_price": 7200,
+            "stock": 45,
+            "unit": "Paquete 250g",
+            "weight_volume": "250g molido",
+            "storage_condition": "Una vez abierto, guardar en recipiente hermético en lugar oscuro.",
+            "origin": "Eje Cafetero, Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80",
+            "description": "Café molido colombiano 100% puro de tostión y molienda media, con aroma penetrante y cuerpo balanceado para despertar con energía.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "AZUCAR-MANUELITA-25KG",
+            "sku": "AB-005",
+            "barcode": "7702001001053",
+            "name": "Azúcar Blanca Refinada Manuelita 2.5kg",
+            "category": "abarrotes",
+            "brand": "Manuelita",
+            "price": 10900,
+            "counter_price": 10900,
+            "stock": 50,
+            "unit": "Bolsa 2.5kg",
+            "weight_volume": "2500g neto",
+            "storage_condition": "Mantener en sitio seco y cerrado.",
+            "origin": "Valle del Cauca, Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=600&q=80",
+            "description": "Azúcar blanca refinada de alta pureza obtenida de la caña de azúcar colombiana, ideal para endulzar jugos, café y repostería.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "SAL-REFISAL-1KG",
+            "sku": "AB-006",
+            "barcode": "7702001001060",
+            "name": "Sal Marina Refinada Yodada Refisal 1kg",
+            "category": "abarrotes",
+            "brand": "Refisal",
+            "price": 2400,
+            "counter_price": 2400,
+            "stock": 70,
+            "unit": "Bolsa 1kg",
+            "weight_volume": "1000g",
+            "storage_condition": "Conservar en ambiente seco.",
+            "origin": "Manaure \/ Zipaquirá, Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1518110903417-64010377e8a9?auto=format&fit=crop&w=600&q=80",
+            "description": "Sal marina de flujo libre enriquecida con yodo y flúor, esencial para sazonar todas las comidas caseras.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "LENTEJAS-DIANA-500G",
+            "sku": "AB-007",
+            "barcode": "7702001001077",
+            "name": "Lentejas Seleccionadas Diana Grano Entero 500g",
+            "category": "abarrotes",
+            "brand": "Diana",
+            "price": 4100,
+            "counter_price": 4100,
+            "stock": 45,
+            "unit": "Bolsa 500g",
+            "weight_volume": "500g neto",
+            "storage_condition": "Guardar en alacena seca.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1543339308-43e59d6b73a6?auto=format&fit=crop&w=600&q=80",
+            "description": "Lentejas seleccionadas de grano parejo y cocción rápida, ricas en hierro vegetal, fibra y proteína para un almuerzo rendidor.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "FRIJOL-CARGAMANTO-500G",
+            "sku": "AB-008",
+            "barcode": "7702001001084",
+            "name": "Fríjol Cargamanto Rojo Seleccionado Diana 500g",
+            "category": "abarrotes",
+            "brand": "Diana",
+            "price": 6500,
+            "counter_price": 6500,
+            "stock": 35,
+            "unit": "Bolsa 500g",
+            "weight_volume": "500g neto",
+            "storage_condition": "Mantener fresco y en bolsa cerrada.",
+            "origin": "Antioquia, Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1551462147-37885acc36f1?auto=format&fit=crop&w=600&q=80",
+            "description": "Auténtico fríjol cargamanto rojo de grano grueso y caldo espeso, indispensable para bandejas paisas y sopas caseras.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "HARINA-PAN-1KG",
+            "sku": "AB-009",
+            "barcode": "7702001001091",
+            "name": "Harina de Maíz Blanco Harina P.A.N. 1kg",
+            "category": "abarrotes",
+            "brand": "P.A.N.",
+            "price": 4800,
+            "counter_price": 4800,
+            "stock": 65,
+            "unit": "Paquete 1kg",
+            "weight_volume": "1000g neto",
+            "storage_condition": "Almacenar en lugar seco y limpio.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&w=600&q=80",
+            "description": "Harina de maíz blanco precocida 100% pura, líder tradicional para hacer las arepas más suaves, crujientes y deliciosas.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "PASTAS-DORIA-500G",
+            "sku": "AB-010",
+            "barcode": "7702001001107",
+            "name": "Spaghetti Tradicional Pastas Doria con Nutrivit 500g",
+            "category": "abarrotes",
+            "brand": "Doria",
+            "price": 3900,
+            "counter_price": 3900,
+            "stock": 55,
+            "unit": "Paquete 500g",
+            "weight_volume": "500g",
+            "storage_condition": "Mantener en alacena a temperatura ambiente.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1612927601601-6638404737ce?auto=format&fit=crop&w=600&q=80",
+            "description": "Pasta de sémola de trigo fortificada con vitaminas Nutrivit, no se pasa de punto y acompaña perfectamente salsas y carnes.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "ATUN-VAN-CAMPS-160G",
+            "sku": "AB-011",
+            "barcode": "7702001001114",
+            "name": "Atún Lomitos en Aceite de Girasol Van Camp's 160g",
+            "category": "abarrotes",
+            "brand": "Van Camp's",
+            "price": 6900,
+            "counter_price": 6900,
+            "stock": 50,
+            "unit": "Lata abre fácil 160g",
+            "weight_volume": "160g masa drenada 120g",
+            "storage_condition": "Mantener cerrado a temperatura ambiente. Una vez abierto refrigerar.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1544943910-4c1dc44aab44?auto=format&fit=crop&w=600&q=80",
+            "description": "Lomitos compactos de atún aleta amarilla en aceite vegetal con alto contenido de omega 3 y proteína natural lista para servir.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "SALSA-FRUCO-400G",
+            "sku": "AB-012",
+            "barcode": "7702001001121",
+            "name": "Salsa de Tomate Fruco Tradicional Doypack 400g",
+            "category": "abarrotes",
+            "brand": "Fruco",
+            "price": 5200,
+            "counter_price": 5200,
+            "stock": 45,
+            "unit": "Doypack con tapa 400g",
+            "weight_volume": "400g",
+            "storage_condition": "Refrigerar después de abrir.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=600&q=80",
+            "description": "Auténtica salsa de tomate elaborada con tomates madurados al sol, textura espesa e inconfundible sabor para perros, hamburguesas y papas.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "MAYONESA-FRUCO-380G",
+            "sku": "AB-013",
+            "barcode": "7702001001138",
+            "name": "Mayonesa Fruco con Jugo de Limón Doypack 380g",
+            "category": "abarrotes",
+            "brand": "Fruco",
+            "price": 6400,
+            "counter_price": 6400,
+            "stock": 35,
+            "unit": "Doypack 380g",
+            "weight_volume": "380g",
+            "storage_condition": "Una vez abierto conservar en la nevera.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80",
+            "description": "Cremosa mayonesa tradicional preparada con huevos pasteurizados y un toque justo de limón para realzar ensaladas y sándwiches.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "PANELA-TREBOL-1KG",
+            "sku": "AB-014",
+            "barcode": "7702001001145",
+            "name": "Panela Redonda 100% Caña de Azúcar El Trébol 1000g",
+            "category": "abarrotes",
+            "brand": "El Trébol",
+            "price": 4600,
+            "counter_price": 4600,
+            "stock": 40,
+            "unit": "Bloque 1000g",
+            "weight_volume": "1000g",
+            "storage_condition": "Guardar en sitio seco y fresco.",
+            "origin": "Santander, Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80",
+            "description": "Panela natural de trapiche artesanal sin químicos añadidos, perfecta para preparar aguapanela fría con limón o caliente con queso.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "CHOCOLATE-CORONA-500G",
+            "sku": "AB-015",
+            "barcode": "7702001001152",
+            "name": "Chocolate Tradicional de Mesa Corona Pastillas 500g",
+            "category": "abarrotes",
+            "brand": "Corona",
+            "price": 8200,
+            "counter_price": 8200,
+            "stock": 45,
+            "unit": "Paquete 500g (16 pastillas)",
+            "weight_volume": "500g neto",
+            "storage_condition": "Mantener en lugar fresco alejado de fuentes de calor.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=600&q=80",
+            "description": "El clásico chocolate espumoso colombiano para preparar en chocolotera y batir con molinillo para el desayuno o la cena.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "HUEVOS-AA-30",
+            "sku": "LAC-001",
+            "barcode": "7703001001014",
+            "name": "Panal de Huevos Rojos de Granja Tamaño AA x30 Unidades",
+            "category": "lacteos",
+            "brand": "Granja Santa Anita",
+            "price": 17500,
+            "counter_price": 17500,
+            "stock": 40,
+            "unit": "Canasta x30",
+            "weight_volume": "1800g aprox.",
+            "storage_condition": "Conservar en lugar fresco o en bandeja de refrigerador.",
+            "origin": "Valle \/ Santander, Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=600&q=80",
+            "description": "Huevos rojos frescos tamaño AA garantizados, yema amarilla firme y alto aporte de proteína para desayunos nutritivos.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "LECHE-COLANTA-1L",
+            "sku": "LAC-002",
+            "barcode": "7703001001021",
+            "name": "Leche Entera Colanta Pasteurizada Homogeneizada 1L",
+            "category": "lacteos",
+            "brand": "Colanta",
+            "price": 4600,
+            "counter_price": 4600,
+            "stock": 80,
+            "unit": "Bolsa 1000ml",
+            "weight_volume": "1000ml",
+            "storage_condition": "Mantener refrigerada entre 2°C y 4°C.",
+            "origin": "Antioquia, Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80",
+            "description": "Leche entera 100% de vaca pasteurizada, con toda la crema, calcio y vitaminas A y D para la alimentación de la familia.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "QUESO-COSTENO-500G",
+            "sku": "LAC-003",
+            "barcode": "7703001001038",
+            "name": "Queso Costeño Duro Tradicional Para Rallar 500g",
+            "category": "lacteos",
+            "brand": "Lácteos del Caribe",
+            "price": 13900,
+            "counter_price": 13900,
+            "stock": 35,
+            "unit": "Bloque empacado al vacío 500g",
+            "weight_volume": "500g neto",
+            "storage_condition": "Refrigerar inmediatamente entre 2°C y 6°C.",
+            "origin": "Córdoba \/ Cesar, Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=600&q=80",
+            "description": "Auténtico queso costeño fresco con el punto exacto de sal y consistencia firme, perfecto para rallar sobre arepas, patacones y bollos.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "MANTEQUILLA-COLANTA-250G",
+            "sku": "LAC-004",
+            "barcode": "7703001001045",
+            "name": "Mantequilla con Sal Tradicional Colanta Barra 250g",
+            "category": "lacteos",
+            "brand": "Colanta",
+            "price": 7600,
+            "counter_price": 7600,
+            "stock": 30,
+            "unit": "Barra 250g",
+            "weight_volume": "250g",
+            "storage_condition": "Refrigerar entre 2°C y 6°C.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=600&q=80",
+            "description": "Mantequilla pura de crema de leche fresca con un toque de sal marina, textura untable y sabor suave y natural.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "YOGUR-ALPINA-1000G",
+            "sku": "LAC-005",
+            "barcode": "7703001001052",
+            "name": "Yogur Entero con Dulce Sabor Fresa Alpina Garrafa 1000g",
+            "category": "lacteos",
+            "brand": "Alpina",
+            "price": 8900,
+            "counter_price": 8900,
+            "stock": 35,
+            "unit": "Garrafa plástica 1000g",
+            "weight_volume": "1000g neto",
+            "storage_condition": "Consérvese refrigerado.",
+            "origin": "Cundinamarca, Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=600&q=80",
+            "description": "Yogur cremoso enriquecido con probióticos y trozos de fresa natural, ideal para desayunos y loncheras saludables.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "CREMA-ALQUERIA-200G",
+            "sku": "LAC-006",
+            "barcode": "7703001001069",
+            "name": "Crema de Leche Espesa Alquería Tetra Pack 200g",
+            "category": "lacteos",
+            "brand": "Alquería",
+            "price": 3900,
+            "counter_price": 3900,
+            "stock": 40,
+            "unit": "Tetra Pack 200g",
+            "weight_volume": "200g",
+            "storage_condition": "Una vez abierto consumir en el menor tiempo y refrigerar.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80",
+            "description": "Crema de leche ultrapasteurizada de consistencia espesa, óptima para batir chantilly, pastas y postres caseros.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "QUESITO-COLANTA-400G",
+            "sku": "LAC-007",
+            "barcode": "7703001001076",
+            "name": "Quesito Antioqueño Fresco Pasteurizado Colanta 400g",
+            "category": "lacteos",
+            "brand": "Colanta",
+            "price": 9800,
+            "counter_price": 9800,
+            "stock": 30,
+            "unit": "Empaque al vacío 400g",
+            "weight_volume": "400g",
+            "storage_condition": "Mantener refrigerado entre 2°C y 4°C.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1624806992066-5ffcf7ca186b?auto=format&fit=crop&w=600&q=80",
+            "description": "Queso fresco bajo en sal, suave y cremoso para untar en arepas calientes o consumir directamente como pasabocas.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "AGUA-BRISA-5L",
+            "sku": "BEB-001",
+            "barcode": "7704001001013",
+            "name": "Agua Pura Brisa Sin Gas Bidón Retráctil 5 Litros",
+            "category": "bebidas",
+            "brand": "Brisa",
+            "price": 6500,
+            "counter_price": 6500,
+            "stock": 45,
+            "unit": "Garrafa 5 Litros",
+            "weight_volume": "5000ml",
+            "storage_condition": "Almacenar en lugar limpio y fresco protegido de olores fuertes.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1548839140-29a749e1bc4e?auto=format&fit=crop&w=600&q=80",
+            "description": "Agua tratada de manantial 100% pura y ligera, con mineralización equilibrada para la hidratación diaria del hogar.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "COCA-COLA-15L",
+            "sku": "BEB-002",
+            "barcode": "7704001001020",
+            "name": "Gaseosa Coca-Cola Sabor Original Botella PET 1.5L",
+            "category": "bebidas",
+            "brand": "Coca-Cola",
+            "price": 5400,
+            "counter_price": 5400,
+            "stock": 50,
+            "unit": "Botella no retornable 1.5L",
+            "weight_volume": "1500ml",
+            "storage_condition": "Servir fría para una mejor experiencia.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=600&q=80",
+            "description": "La gaseosa favorita del mundo con su sabor original inconfundible y burbujas refrescantes para acompañar cualquier comida.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "COLOMBIANA-15L",
+            "sku": "BEB-003",
+            "barcode": "7704001001037",
+            "name": "Gaseosa La Nuestra Colombiana Postobón Botella 1.5L",
+            "category": "bebidas",
+            "brand": "Postobón",
+            "price": 4700,
+            "counter_price": 4700,
+            "stock": 45,
+            "unit": "Botella PET 1.5L",
+            "weight_volume": "1500ml",
+            "storage_condition": "Mantener refrigerada o con hielo.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=600&q=80",
+            "description": "Gaseosa típica sabor a nuez de cola y chicle, tradicional para acompañar empanadas, asados y almuerzos familiares.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "HIT-MORA-15L",
+            "sku": "BEB-004",
+            "barcode": "7704001001044",
+            "name": "Jugo de Fruta Hit Sabor a Mora Botella Familiar 1.5L",
+            "category": "bebidas",
+            "brand": "Hit",
+            "price": 4900,
+            "counter_price": 4900,
+            "stock": 35,
+            "unit": "Botella 1.5L",
+            "weight_volume": "1500ml",
+            "storage_condition": "Agitar antes de consumir. Refrigerar una vez abierto.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1621506289937-a8e4df240d0b?auto=format&fit=crop&w=600&q=80",
+            "description": "Bebida refrescante con pulpa de mora natural pasteurizada y fortificada con vitaminas C y E.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "PAPAS-MARGARITA-FAMILIAR",
+            "sku": "BEB-005",
+            "barcode": "7704001001051",
+            "name": "Papas Fritas Onduladas Margarita Sabor a Pollo 115g",
+            "category": "bebidas",
+            "brand": "Margarita",
+            "price": 4900,
+            "counter_price": 4900,
+            "stock": 40,
+            "unit": "Bolsa familiar 115g",
+            "weight_volume": "115g",
+            "storage_condition": "Conservar la bolsa cerrada para preservar la textura crocante.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=600&q=80",
+            "description": "Papas 100% cultivadas por campesinos colombianos, fritas al punto exacto con el sazón legendario a pollo asado.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "TROCISCOS-110G",
+            "sku": "BEB-006",
+            "barcode": "7704001001068",
+            "name": "Pasabocas de Maíz Trociscos Frito-Lay Queso Picante 110g",
+            "category": "bebidas",
+            "brand": "Frito-Lay",
+            "price": 4200,
+            "counter_price": 4200,
+            "stock": 35,
+            "unit": "Bolsa 110g",
+            "weight_volume": "110g",
+            "storage_condition": "Mantener en lugar seco y fresco.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=600&q=80",
+            "description": "Crocantes rollitos de maíz horneados con intenso sabor a queso picante para compartir en cualquier momento.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "CERVEZA-AGUILA-6X",
+            "sku": "BEB-007",
+            "barcode": "7704001001075",
+            "name": "Cerveza Águila Original Rubia Six-Pack Lata 330ml",
+            "category": "bebidas",
+            "brand": "Bavaria",
+            "price": 16800,
+            "counter_price": 16800,
+            "stock": 40,
+            "unit": "Six-pack 6 latas de 330ml",
+            "weight_volume": "1980ml (4.0% Alc. Vol.)",
+            "storage_condition": "Consumir bien fría.",
+            "origin": "Barranquilla, Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1608270116668-5e8869c3a372?auto=format&fit=crop&w=600&q=80",
+            "description": "La cerveza consentida de Barranquilla, suave, dorada y refrescante para combatir el calor costeño. Prohibido el expendio a menores de edad.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "DETERGENTE-FAB-2KG",
+            "sku": "ASEO-001",
+            "barcode": "7705001001012",
+            "name": "Detergente en Polvo Activo Fab Bicarbonato Floral 2kg",
+            "category": "aseo",
+            "brand": "Fab",
+            "price": 14200,
+            "counter_price": 14200,
+            "stock": 40,
+            "unit": "Bolsa 2kg",
+            "weight_volume": "2000g",
+            "storage_condition": "Mantener cerrado en lugar ventilado.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=600&q=80",
+            "description": "Poder activo con partículas de bicarbonato para remover grasa y manchas rebeldes dejando un aroma floral duradero.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "LIMPIDO-CLOROX-1L",
+            "sku": "ASEO-002",
+            "barcode": "7705001001029",
+            "name": "Blanqueador Desinfectante Líquido Clorox Triple Acción 1000ml",
+            "category": "aseo",
+            "brand": "Clorox",
+            "price": 4900,
+            "counter_price": 4900,
+            "stock": 50,
+            "unit": "Botella con tapa de seguridad 1000ml",
+            "weight_volume": "1000ml",
+            "storage_condition": "Mantener vertical en lugar fresco y fuera del alcance de niños.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1584813470613-5b1c1cad3d69?auto=format&fit=crop&w=600&q=80",
+            "description": "Elimina el 99.9% de bacterias, hongos y virus en baños, pisos y superficies de cocina, desmanchando ropa blanca.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "SUAVITEL-850ML",
+            "sku": "ASEO-003",
+            "barcode": "7705001001036",
+            "name": "Suavizante de Telas Suavitel Aroma Fresco Manantial 850ml",
+            "category": "aseo",
+            "brand": "Suavitel",
+            "price": 7800,
+            "counter_price": 7800,
+            "stock": 35,
+            "unit": "Botella 850ml",
+            "weight_volume": "850ml",
+            "storage_condition": "Guardar a temperatura ambiente.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=600&q=80",
+            "description": "Protección de fibras, planchado más rápido y fragancia que dura semanas con cápsulas de liberación prolongada.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "JABON-AXION-450ML",
+            "sku": "ASEO-004",
+            "barcode": "7705001001043",
+            "name": "Lavaplatos Líquido Concentrado Axion Poder Limón 450ml",
+            "category": "aseo",
+            "brand": "Axion",
+            "price": 6200,
+            "counter_price": 6200,
+            "stock": 45,
+            "unit": "Botella dosificadora 450ml",
+            "weight_volume": "450ml",
+            "storage_condition": "Mantener cerrado cerca del fregadero.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=600&q=80",
+            "description": "Arrancagrasa instantáneo 100% efectivo incluso en agua fría con espuma rendidora y aroma fresco a limón.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "PAPEL-FAMILIA-4X",
+            "sku": "ASEO-005",
+            "barcode": "7705001001050",
+            "name": "Papel Higiénico Familia Acolchamax Mega Rollo x4 Unidades",
+            "category": "aseo",
+            "brand": "Familia",
+            "price": 8900,
+            "counter_price": 8900,
+            "stock": 55,
+            "unit": "Paquete x4 rollos",
+            "weight_volume": "4 rollos triple hoja",
+            "storage_condition": "Guardar en lugar seco.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1584556812952-905ffd0c611a?auto=format&fit=crop&w=600&q=80",
+            "description": "Triple hoja acolchada extra suave y resistente que rinde más y cuida la piel de toda la familia.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        },
+        {
+            "id": "JABON-PROTEX-3X",
+            "sku": "ASEO-006",
+            "barcode": "7705001001067",
+            "name": "Jabón en Barra Antibacterial Protex Avena Pack x3 de 110g",
+            "category": "aseo",
+            "brand": "Protex",
+            "price": 9500,
+            "counter_price": 9500,
+            "stock": 40,
+            "unit": "Pack x3 barras de 110g",
+            "weight_volume": "330g total",
+            "storage_condition": "Conservar seco en jabonera.",
+            "origin": "Colombia",
+            "image": "https:\/\/images.unsplash.com\/photo-1600857544200-b2f666a9a2ec?auto=format&fit=crop&w=600&q=80",
+            "description": "Protección antibacterial natural contra el 99.9% de bacterias con extracto de avena para humectar la piel.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible",
+                "badge_class": "badge-success",
+                "purchasable": true
+            }
+        }
+    ],
+    "sample_orders": [
+        {
+            "id": "EB-2611-001",
+            "timestamp": "2026-11-10T17:15:00-05:00",
+            "customer_name": "Mariana Gómez",
+            "customer_phone": "573012345678",
+            "zone": "primary",
+            "neighborhood": "Los Andes",
+            "address": "Carrera 27 # 61 - 15, Apto 302",
+            "notes": "Timbre no sirve, favor golpear reja blanca",
+            "items": [
+                {
+                    "id": "COMBO-DESAYUNO",
+                    "name": "Combo Desayuno Familiar",
+                    "qty": 1,
+                    "price": 28500
+                },
+                {
+                    "id": "QUESO-COSTENO-500G",
+                    "name": "Queso Costeño Duro 500g",
+                    "qty": 1,
+                    "price": 13900
+                }
+            ],
+            "subtotal": 42400,
+            "shipping_fee": 0,
+            "discount": 5000,
+            "coupon_applied": "PRIMERACOMPRA5K",
+            "total": 37400,
+            "packaging_cost": 800,
+            "payment_method": "efectivo",
+            "payment_details": {
+                "paying_with": 50000,
+                "change_due": 12600
+            },
+            "status": "out_for_delivery",
+            "courier_id": "courier-1",
+            "courier_name": "Carlos Morales",
+            "elapsed_minutes": 22,
+            "target_minutes": 45,
+            "payment_reconciled": false
+        },
+        {
+            "id": "EB-2611-002",
+            "timestamp": "2026-11-10T17:40:00-05:00",
+            "customer_name": "Jorge Luis Restrepo",
+            "customer_phone": "573159876543",
+            "zone": "secondary",
+            "neighborhood": "El Prado",
+            "address": "Calle 58 # 54 - 30",
+            "notes": "Dejar en portería con el celador Juan",
+            "items": [
+                {
+                    "id": "COMBO-ALMUERZO",
+                    "name": "Combo Almuerzo Casero Completo",
+                    "qty": 1,
+                    "price": 34900
+                },
+                {
+                    "id": "AGUA-BRISA-5L",
+                    "name": "Agua Pura Brisa 5L",
+                    "qty": 2,
+                    "price": 6500
+                }
+            ],
+            "subtotal": 47900,
+            "shipping_fee": 3000,
+            "discount": 0,
+            "coupon_applied": null,
+            "total": 50900,
+            "packaging_cost": 800,
+            "payment_method": "nequi",
+            "payment_details": {
+                "nequi_phone": "3001234567",
+                "reference_confirmed": "NQ-88912"
+            },
+            "status": "in_preparation",
+            "courier_id": null,
+            "courier_name": null,
+            "elapsed_minutes": 8,
+            "target_minutes": 60,
+            "payment_reconciled": true
+        },
+        {
+            "id": "EB-2611-003",
+            "timestamp": "2026-11-10T16:05:00-05:00",
+            "customer_name": "Claudia Mendoza",
+            "customer_phone": "573187654321",
+            "zone": "primary",
+            "neighborhood": "Boston",
+            "address": "Carrera 44 # 55 - 12",
+            "notes": "Casa esquina de reja negra",
+            "items": [
+                {
+                    "id": "COMBO-ASEO",
+                    "name": "Combo Aseo Hogar Impecable",
+                    "qty": 1,
+                    "price": 24500
+                },
+                {
+                    "id": "DETERGENTE-FAB-2KG",
+                    "name": "Detergente en Polvo Fab 2kg",
+                    "qty": 1,
+                    "price": 14200
+                }
+            ],
+            "subtotal": 38700,
+            "shipping_fee": 0,
+            "discount": 0,
+            "coupon_applied": null,
+            "total": 38700,
+            "packaging_cost": 800,
+            "payment_method": "efectivo",
+            "payment_details": {
+                "paying_with": 40000,
+                "change_due": 1300
+            },
+            "status": "delivered",
+            "courier_id": "courier-2",
+            "courier_name": "Andrés Rodríguez",
+            "elapsed_minutes": 34,
+            "target_minutes": 45,
+            "payment_reconciled": true
+        }
+    ],
+    "monthly_kpis": {
+        "month_label": "Noviembre 2026",
+        "total_revenue_cop": 14850000,
+        "total_orders": 392,
+        "average_ticket_cop": 37882,
+        "sla_on_time_rate_pct": 94.2,
+        "total_packaging_cost_cop": 313600,
+        "gross_margin_pct": 21.8,
+        "repeat_customer_rate_pct": 46.5,
+        "orders_by_zone": {
+            "primary_free": 321,
+            "secondary_flat": 71
+        },
+        "payment_distribution_pct": {
+            "efectivo": 58,
+            "nequi": 42
+        },
+        "expansion_evaluation": {
+            "target_radius_km": 2,
+            "sla_threshold_pct": 90,
+            "current_sla_pct": 94.2,
+            "courier_capacity_threshold_pct": 75,
+            "current_courier_load_pct": 62.5,
+            "customer_rating_avg": 4.82,
+            "readiness_verdict": "LISTO_PARA_EXPANSION"
+        }
+    },
+    "fiado_digital": {
+        "enabled": true,
+        "default_cutoff_days": "Días 15 y 30 de cada mes",
+        "authorized_clients": [
+            {
+                "phone": "573012345678",
+                "name": "Mariana Gómez",
+                "neighborhood": "Los Andes",
+                "credit_limit_cop": 120000,
+                "current_balance_cop": 37400,
+                "available_credit_cop": 82600,
+                "status": "active",
+                "last_payment_date": "2026-10-30",
+                "next_cutoff_date": "2026-11-15"
+            },
+            {
+                "phone": "573159876543",
+                "name": "Jorge Luis Restrepo",
+                "neighborhood": "El Prado",
+                "credit_limit_cop": 80000,
+                "current_balance_cop": 0,
+                "available_credit_cop": 80000,
+                "status": "active",
+                "last_payment_date": "2026-10-31",
+                "next_cutoff_date": "2026-11-15"
+            },
+            {
+                "phone": "573187654321",
+                "name": "Claudia Mendoza",
+                "neighborhood": "Boston",
+                "credit_limit_cop": 100000,
+                "current_balance_cop": 38700,
+                "available_credit_cop": 61300,
+                "status": "active",
+                "last_payment_date": "2026-10-30",
+                "next_cutoff_date": "2026-11-15"
+            }
+        ]
+    },
+    "subscriptions_canasta": [
+        {
+            "id": "SUB-001",
+            "customer_name": "Mariana Gómez",
+            "customer_phone": "573012345678",
+            "address": "Carrera 27 # 61 - 15, Apto 302 (Los Andes)",
+            "frequency": "Quincenal (Día 15 y Día 30)",
+            "preferred_time": "17:00 - 18:00",
+            "items": [
+                {
+                    "name": "Combo Desayuno Familiar",
+                    "qty": 1,
+                    "price": 28500
+                },
+                {
+                    "name": "Arroz Diana Blanco 5kg",
+                    "qty": 1,
+                    "price": 21500
+                },
+                {
+                    "name": "Aceite Gourmet 1000ml",
+                    "qty": 1,
+                    "price": 11800
+                }
+            ],
+            "total": 61800,
+            "next_delivery_date": "2026-11-15",
+            "status": "active"
+        },
+        {
+            "id": "SUB-002",
+            "customer_name": "Carlos Benavides",
+            "customer_phone": "573004445566",
+            "address": "Calle 63 # 41 - 09 (El Recreo)",
+            "frequency": "Quincenal (Día 15 y Día 30)",
+            "preferred_time": "10:00 - 11:00",
+            "items": [
+                {
+                    "name": "Combo Aseo Hogar Impecable",
+                    "qty": 1,
+                    "price": 24500
+                },
+                {
+                    "name": "Panal de Huevos AA x30",
+                    "qty": 1,
+                    "price": 17500
+                }
+            ],
+            "total": 42000,
+            "next_delivery_date": "2026-11-15",
+            "status": "active"
+        }
+    ],
+    "rfm_segments": {
+        "campeones": {
+            "label": "Vecinos Campeones ⭐",
+            "count": 64,
+            "percentage": 16.3,
+            "avg_ticket": 48500,
+            "description": "Compran 3+ veces por semana, ticket alto. Muy fieles.",
+            "action": "Dar muestras gratis de nuevos productos y trato preferencial."
+        },
+        "leales": {
+            "label": "Clientes Leales Quincenales",
+            "count": 142,
+            "percentage": 36.2,
+            "avg_ticket": 39200,
+            "description": "Mercan religiosamente cada quincena víveres esenciales.",
+            "action": "Incentivar combos familiares y suscripción automática."
+        },
+        "en_riesgo": {
+            "label": "Vecinos en Riesgo de Abandono ⚠️",
+            "count": 48,
+            "percentage": 12.2,
+            "avg_ticket": 31000,
+            "description": "No piden hace más de 18 días. Solían comprar con frecuencia.",
+            "action": "Disparar cupón de reactivación de $5.000 por WhatsApp."
+        },
+        "nuevos": {
+            "label": "Nuevos Clientes del Barrio",
+            "count": 138,
+            "percentage": 35.3,
+            "avg_ticket": 33400,
+            "description": "Hicieron su primera compra con cupón QR o pauta Meta.",
+            "action": "Invitar a acumular puntos por WhatsApp y segundo pedido."
+        }
+    },
+    "admin_users": [
+        {
+            "username": "dueno",
+            "role": "admin",
+            "name": "Alberto Galvis (Dueño)",
+            "pin": "1234",
+            "permissions": [
+                "all"
+            ]
+        },
+        {
+            "username": "cajero",
+            "role": "caja",
+            "name": "Cajero \/ Despachador",
+            "pin": "4321",
+            "permissions": [
+                "orders",
+                "dispatch",
+                "loyverse_stock",
+                "packaging"
+            ]
+        }
+    ]
+}
