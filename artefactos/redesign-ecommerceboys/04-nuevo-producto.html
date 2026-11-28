@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Creador de Artículos y Combos — Rediseño Tienda EcommerceBoys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#7C3AED; --primary-dark:#6D28D9; --deep:#4C1D95;
+  --tint:#EDE9FE; --tint-border:#DDD6FE;
+  --ink:#1E1B2E; --muted:#6B6880; --faint:#9B98AC;
+  --bg:#F7F6FB; --card:#FFFFFF; --line:#E9E7F2;
+  --ok:#0E8A5F; --ok-bg:#ECFDF5; --ok-line:#B5E8D0;
+  --warn:#B45309; --warn-bg:#FFFBEB;
+  --bad:#DC2626; --bad-bg:#FEF2F2;
+  --r:0px; --r-sm:2px;
+  --shadow:0 1px 2px rgba(30,27,46,.04),0 10px 30px rgba(30,27,46,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:34px 20px 70px}
+h1{font-size:clamp(19px,3.4vw,24px);font-weight:700;letter-spacing:-.4px;margin-bottom:6px}
+.sub{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:24px;max-width:760px}
+.label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:34px 0 10px}
+.ahead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:0;padding:14px 18px;box-shadow:var(--shadow);margin-bottom:20px}
+.brandbox .t{font-size:15.5px;font-weight:700;letter-spacing:-.2px}
+.brandbox .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--deep);background:var(--tint);border:1px solid var(--tint-border);border-radius:2px;padding:4px 8px;text-transform:uppercase}
+.ahead nav{display:flex;gap:4px;flex-wrap:wrap}
+.ahead nav a{font-size:12px;color:var(--muted);text-decoration:none;padding:7px 10px;border-radius:2px;font-weight:600}
+.ahead nav a:hover{background:var(--bg);color:var(--ink)}
+.alert{display:flex;gap:10px;align-items:flex-start;background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:var(--r);padding:14px 16px;margin-bottom:20px;font-size:12.5px;color:var(--ok);line-height:1.6}
+.alert b{color:var(--ok)}
+.alert a{color:var(--primary);font-weight:700;text-decoration:none;white-space:nowrap;margin-left:auto}
+.cols{display:grid;grid-template-columns:1.75fr 1fr;gap:18px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card+.card{margin-top:16px}
+.card h3{font-size:14.5px;font-weight:700;letter-spacing:-.2px;margin-bottom:2px}
+.card .hint{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.frow3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+@media (max-width:640px){.frow,.frow3{grid-template-columns:1fr}}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;font-size:13px;font-family:inherit;color:var(--ink);background:#fff;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--tint-border)}
+.field small{display:block;font-size:11px;color:var(--faint);margin-top:4px;line-height:1.5}
+.withbtn{display:flex;gap:8px}
+.withbtn input{flex:1}
+.minibtn{border:1px solid var(--tint-border);background:#FBFAFF;color:var(--primary);border-radius:var(--r-sm);padding:0 12px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.paritybox{display:flex;align-items:center;gap:10px;border-radius:var(--r-sm);padding:12px 14px;font-size:12.5px;font-weight:600;margin-top:2px}
+.paritybox.ok{background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok)}
+.paritybox.ok i{width:20px;height:20px;border-radius:2px;background:var(--ok);color:#fff;font-style:normal;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.check{display:flex;gap:9px;align-items:center;font-size:12.5px;color:var(--ink);font-weight:600;margin-bottom:12px}
+.check input{accent-color:var(--primary);width:15px;height:15px}
+.combofield{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px;margin-top:4px}
+.savings{display:inline-block;font-size:12px;font-weight:700;color:var(--deep);background:var(--tint);border-radius:2px;padding:6px 12px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.presets button{border:1px solid var(--line);background:#fff;border-radius:2px;padding:6px 12px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit}
+.presets button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.previewcard{border:1px solid var(--tint-border);border-radius:var(--r);overflow:hidden;background:linear-gradient(180deg,#FBFAFF,#fff 45%)}
+.previewcard .ph{height:110px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--deep);background:linear-gradient(135deg,var(--tint),#F5F3FF 60%,#FAF9FF)}
+.previewcard .bd{padding:12px 14px}
+.previewcard .st{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--ok)}
+.previewcard .st i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.previewcard .tt{font-size:13px;font-weight:700;margin-top:6px;line-height:1.35}
+.previewcard .fm{font-size:11px;color:var(--muted);margin-top:2px}
+.previewcard .pr{display:flex;align-items:baseline;gap:7px;margin-top:8px}
+.previewcard .pr b{font-size:15px}
+.previewcard .pr s{font-size:11.5px;color:var(--faint)}
+.previewcard .pv{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--ok);font-weight:600;margin-top:5px}
+.previewcard .pv::before{content:"✓"}
+.cap{font-size:11px;color:var(--faint);text-align:center;margin-top:8px}
+.btn{display:inline-block;background:var(--primary);color:#fff;border:none;border-radius:var(--r-sm);padding:11px 18px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--primary);border:1px solid var(--tint-border)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.locked{max-width:400px;background:#fff;border:1px solid var(--line);border-radius:0;box-shadow:var(--shadow);padding:26px;text-align:center}
+.locked .ic{width:52px;height:52px;border-radius:0;background:var(--bad-bg);color:var(--bad);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.locked h2{font-size:17px;font-weight:700;letter-spacing:-.2px;margin-bottom:6px}
+.locked p{font-size:12.5px;color:var(--muted);line-height:1.65;margin-bottom:16px}
+.foot{max-width:1120px;margin:0 auto;font-size:12px;color:var(--faint);text-align:center;line-height:1.7;padding:0 20px 40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Creador de Artículos y Combos</h1>
+  <p class="sub">Rediseño de /admin/nuevo-producto.php — alta de artículos con paridad automática contra el mostrador Loyverse, autogeneración SKU/EAN-13 y vista previa móvil en vivo.</p>
+
+  <div class="ahead">
+    <div class="brandbox">
+      <div class="t">Añadir nuevo artículo <span class="tag">Creador de artículos</span></div>
+      <div class="s">Tienda EcommerceBoys · STORE-BARRANQUILLA-01</div>
+    </div>
+    <nav><a href="#">Centro operativo</a><a href="#">Catálogo móvil</a><a href="#" style="color:var(--bad)">Salir</a></nav>
+  </div>
+
+  <div class="alert"><span><b>Artículo publicado.</b> SKU <b>EB-ARZ-247</b> · EAN-13 <b>7702345678903</b> · Stock inicial <b>30 un.</b> — sincronizado con Loyverse POS.</span><a href="#">Ver en catálogo</a></div>
+
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h3>Identificación y clasificación</h3>
+        <p class="hint">El SKU se autogenera con prefijo de 3 letras; el EAN-13 usa prefijo colombiano 770.</p>
+        <div class="field"><label>Nombre del artículo *</label><input value="Arroz Diana Blanco Grano Largo 500g"></div>
+        <div class="frow">
+          <div class="field"><label>Categoría *</label><select><option>Abarrotes y Despensa</option><option>Combos Familiares</option><option>Lácteos y Huevos</option><option>Bebidas y Snacks</option><option>Aseo y Limpieza</option><option>Farmacia y Botiquín</option></select></div>
+          <div class="field"><label>Marca</label><input value="Diana"></div>
+        </div>
+        <div class="frow">
+          <div class="field"><label>SKU</label><div class="withbtn"><input value="EB-ARZ-247"><button class="minibtn" type="button">Autogenerar</button></div></div>
+          <div class="field"><label>Código EAN-13</label><div class="withbtn"><input value="7702345678903"><button class="minibtn" type="button">Generar</button></div></div>
+        </div>
+        <div class="field"><label>Descripción</label><textarea rows="3">Grano largo extra, bolsa sellada de 500 g ideal para hogares pequeños. Producto de la canasta familiar colombiana.</textarea></div>
+      </div>
+
+      <div class="card">
+        <h3>Precios y paridad con mostrador</h3>
+        <p class="hint">Regla del negocio [HU04]: el precio web debe ser igual al precio del mostrador en Loyverse.</p>
+        <div class="frow">
+          <div class="field"><label>Precio web (COP) *</label><input value="$2.900"></div>
+          <div class="field"><label>Precio mostrador Loyverse (COP)</label><input value="$2.900"></div>
+        </div>
+        <div class="paritybox ok"><i>✓</i>Paridad 100% garantizada — diferencia de $0 COP</div>
+        <div class="actions" style="margin-top:12px"><button class="minibtn" type="button" style="padding:8px 14px">Igualar precios</button></div>
+      </div>
+
+      <div class="card">
+        <h3>Especificaciones físicas y logística</h3>
+        <p class="hint">Estos campos alimentan las píldoras del modal de detalle al cliente.</p>
+        <div class="frow3">
+          <div class="field"><label>Presentación</label><input value="Bolsa 500 g"></div>
+          <div class="field"><label>Peso / volumen</label><input value="500 g"></div>
+          <div class="field"><label>Conservación</label><select><option>Seco — bodega fresca</option><option>Refrigerado 2–6 °C</option><option>Congelado</option></select></div>
+        </div>
+        <div class="field" style="margin-bottom:0"><label>Origen</label><input value="Colombia"></div>
+      </div>
+
+      <div class="card">
+        <h3>Combos familiares</h3>
+        <p class="hint">Al marcar la casilla, la categoría cambia a Combos y se calcula el ahorro frente a los ítems individuales.</p>
+        <div class="check"><input type="checkbox" checked><span>¿Es un Combo Familiar?</span></div>
+        <div class="combofield">
+          <div class="frow">
+            <div class="field"><label>Precio regular de los ítems (COP)</label><input value="$32.500"></div>
+            <div class="field"><label>Precio del combo</label><input value="$28.500"></div>
+          </div>
+          <span class="savings">Ahorras $4.000 COP (-12%)</span>
+          <div class="field" style="margin-top:12px;margin-bottom:0"><label>Ítems incluidos (uno por línea)</label><textarea rows="4">Arroz Diana Blanco 500g x1
+Leche Entera Colanta 1L x2
+Pan Tajado Bimbo 600g x1
+Café Sello Rojo 250g x1</textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3>Foto del producto</h3>
+        <p class="hint">URL de imagen local o de dominio permitido (validación backend).</p>
+        <div class="field"><input value="assets/images/products/ab-arroz-500g.jpg"></div>
+        <div class="presets">
+          <button type="button" class="on">Abarrotes</button><button type="button">Lácteos</button><button type="button">Bebidas</button><button type="button">Aseo</button><button type="button">Combo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Vista previa móvil en vivo</h3>
+        <p class="hint">Así se verá la tarjeta en el catálogo del cliente.</p>
+        <div class="previewcard">
+          <div class="ph">AD</div>
+          <div class="bd">
+            <span class="st"><i></i>Disponible</span>
+            <div class="tt">Arroz Diana Blanco Grano Largo 500g</div>
+            <div class="fm">Abarrotes · Diana · Bolsa 500 g</div>
+            <div class="pr"><b>$2.900</b><s>$32.500</s></div>
+            <div class="pv">Precio mostrador</div>
+          </div>
+        </div>
+        <p class="cap">Actualiza en vivo con nombre, precios y stock del formulario.</p>
+      </div>
+
+      <div class="card">
+        <h3>Existencias en bodega</h3>
+        <p class="hint">Semáforo de disponibilidad: disponible &gt; 3 · crítico 1–3 · agotado 0.</p>
+        <div class="field"><label>Stock inicial</label><input value="30"></div>
+        <div class="paritybox ok" style="margin-bottom:12px"><i>✓</i>En stock disponible (mayor a 3 unidades)</div>
+        <div class="check"><input type="checkbox" checked><span>Sincronizar con POS Loyverse</span></div>
+        <div class="actions">
+          <button class="btn" type="button">Guardar y publicar</button>
+          <button class="btn ghost" type="button">Limpiar formulario</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="label">Control de acceso (HTTP 403)</div>
+  <div class="locked">
+    <div class="ic">!</div>
+    <h2>Acceso restringido</h2>
+    <p>Tu rol <b style="color:var(--ink)">caja</b> no tiene permiso para crear artículos. Esta pantalla es exclusiva del rol <b style="color:var(--ink)">admin</b> (dueño de la tienda).</p>
+    <div class="actions" style="justify-content:center">
+      <button class="btn ghost" type="button">Volver al panel</button>
+      <button class="btn" type="button">Cambiar usuario</button>
+    </div>
+  </div>
+</div>
+<p class="foot">Interfaz 4 · Creador de artículos y combos + pantalla 403 — rediseño minimalista.<br>El artículo de ejemplo es ilustrativo; SKU y EAN se generan reales en producción (prefijo colombiano 770…).</p>
+</body>
+</html>

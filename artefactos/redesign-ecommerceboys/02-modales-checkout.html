@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · Modales y Checkout (PC) — Rediseño Tienda EcommerceBoys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#7C3AED; --primary-dark:#6D28D9; --deep:#4C1D95;
+  --tint:#EDE9FE; --tint-border:#DDD6FE;
+  --ink:#1E1B2E; --muted:#6B6880; --faint:#9B98AC;
+  --bg:#F7F6FB; --card:#FFFFFF; --line:#E9E7F2;
+  --ok:#0E8A5F; --ok-bg:#ECFDF5;
+  --warn:#B45309;
+  --bad:#DC2626;
+  --chip:2px;
+  --shadow:0 1px 2px rgba(30,27,46,.04),0 10px 30px rgba(30,27,46,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:44px 32px 70px}
+h1{font-size:clamp(22px,3.4vw,28px);font-weight:700;letter-spacing:-.6px;margin-bottom:8px}
+.sub{font-size:13.5px;color:var(--muted);line-height:1.65;margin-bottom:30px;max-width:720px}
+.label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:34px 0 12px;display:flex;align-items:center;gap:14px}
+.label::after{content:"";flex:1;height:1px;background:var(--line)}
+.modal{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.m-head{display:flex;align-items:center;justify-content:space-between;padding:15px 22px;border-bottom:1px solid var(--line)}
+.m-head b{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.m-head .x{color:var(--faint);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+/* modal 1 — detail */
+.detail{display:grid;grid-template-columns:300px 1fr}
+@media (max-width:760px){.detail{grid-template-columns:1fr}}
+.d-hero{border-right:1px solid var(--line);background:linear-gradient(135deg,var(--tint),#F5F3FF 60%,#FAF9FF);display:flex;align-items:center;justify-content:center;min-height:320px}
+.d-hero .tile{width:170px;height:170px;background:#fff;border:1px solid var(--tint-border);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;color:var(--deep);letter-spacing:.06em}
+.d-body{padding:22px 26px}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--primary)}
+.d-body h2{font-size:21px;font-weight:700;letter-spacing:-.4px;margin-top:6px}
+.d-brand{font-size:12px;color:var(--muted);margin-top:3px}
+.pricerow{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+.pricerow b{font-size:26px;font-weight:700;letter-spacing:-.8px}
+.pricerow s{font-size:14px;color:var(--faint)}
+.save{display:inline-block;font-size:11px;font-weight:700;color:var(--deep);background:var(--tint);border-radius:var(--chip);padding:4px 10px;margin-top:10px;letter-spacing:.04em}
+.parity{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ok);font-weight:600;margin-top:10px}
+.parity::before{content:"✓"}
+.desc{font-size:13px;color:var(--muted);line-height:1.7;margin:14px 0 16px;max-width:520px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pill{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:var(--chip);padding:6px 11px}
+.spec{background:var(--bg);border:1px solid var(--line);padding:14px 16px;font-size:12.5px;color:var(--muted);line-height:1.75;margin-bottom:18px;max-width:560px}
+.spec b{color:var(--ink);font-weight:600}
+.buyrow{display:flex;gap:12px;align-items:stretch;max-width:560px}
+.qty{display:flex;align-items:center;border:1px solid var(--line);overflow:hidden}
+.qty button{width:42px;border:none;background:#fff;font-size:15px;color:var(--ink);cursor:pointer;font-family:inherit}
+.qty span{width:46px;text-align:center;font-size:14px;font-weight:600;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:44px}
+.btn{display:inline-block;background:var(--primary);color:#fff;border:none;border-radius:0;padding:0 26px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;text-align:center;letter-spacing:.03em}
+.btn:hover{background:var(--primary-dark)}
+.btn.ghost{background:#fff;color:var(--primary);border:1px solid var(--tint-border)}
+.btn.ghost:hover{background:#FBFAFF}
+.btn.dark{background:var(--deep)}
+.btn.dark:hover{background:var(--primary-dark)}
+/* modal 2 — cart */
+.cart{display:grid;grid-template-columns:1.65fr 1fr}
+@media (max-width:900px){.cart{grid-template-columns:1fr}}
+.c-left{padding:22px 26px;border-right:1px solid var(--line)}
+.c-right{padding:22px 26px;background:#FCFBFE}
+@media (max-width:900px){.c-left{border-right:none;border-bottom:1px solid var(--line)}.c-right{background:#fff}}
+.rows .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.rows .row:last-child{border-bottom:none}
+.rn b{font-size:13.5px;font-weight:600;display:block}
+.rn small{font-size:11.5px;color:var(--muted)}
+.rp{display:flex;align-items:center;gap:12px}
+.rp .p{font-size:13.5px;font-weight:700;white-space:nowrap}
+.mini{display:flex;align-items:center;border:1px solid var(--line);overflow:hidden}
+.mini button{width:30px;height:30px;border:none;background:#fff;font-size:13px;cursor:pointer;color:var(--ink);font-family:inherit}
+.mini span{width:32px;text-align:center;font-size:12.5px;font-weight:600;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:30px}
+.sect{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:22px 0 10px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:0;padding:11px 13px;font-size:13px;font-family:inherit;color:var(--ink);background:#fff;outline:none}
+.field input:focus,.field select:focus{border-color:var(--tint-border)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.coupon{display:flex;gap:8px}
+.coupon input{flex:1;border:1px solid var(--line);padding:11px 13px;font-size:13px;font-family:inherit;outline:none;background:var(--ok-bg);border-color:#B5E8D0;color:var(--ok);font-weight:600}
+.coupon button{border:none;background:var(--ink);color:#fff;padding:0 18px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.04em}
+.cmsg{font-size:11.5px;color:var(--ok);font-weight:600;margin:8px 0 0}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.zone{border:1.5px solid var(--line);padding:13px 14px;cursor:pointer}
+.zone.on{border-color:var(--primary);background:#FBFAFF}
+.zone b{font-size:13px;font-weight:700;display:block}
+.zone small{font-size:11.5px;color:var(--muted);display:block;margin-top:3px;line-height:1.4}
+.zone .tag{font-size:10px;font-weight:700;color:var(--ok);background:var(--ok-bg);border-radius:var(--chip);padding:3px 7px;display:inline-block;margin-top:8px;letter-spacing:.05em}
+.gps{width:100%;border:1px dashed var(--tint-border);background:#FBFAFF;color:var(--primary);padding:11px 0;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer}
+.gpsstat{font-size:11.5px;color:var(--ok);font-weight:600;margin-top:8px}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:var(--muted);line-height:1.55;margin:12px 0}
+.check input{margin-top:2px;accent-color:var(--primary)}
+.check b{color:var(--ink);font-weight:600}
+.pay{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.pay .zone{padding:12px 10px;text-align:center}
+.cashbox{background:var(--bg);border:1px solid var(--line);padding:14px 16px}
+.cashbox label{font-size:11.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
+.cashbox input{width:100%;border:1px solid var(--line);padding:10px 12px;font-size:13px;font-family:inherit;outline:none}
+.change{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--ok);margin-top:10px}
+.totals{border-top:1px solid var(--line);padding-top:14px}
+.tline{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.tline b{color:var(--ink);font-weight:600}
+.tline.total{font-size:15px;font-weight:700;color:var(--ink);margin-top:6px}
+.tline.total span:last-child{font-size:19px;letter-spacing:-.5px}
+.tline .free{color:var(--ok);font-weight:600}
+.tline .disc{color:var(--primary);font-weight:600}
+.c-right .btn{width:100%;padding:14px 0}
+/* modal 3 — confirm */
+.confirm{max-width:600px;margin:0 auto;text-align:center;padding:34px 30px}
+.okbox{width:56px;height:56px;background:var(--ok-bg);border:1px solid #B5E8D0;color:var(--ok);font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.confirm h2{font-size:21px;font-weight:700;letter-spacing:-.4px;margin-bottom:6px}
+.confirm p{font-size:13.5px;color:var(--muted);margin-bottom:16px;line-height:1.6}
+.oid{display:inline-block;font-size:13px;font-weight:700;color:var(--deep);background:var(--tint);border-radius:var(--chip);padding:8px 16px;margin-bottom:18px;letter-spacing:.04em}
+.summary{background:var(--bg);border:1px solid var(--line);padding:16px 18px;text-align:left;font-size:12.5px;line-height:2;color:var(--muted)}
+.summary b{color:var(--ink);font-weight:600}
+.confirm .btn{margin-top:16px;padding:13px 26px}
+/* modal 4 — points */
+.points{display:grid;grid-template-columns:1fr 1.2fr}
+@media (max-width:760px){.points{grid-template-columns:1fr}}
+.p-left{padding:22px 26px;border-right:1px solid var(--line)}
+@media (max-width:760px){.p-left{border-right:none;border-bottom:1px solid var(--line)}}
+.p-right{padding:22px 26px}
+.saldobox{text-align:center;background:var(--ok-bg);border:1px solid #B5E8D0;padding:20px;margin-top:16px}
+.saldobox .lb{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--ok);text-transform:uppercase}
+.saldobox .val{font-size:38px;font-weight:700;color:var(--ok);letter-spacing:-1.5px;margin-top:4px}
+.saldobox small{font-size:11.5px;color:var(--ok);display:block;margin-top:3px}
+.levels .lv{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.levels .lv:last-child{border-bottom:none}
+.lv .st{width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;border-radius:var(--chip)}
+.lv .st.on{background:var(--ok-bg);color:var(--ok);border:1px solid #B5E8D0}
+.lv .st.off{background:var(--bg);color:var(--faint);border:1px solid var(--line)}
+.lv b{font-weight:700;color:var(--ink)}
+.lv small{color:var(--muted);display:block;font-size:11.5px}
+.foot{max-width:1080px;margin:0 auto;font-size:11.5px;color:var(--faint);text-align:center;line-height:1.7;padding:0 32px 40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Modales y checkout del cliente</h1>
+  <p class="sub">Los 4 modales (#productDetailModal, #cartModal, #confirmationModal, #pointsLookupModal) en formato escritorio: dos columnas, resumen separado del formulario y esquinas rectas. Mismo contenido funcional y variables de las especificaciones.</p>
+
+  <div class="label">Modal 1 · Detalle de producto / combo</div>
+  <div class="modal">
+    <div class="m-head"><b>Detalle del producto</b><span class="x">Cerrar</span></div>
+    <div class="detail">
+      <div class="d-hero"><div class="tile">CF</div></div>
+      <div class="d-body">
+        <div class="eyebrow">Combos · Tienda Selección</div>
+        <h2>Combo Desayuno Familiar</h2>
+        <div class="d-brand">Tienda Selección · SKU COMBO-001</div>
+        <div class="pricerow"><b>$28.500</b><s>$32.500</s></div>
+        <span class="save">AHORRAS $4.000 COP · -12%</span>
+        <div class="parity">Precio igual al mostrador (Loyverse POS)</div>
+        <p class="desc">Todo lo indispensable para los desayunos de la semana, con ahorro frente a comprar los productos por separado.</p>
+        <div class="pills">
+          <span class="pill">Combo 4 productos</span><span class="pill">Stock: 35 un.</span><span class="pill">SKU COMBO-001</span><span class="pill">Origen: Colombia</span>
+        </div>
+        <div class="spec"><b>Este combo incluye:</b> Arroz Tradicional 500g × 1 · Leche Entera Colanta 1L × 2 · Pan Tajado Bimbo 600g × 1 · Café Sello Rojo 250g × 1<br><b>Conservación:</b> mantener los lácteos en refrigeración entre 2 °C y 6 °C.</div>
+        <div class="buyrow">
+          <div class="qty"><button type="button">−</button><span>1</span><button type="button">+</button></div>
+          <button class="btn" type="button" style="flex:1">Añadir a la canasta · $28.500</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="label">Modal 2 · Canasta y checkout</div>
+  <div class="modal">
+    <div class="m-head"><b>Tu canasta</b><span class="x">Cerrar</span></div>
+    <div class="cart">
+      <div class="c-left">
+        <div class="rows">
+          <div class="row"><div class="rn"><b>Combo Desayuno Familiar</b><small>Combo 4 productos</small></div><div class="rp"><div class="mini"><button type="button">−</button><span>1</span><button type="button">+</button></div><span class="p">$28.500</span></div></div>
+          <div class="row"><div class="rn"><b>Leche Entera Colanta 1L</b><small>Bolsa 1000ml · $4.600 c/u</small></div><div class="rp"><div class="mini"><button type="button">−</button><span>2</span><button type="button">+</button></div><span class="p">$9.200</span></div></div>
+        </div>
+
+        <div class="sect">Cupón de descuento</div>
+        <div class="coupon"><input value="PRIMERACOMPRA5K" readonly><button type="button">APLICAR</button></div>
+        <p class="cmsg">Cupón aplicado: $5.000 COP de descuento (mínimo $25.000).</p>
+
+        <div class="sect">Zona de despacho</div>
+        <div class="zones">
+          <div class="zone on"><b>Zona Primaria</b><small>Radio 1.5 km · ≤ 45 min</small><span class="tag">ENVÍO GRATIS</span></div>
+          <div class="zone"><b>Zona Secundaria</b><small>Radio 2.5 km · 45–60 min</small><span class="tag" style="background:var(--tint);color:var(--deep)">$3.000 COP</span></div>
+        </div>
+        <button class="gps" type="button">Detectar mi zona automáticamente por GPS</button>
+        <p class="gpsstat">Ubicación detectada: Barrio Los Andes — corresponde a Zona Primaria.</p>
+
+        <div class="check"><input type="checkbox"><span><b>Suscripción Canasta Básica quincenal</b> — repetir este pedido automáticamente los días 15 y 30 de cada mes.</span></div>
+
+        <div class="sect">Datos de entrega</div>
+        <div class="f2">
+          <input placeholder="Nombre y apellido *" value="Mariana Gómez">
+          <input placeholder="WhatsApp *" value="300 123 4567">
+        </div>
+        <div style="height:10px"></div>
+        <div class="f2">
+          <input placeholder="Barrio" value="Los Andes">
+          <input placeholder="Dirección *" value="Carrera 74 # 43-28">
+        </div>
+        <div style="height:10px"></div>
+        <input placeholder="Notas para el mensajero (opcional)" value="Torre 2, apto 501 — el portón azul" style="width:100%;border:1px solid var(--line);padding:11px 13px;font-size:13px;font-family:inherit;outline:none">
+
+        <div class="sect">Método de pago al recibir</div>
+        <div class="pay">
+          <div class="zone on"><b>Efectivo</b><small>Contra entrega</small></div>
+          <div class="zone"><b>Nequi</b><small>Transferencia</small></div>
+          <div class="zone"><b>Fiado</b><small>Cuenta vecino</small></div>
+        </div>
+        <div class="cashbox">
+          <label>¿Con cuánto vas a pagar?</label>
+          <input value="$50.000">
+          <div class="change"><span>El mensajero llevará cambio de:</span><span>$17.300</span></div>
+        </div>
+      </div>
+
+      <div class="c-right">
+        <div class="sect" style="margin-top:0">Resumen del pedido</div>
+        <div class="totals" style="border-top:none;padding-top:0">
+          <div class="tline"><span>Subtotal</span><b>$37.700</b></div>
+          <div class="tline"><span>Envío · Zona Primaria</span><span class="free">GRATIS</span></div>
+          <div class="tline"><span>Descuento cupón</span><span class="disc">− $5.000</span></div>
+          <div class="tline total"><span>Total a pagar</span><span>$32.700</span></div>
+        </div>
+        <div class="check" style="margin-top:18px"><input type="checkbox" checked><span>Autorizo el tratamiento de mis datos personales (<b>Ley 1581 de 2012 — Habeas Data</b>) y acepto el <b>Estatuto del Consumidor (Ley 1480 de 2011)</b>.</span></div>
+        <button class="btn dark" type="button">Pedir por WhatsApp · $32.700</button>
+        <p class="cmsg" style="color:var(--faint);font-weight:400;margin-top:12px;line-height:1.6">Al enviar se compila el mensaje estructurado y se abre la conversación de WhatsApp con la tienda.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="label">Modal 3 · Confirmación del pedido</div>
+  <div class="modal">
+    <div class="m-head"><b>Pedido registrado</b><span class="x">Cerrar</span></div>
+    <div class="confirm">
+      <div class="okbox">✓</div>
+      <h2>¡Pedido en marcha!</h2>
+      <p>Gracias por tu compra vecinal — te confirmamos por WhatsApp en el <b style="color:var(--ink)">300 123 4567</b>.</p>
+      <span class="oid">#EB-261128-001</span>
+      <div class="summary">
+        Total <b>$32.700 COP</b> · Efectivo (pagas con $50.000 → cambio $17.300)<br>
+        Entrega en <b>≤ 45 min</b> · Carrera 74 # 43-28, Barrio Los Andes<br>
+        Suscripción quincenal: <b>activada</b> (se repite los días 15 y 30)
+      </div>
+      <button class="btn ghost" type="button">Abrir chat de WhatsApp</button>
+    </div>
+  </div>
+
+  <div class="label">Modal 4 · Consulta de puntos WhatsApp</div>
+  <div class="modal">
+    <div class="m-head"><b>Mis puntos de fidelización</b><span class="x">Cerrar</span></div>
+    <div class="points">
+      <div class="p-left">
+        <div class="field"><label>Número de WhatsApp vinculado</label><input value="301 234 5678"></div>
+        <button class="btn" type="button" style="width:100%;padding:13px 0">Consultar saldo</button>
+        <div class="saldobox">
+          <div class="lb">Saldo de puntos</div>
+          <div class="val">98 pts</div>
+          <small>Acumulaste $98.000 en compras · 1 punto por cada $1.000 COP</small>
+        </div>
+      </div>
+      <div class="p-right">
+        <div class="sect" style="margin-top:0">Niveles de beneficios</div>
+        <div class="levels">
+          <div class="lv"><span class="st on">✓</span><div><b>25 puntos</b><small>$1.500 COP de descuento en tu próxima orden</small></div></div>
+          <div class="lv"><span class="st on">✓</span><div><b>50 puntos</b><small>$3.500 COP de descuento en tu próxima orden</small></div></div>
+          <div class="lv"><span class="st off">22</span><div><b>100 puntos</b><small>$8.000 COP o Gaseosa 1.5L gratis — te faltan 22 puntos</small></div></div>
+        </div>
+        <p style="font-size:11.5px;color:var(--faint);line-height:1.65;margin-top:16px">Los puntos se acreditan automáticamente por el valor de cada pedido confirmado vía WhatsApp.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="foot">Interfaz 2 · Los 4 modales del catálogo cliente — versión escritorio, esquinas rectas.<br>Variables {cliente}, {id_pedido}, {total}… resueltas con los datos del día de demostración (28 nov 2026).</p>
+</body>
+</html>

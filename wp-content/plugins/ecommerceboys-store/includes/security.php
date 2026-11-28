@@ -517,52 +517,64 @@ function ecommerceboys_render_admin_login(array $users, string $error_message = 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Acceso Administrativo — Tienda EcommerceBoys</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0f172a; padding: 20px; color: #0f172a; }
-    .login-card { width: 100%; max-width: 400px; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 20px 45px rgba(0,0,0,0.35); }
-    .login-brand { text-align: center; margin-bottom: 20px; }
-    .login-brand h1 { font-size: 1.2rem; margin: 8px 0 4px; font-weight: 800; }
-    .login-brand p { font-size: 0.82rem; color: #64748b; margin: 0; }
+    :root {
+      --primary: #7C3AED; --primary-dark: #6D28D9; --deep: #4C1D95;
+      --tint: #EDE9FE; --tint-border: #DDD6FE;
+      --ink: #1E1B2E; --muted: #6B6880; --faint: #9B98AC;
+      --bg: #F7F6FB; --line: #E9E7F2;
+      --bad: #DC2626; --bad-bg: #FEF2F2;
+      --shadow: 0 1px 2px rgba(30,27,46,.04), 0 10px 30px rgba(30,27,46,.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 24px; color: var(--ink); -webkit-font-smoothing: antialiased; }
+    .login-card { width: 100%; max-width: 400px; background: #fff; border: 1px solid var(--line); border-radius: 0; padding: 28px 26px 24px; box-shadow: var(--shadow); }
+    .login-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--primary); margin-bottom: 6px; }
+    .login-brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -.3px; margin-bottom: 6px; }
+    .login-brand p { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 18px; }
     .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 6px; }
-    select, input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; background: #f8fafc; }
-    .btn-submit { width: 100%; background: #4f46e5; color: #fff; border: 0; padding: 12px; border-radius: 8px; font-size: 0.95rem; font-weight: 800; cursor: pointer; margin-top: 6px; }
-    .btn-submit:hover { background: #4338ca; }
-    .alert-err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 14px; font-weight: 600; }
-    .back-link { display: block; text-align: center; margin-top: 16px; font-size: 0.8rem; color: #64748b; text-decoration: none; }
+    label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    select, input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 2px; font-size: 13px; font-family: inherit; background: #fff; color: var(--ink); outline: none; }
+    select:focus, input:focus { border-color: var(--tint-border); }
+    .btn-submit { width: 100%; background: var(--primary); color: #fff; border: 0; border-radius: 2px; padding: 11px 18px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; margin-top: 4px; }
+    .btn-submit:hover { background: var(--primary-dark); }
+    .alert-err { background: var(--bad-bg); color: var(--bad); border: 1px solid #FECACA; padding: 10px 12px; border-radius: 2px; font-size: 12px; margin-bottom: 14px; font-weight: 600; }
+    .back-link { display: inline-block; margin-top: 14px; font-size: 12px; color: var(--muted); text-decoration: none; }
+    .back-link b { color: var(--primary); font-weight: 600; }
   </style>
 </head>
 <body>
   <div class="login-card">
     <div class="login-brand">
-      <div style="font-size: 2.4rem;">🔐</div>
-      <h1>Centro de Control Operativo</h1>
-      <p>Ingresa tus credenciales para administrar la tienda</p>
+      <div class="login-kicker">Tienda EcommerceBoys</div>
+      <h1>Acceso al panel operativo</h1>
+      <p>Autenticación por PIN con protección CSRF y límite de 5 intentos por 300 segundos.</p>
     </div>
     <?php if ($error_message !== ''): ?>
-      <div class="alert-err">⚠️ <?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></div>
+      <div class="alert-err"><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></div>
     <?php endif; ?>
     <form method="POST" action="">
       <input type="hidden" name="eb_auth_action" value="login">
       <input type="hidden" name="csrf_token" value="<?php echo $csrf; ?>">
       <div class="form-group">
-        <label for="loginUsername">Perfil Operativo</label>
+        <label for="loginUsername">Perfil operativo</label>
         <select name="username" id="loginUsername" required>
           <?php foreach ($users as $u): ?>
             <option value="<?php echo htmlspecialchars((string)($u['username'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
-              <?php echo htmlspecialchars((string)($u['name'] ?? $u['username']), ENT_QUOTES, 'UTF-8'); ?> (<?php echo htmlspecialchars((string)($u['role'] ?? 'caja'), ENT_QUOTES, 'UTF-8'); ?>)
+              <?php echo htmlspecialchars((string)($u['name'] ?? $u['username']), ENT_QUOTES, 'UTF-8'); ?> — <?php echo htmlspecialchars((string)($u['role'] ?? 'caja'), ENT_QUOTES, 'UTF-8'); ?>
             </option>
           <?php endforeach; ?>
         </select>
       </div>
       <div class="form-group">
-        <label for="loginPin">PIN de Acceso</label>
+        <label for="loginPin">PIN de acceso</label>
         <input type="password" name="pin" id="loginPin" inputmode="numeric" autocomplete="current-password" placeholder="••••" required autofocus>
       </div>
-      <button type="submit" class="btn-submit">Ingresar al Panel</button>
+      <button type="submit" class="btn-submit">Ingresar al panel</button>
     </form>
-    <a href="../" class="back-link">← Volver al catálogo público</a>
+    <a href="../" class="back-link">← Volver al <b>catálogo público</b></a>
   </div>
 </body>
 </html>
@@ -576,53 +588,81 @@ function ecommerceboys_render_courier_login(array $couriers, string $error_messa
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Acceso Repartidor — Tienda EcommerceBoys</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0284c7; padding: 20px; color: #0f172a; }
-    .login-card { width: 100%; max-width: 390px; background: #fff; border-radius: 18px; padding: 26px; box-shadow: 0 20px 45px rgba(0,0,0,0.25); }
-    .login-brand { text-align: center; margin-bottom: 18px; }
-    .login-brand h1 { font-size: 1.2rem; margin: 8px 0 4px; font-weight: 800; }
-    .login-brand p { font-size: 0.82rem; color: #64748b; margin: 0; }
+    :root {
+      --primary: #7C3AED; --primary-dark: #6D28D9; --deep: #4C1D95;
+      --tint: #EDE9FE; --tint-border: #DDD6FE;
+      --ink: #1E1B2E; --muted: #6B6880; --faint: #9B98AC;
+      --bg: #F7F6FB; --line: #E9E7F2;
+      --bad: #DC2626; --bad-bg: #FEF2F2;
+      --shadow: 0 1px 2px rgba(30,27,46,.04), 0 10px 30px rgba(30,27,46,.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 24px; color: var(--ink); -webkit-font-smoothing: antialiased; }
+    .split { width: 100%; max-width: 820px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; align-items: stretch; }
+    @media (max-width: 780px) { .split { grid-template-columns: 1fr; } }
+    .expl { background: var(--tint); border: 1px solid var(--tint-border); padding: 26px 28px; display: flex; flex-direction: column; justify-content: center; }
+    .expl h2 { font-size: 18px; font-weight: 700; color: var(--deep); letter-spacing: -.3px; line-height: 1.35; }
+    .expl p { font-size: 12.5px; color: var(--deep); line-height: 1.75; margin-top: 10px; }
+    .expl ul { list-style: none; margin-top: 14px; }
+    .expl li { display: flex; gap: 10px; padding: 6px 0; font-size: 12.5px; color: var(--deep); line-height: 1.5; }
+    .expl li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); margin-top: 6px; flex: none; }
+    .login-card { background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); padding: 26px 28px; }
+    .login-card h1 { font-size: 18px; font-weight: 700; letter-spacing: -.3px; }
+    .login-card .sub { font-size: 12px; color: var(--muted); margin: 6px 0 18px; line-height: 1.6; }
     .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 6px; }
-    select, input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 1rem; background: #f8fafc; }
-    .btn-submit { width: 100%; background: #0284c7; color: #fff; border: 0; padding: 13px; border-radius: 10px; font-size: 1rem; font-weight: 800; cursor: pointer; margin-top: 6px; }
-    .alert-err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 14px; font-weight: 600; }
-    .back-link { display: block; text-align: center; margin-top: 16px; font-size: 0.8rem; color: #64748b; text-decoration: none; }
+    label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    select, input { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 0; font-size: 13px; font-family: inherit; background: #fff; color: var(--ink); outline: none; }
+    select:focus, input:focus { border-color: var(--tint-border); }
+    .btn-submit { display: block; width: 100%; background: var(--primary); color: #fff; border: 0; border-radius: 0; padding: 13px 0; font-size: 13.5px; font-weight: 700; font-family: inherit; cursor: pointer; letter-spacing: .03em; }
+    .btn-submit:hover { background: var(--primary-dark); }
+    .alert-err { background: var(--bad-bg); color: var(--bad); border: 1px solid #FECACA; padding: 10px 12px; font-size: 12px; margin-bottom: 14px; font-weight: 600; }
+    .back-link { display: block; text-align: center; margin-top: 14px; font-size: 12px; color: var(--muted); text-decoration: none; }
+    .back-link b { color: var(--primary); font-weight: 600; }
   </style>
 </head>
 <body>
-  <div class="login-card">
-    <div class="login-brand">
-      <div style="font-size: 2.5rem;">🛵</div>
-      <h1>Portal de Repartidores</h1>
-      <p>Inicia turno con tu perfil y PIN personal</p>
+  <div class="split">
+    <div class="expl">
+      <h2>Un turno, una flota, cero papeleo</h2>
+      <p>El portal asigna cada encomienda al mensajero autenticado y mantiene el cobro siempre visible en la misma tarjeta.</p>
+      <ul>
+        <li>PIN por mensajero con límite de 5 intentos / 300 s y protección CSRF.</li>
+        <li>Estados del pedido controlados desde la tarjeta: alistamiento, ruta y entrega.</li>
+        <li>El cobro en efectivo muestra el cambio exacto; en Nequi, el comprobante.</li>
+      </ul>
     </div>
-    <?php if ($error_message !== ''): ?>
-      <div class="alert-err">⚠️ <?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></div>
-    <?php endif; ?>
-    <form method="POST" action="">
-      <input type="hidden" name="eb_auth_action" value="login">
-      <input type="hidden" name="csrf_token" value="<?php echo $csrf; ?>">
-      <div class="form-group">
-        <label for="courierSelect">Mensajero Aliado</label>
-        <select name="courier_id" id="courierSelect" required>
-          <?php foreach ($couriers as $c): ?>
-            <option value="<?php echo htmlspecialchars((string)($c['id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
-              <?php echo htmlspecialchars((string)($c['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?> — <?php echo htmlspecialchars((string)($c['plate'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-            </option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="courierPin">PIN de Mensajero</label>
-        <input type="password" name="pin" id="courierPin" inputmode="numeric" autocomplete="current-password" placeholder="••••" required autofocus>
-      </div>
-      <button type="submit" class="btn-submit">Iniciar Turno</button>
-    </form>
-    <a href="../" class="back-link">← Volver al catálogo público</a>
+    <div class="login-card">
+      <h1>Iniciar turno</h1>
+      <p class="sub">Acceso exclusivo para mensajeros aliados de Tienda EcommerceBoys.</p>
+      <?php if ($error_message !== ''): ?>
+        <div class="alert-err"><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></div>
+      <?php endif; ?>
+      <form method="POST" action="">
+        <input type="hidden" name="eb_auth_action" value="login">
+        <input type="hidden" name="csrf_token" value="<?php echo $csrf; ?>">
+        <div class="form-group">
+          <label for="courierSelect">Mensajero aliado</label>
+          <select name="courier_id" id="courierSelect" required>
+            <?php foreach ($couriers as $c): ?>
+              <option value="<?php echo htmlspecialchars((string)($c['id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                <?php echo htmlspecialchars((string)($c['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?> — <?php echo htmlspecialchars((string)($c['plate'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="courierPin">PIN de mensajero</label>
+          <input type="password" name="pin" id="courierPin" inputmode="numeric" autocomplete="current-password" placeholder="••••" required autofocus>
+        </div>
+        <button type="submit" class="btn-submit">Iniciar turno</button>
+      </form>
+      <a href="../" class="back-link">← Volver al <b>catálogo público</b></a>
+    </div>
   </div>
 </body>
 </html>
@@ -638,26 +678,39 @@ function ecommerceboys_render_forbidden_screen(string $title, string $message, s
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f1f5f9; font-family: system-ui, sans-serif; padding: 20px; }
-    .box { max-width: 440px; width: 100%; background: #fff; border-radius: 14px; padding: 28px; text-align: center; box-shadow: 0 10px 30px rgba(15,23,42,0.1); }
-    .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
-    .btn { padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.88rem; border: 0; cursor: pointer; }
-    .btn-primary { background: #4f46e5; color: #fff; }
-    .btn-ghost { background: #e2e8f0; color: #0f172a; }
+    :root {
+      --primary: #7C3AED; --primary-dark: #6D28D9;
+      --tint-border: #DDD6FE; --ink: #1E1B2E; --muted: #6B6880;
+      --bg: #F7F6FB; --line: #E9E7F2; --bad: #DC2626; --bad-bg: #FEF2F2;
+      --shadow: 0 1px 2px rgba(30,27,46,.04), 0 10px 30px rgba(30,27,46,.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif; padding: 20px; color: var(--ink); -webkit-font-smoothing: antialiased; }
+    .box { max-width: 420px; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 0; padding: 28px 26px; text-align: center; box-shadow: var(--shadow); }
+    .ic { width: 52px; height: 52px; border-radius: 0; background: var(--bad-bg); color: var(--bad); font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    h2 { font-size: 17px; font-weight: 700; letter-spacing: -.2px; margin-bottom: 6px; }
+    p { color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+    .actions { display: flex; gap: 8px; justify-content: center; margin-top: 18px; }
+    .btn { padding: 11px 18px; border-radius: 2px; text-decoration: none; font-weight: 700; font-size: 13px; font-family: inherit; border: 0; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-ghost { background: #fff; color: var(--primary); border: 1px solid var(--tint-border); }
   </style>
 </head>
 <body>
   <div class="box">
-    <div style="font-size: 2.5rem;">⛔</div>
+    <div class="ic">!</div>
     <h2><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></h2>
-    <p style="color: #475569; font-size: 0.9rem;"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></p>
+    <p><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></p>
     <div class="actions">
-      <a href="<?php echo htmlspecialchars($back_href, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-primary">Volver</a>
+      <a href="<?php echo htmlspecialchars($back_href, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-ghost">Volver al panel</a>
       <form method="POST" action="" style="margin:0;">
         <input type="hidden" name="eb_auth_action" value="logout">
         <input type="hidden" name="csrf_token" value="<?php echo $csrf; ?>">
-        <button type="submit" class="btn btn-ghost">Cambiar Usuario</button>
+        <button type="submit" class="btn btn-primary">Cambiar usuario</button>
       </form>
     </div>
   </div>

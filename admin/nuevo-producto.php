@@ -144,138 +144,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Añadir Nuevo Artículo — Centro de Control EcommerceBoys</title>
-  <link rel="stylesheet" href="assets/admin.css?v=1.4">
-  <style>
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 24px;
-    }
-    @media (max-width: 860px) {
-      .form-grid-2 { grid-template-columns: 1fr; }
-    }
-    .form-group-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-    .form-group-row-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-    .form-field {
-      margin-bottom: 14px;
-    }
-    .form-field label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 5px;
-    }
-    .form-field input, .form-field select, .form-field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.88rem;
-      color: #0f172a;
-      background: #fff;
-      transition: border 0.15s ease;
-    }
-    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
-      outline: none;
-      border-color: #4f46e5;
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
-    }
-    .form-field small {
-      display: block;
-      font-size: 0.72rem;
-      color: #64748b;
-      margin-top: 4px;
-    }
-    .parity-indicator-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 8px;
-    }
-    .card-preview-mobile {
-      background: #fff;
-      border: 2px solid #e2e8f0;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-      max-width: 300px;
-      margin: 0 auto;
-    }
-    .preview-img-box {
-      width: 100%;
-      height: 150px;
-      background: #f1f5f9;
-      position: relative;
-      overflow: hidden;
-    }
-    .preview-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .preview-body {
-      padding: 12px;
-    }
-    .preset-img-pill {
-      font-size: 0.72rem;
-      background: #eef2ff;
-      color: #4338ca;
-      border: 1px solid #c7d2fe;
-      padding: 4px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      display: inline-block;
-      margin: 3px 2px;
-    }
-    .preset-img-pill:hover {
-      background: #4f46e5;
-      color: #fff;
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/admin.css?v=2.0">
 </head>
 <body>
+
+  <div class="admin-shell">
 
   <!-- Header Administrativo -->
   <header class="admin-header">
     <div class="admin-brand">
-      <div style="font-size: 1.8rem;">🏪</div>
+      <div class="admin-mark">EB</div>
       <div>
-        <h1>Añadir Nuevo Artículo — Tienda EcommerceBoys</h1>
-        <div style="font-size: 0.75rem; color: #94a3b8;">
-          Panel de Inventario Digital, Paridad de Precios y Sincronización POS Loyverse
-        </div>
+        <h1>Nuevo artículo — Tienda EcommerceBoys</h1>
+        <div class="admin-sub">Inventario digital · Paridad de precios · POS Loyverse</div>
       </div>
-      <span class="badge-env">CREADOR DE ARTÍCULOS</span>
+      <span class="badge-env"><i></i>Creador de artículos</span>
     </div>
     <div class="admin-header-actions">
-      <a href="index.php" class="btn btn-secondary">
-        <span>⬅️ Volver al Centro Operativo</span>
-      </a>
-      <a href="../" target="_blank" class="btn-catalog-view">
-        <span>📱 Abrir Catálogo Móvil</span>
-      </a>
+      <a href="index.php" class="nav-link-ghost">← Centro operativo</a>
+      <a href="../" target="_blank" class="nav-link-ghost">Catálogo</a>
       <form method="POST" action="" style="margin: 0;">
         <input type="hidden" name="eb_auth_action" value="logout">
         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8'); ?>">
-        <button type="submit" class="btn btn-secondary" style="background: #334155; color: #fff; border: 0;">
-          🚪 Salir
-        </button>
+        <button type="submit" class="nav-link-ghost is-danger">Salir</button>
       </form>
     </div>
   </header>
@@ -284,25 +178,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
     <!-- Notificaciones de Éxito o Error -->
     <?php if (!empty($success_message)): ?>
-      <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <div style="font-size: 1.8rem;">✅</div>
-          <div>
-            <strong style="color: #15803d; font-size: 1rem;"><?php echo htmlspecialchars($success_message); ?></strong>
-            <div style="color: #166534; font-size: 0.82rem; margin-top: 2px;">
-              SKU: <code><?php echo htmlspecialchars((string)$created_product['sku'], ENT_QUOTES, 'UTF-8'); ?></code> | EAN-13: <code><?php echo htmlspecialchars((string)$created_product['barcode'], ENT_QUOTES, 'UTF-8'); ?></code> | Stock Inicial: <strong><?php echo (int)$created_product['stock']; ?> unidades</strong>
-            </div>
+      <div class="alert-banner">
+        <div>
+          <strong><?php echo htmlspecialchars($success_message); ?></strong>
+          <div style="font-size: 11.5px; color: var(--ok); margin-top: 3px;">
+            SKU: <code><?php echo htmlspecialchars((string)$created_product['sku'], ENT_QUOTES, 'UTF-8'); ?></code> · EAN-13: <code><?php echo htmlspecialchars((string)$created_product['barcode'], ENT_QUOTES, 'UTF-8'); ?></code> · Stock: <strong><?php echo (int)$created_product['stock']; ?> unidades</strong>
           </div>
         </div>
-        <a href="../" target="_blank" class="btn btn-success">
-          📱 Ver en Catálogo Online
-        </a>
+        <a href="../" target="_blank" class="btn btn-primary btn-sm">Ver en catálogo</a>
       </div>
     <?php endif; ?>
 
     <?php if (!empty($error_message)): ?>
-      <div style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; color: #b91c1c;">
-        ⚠️ <strong>Error:</strong> <?php echo htmlspecialchars($error_message); ?>
+      <div class="alert-banner is-error">
+        <div><strong>Error:</strong> <?php echo htmlspecialchars($error_message); ?></div>
       </div>
     <?php endif; ?>
 
@@ -318,8 +207,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
           <!-- 1. IDENTIFICACIÓN Y CATEGORIZACIÓN -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title">📝 1. Identificación y Clasificación del Artículo</div>
-              <span class="badge badge-info">Requerimiento HU01 & HU02</span>
+              <div class="card-title">1. Identificación y clasificación del artículo</div>
+              <span class="badge badge-info">Requerimiento HU01 &amp; HU02</span>
             </div>
             <div class="card-body">
               
@@ -376,7 +265,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
           <!-- 2. PRECIOS Y PARIDAD CON MOSTRADOR (HU04) -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title">⚖️ 2. Precios y Paridad con Mostrador [HU04]</div>
+              <div class="card-title">2. Precios y paridad con mostrador [HU04]</div>
               <span class="badge badge-success">Garantía Paridad 100%</span>
             </div>
             <div class="card-body">
@@ -399,9 +288,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
               </div>
 
               <!-- Indicador de Paridad en Tiempo Real -->
-              <div class="parity-indicator-box">
+              <div class="parity-indicator-box" id="parityBox">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                  <span id="parityIcon" style="font-size: 1.4rem;">⚖️</span>
+                  <div class="parity-mark-sq" id="parityMark">?</div>
                   <div>
                     <strong id="parityTitle" style="font-size: 0.88rem; color: #15803d;">Verificación de Paridad en Tiempo Real</strong>
                     <div id="parityDiffText" style="font-size: 0.74rem; color: #64748b;">Ingresa los precios para comparar.</div>
@@ -418,8 +307,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
           <!-- 3. ESPECIFICACIONES FÍSICAS Y LOGÍSTICAS -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title">📦 3. Especificaciones Físicas y Logística de Despacho</div>
-              <span class="badge badge-info">Para el Mensajero & Empaque</span>
+              <div class="card-title">3. Especificaciones físicas y logística de despacho</div>
+              <span class="badge badge-info">Para el mensajero &amp; empaque</span>
             </div>
             <div class="card-body">
 
@@ -453,7 +342,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
           <!-- 4. CONFIGURACIÓN ESPECIAL DE COMBOS FAMILIARES (HU03) -->
           <div class="card" id="comboSectionCard">
             <div class="card-header">
-              <div class="card-title">⭐ 4. Configuración Especial para Combos Familiares [HU03]</div>
+              <div class="card-title">4. Combo familiar [HU03]</div>
               <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer;">
                 <input type="checkbox" name="is_combo" id="checkIsCombo" value="1">
                 ¿Es un Combo Familiar?
@@ -496,7 +385,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
           <!-- IMAGEN & MULTIMEDIA -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title">🖼️ Foto del Producto</div>
+              <div class="card-title">Foto del producto</div>
             </div>
             <div class="card-body">
               
@@ -508,11 +397,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
               <div style="margin-bottom: 14px;">
                 <span style="font-size: 0.72rem; font-weight: 700; color: #64748b;">Presets de fotos sugeridas:</span><br>
-                <span class="preset-img-pill" onclick="setPresetImg('arroz')">🍚 Abarrotes</span>
-                <span class="preset-img-pill" onclick="setPresetImg('lacteos')">🥛 Lácteos</span>
-                <span class="preset-img-pill" onclick="setPresetImg('bebidas')">🥤 Bebidas</span>
-                <span class="preset-img-pill" onclick="setPresetImg('aseo')">🧼 Aseo</span>
-                <span class="preset-img-pill" onclick="setPresetImg('combo')">⭐ Combo</span>
+                <span class="preset-img-pill" onclick="setPresetImg('arroz')">Abarrotes</span>
+                <span class="preset-img-pill" onclick="setPresetImg('lacteos')">Lácteos</span>
+                <span class="preset-img-pill" onclick="setPresetImg('bebidas')">Bebidas</span>
+                <span class="preset-img-pill" onclick="setPresetImg('aseo')">Aseo</span>
+                <span class="preset-img-pill" onclick="setPresetImg('combo')">Combo</span>
               </div>
 
               <!-- Vista Previa Móvil en Tiempo Real -->
@@ -550,7 +439,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
           <!-- INVENTARIO & EXISTENCIAS (HU01, HU05) -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title">📊 Existencias en Bodega [HU05]</div>
+              <div class="card-title">Existencias en bodega [HU05]</div>
             </div>
             <div class="card-body">
               
@@ -576,7 +465,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
               <!-- BOTÓN PRINCIPAL DE GUARDAR -->
               <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 1rem; justify-content: center; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);">
-                💾 Guardar y Publicar en Tienda
+                Guardar y publicar en tienda
               </button>
 
               <button type="reset" class="btn btn-secondary" style="width: 100%; margin-top: 8px; justify-content: center;">
@@ -638,19 +527,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     function checkParity() {
       const webPrice = parseInt(document.getElementById('prodPrice').value, 10) || 0;
       const counterPrice = parseInt(document.getElementById('prodCounterPrice').value, 10) || 0;
-      const icon = document.getElementById('parityIcon');
+      const mark = document.getElementById('parityMark');
+      const box = document.getElementById('parityBox');
       const title = document.getElementById('parityTitle');
       const diff = document.getElementById('parityDiffText');
 
       if (webPrice > 0 && counterPrice > 0) {
         if (webPrice === counterPrice) {
-          icon.textContent = '✅';
+          mark.textContent = '✓';
+          box.classList.remove('is-mismatch');
           title.textContent = 'Paridad 100% Garantizada';
           title.style.color = '#15803d';
           diff.textContent = 'Precio web y mostrador son idénticos ($0 de diferencia).';
         } else {
           const delta = webPrice - counterPrice;
-          icon.textContent = '⚠️';
+          mark.textContent = '!';
+          box.classList.add('is-mismatch');
           title.textContent = 'Desfase de Precios Detectado';
           title.style.color = '#b91c1c';
           diff.textContent = delta > 0 
@@ -684,15 +576,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
       if (stock > 3) {
         stockBadge.className = 'badge badge-success';
         stockBadge.textContent = `Disponible (${stock} un.)`;
-        stockStatusPreview.innerHTML = `<span class="badge badge-success">✓ En Stock Disponible (${stock} un.)</span>`;
+        stockStatusPreview.innerHTML = `<span class="badge badge-success"><i></i>En Stock (${stock} un.)</span>`;
       } else if (stock > 0) {
         stockBadge.className = 'badge badge-warning';
         stockBadge.textContent = `¡Últimas ${stock} un.!`;
-        stockStatusPreview.innerHTML = `<span class="badge badge-warning">⚠️ Stock Crítico (${stock} un.)</span>`;
+        stockStatusPreview.innerHTML = `<span class="badge badge-warning"><i></i>Stock Crítico (${stock} un.)</span>`;
       } else {
         stockBadge.className = 'badge badge-danger';
         stockBadge.textContent = 'Agotado';
-        stockStatusPreview.innerHTML = `<span class="badge badge-danger">⛔ Agotado (No Comprable)</span>`;
+        stockStatusPreview.innerHTML = `<span class="badge badge-danger"><i></i>Agotado — sin disponibilidad</span>`;
       }
 
       // Combo Badges

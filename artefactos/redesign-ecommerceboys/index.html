@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rediseño de Interfaces — Tienda EcommerceBoys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#7C3AED; --deep:#4C1D95; --tint:#EDE9FE; --tint-border:#DDD6FE;
+  --ink:#1E1B2E; --muted:#6B6880; --faint:#9B98AC;
+  --bg:#F7F6FB; --card:#FFFFFF; --line:#E9E7F2;
+  --ok:#0E8A5F; --ok-bg:#ECFDF5; --warn:#B45309; --bad:#DC2626;
+  --r:0px; --shadow:0 1px 2px rgba(30,27,46,.04),0 10px 30px rgba(30,27,46,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:48px 20px 70px}
+.hero{max-width:760px}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--primary)}
+h1{font-size:clamp(26px,5.6vw,40px);font-weight:700;letter-spacing:-1px;line-height:1.12;margin:10px 0 14px}
+h1 span{color:var(--primary)}
+.lead{font-size:clamp(14px,2vw,16px);color:var(--muted);line-height:1.7}
+.section{margin-top:44px}
+h2{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:16px}
+/* paleta */
+.pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.sw{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.sw .c{height:64px}
+.sw .t{padding:10px 13px;font-size:12px;font-weight:600}
+.sw .t small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:2px}
+/* principios */
+.pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.pcard b{font-size:13.5px;display:flex;align-items:center;gap:9px}
+.pcard b i{width:8px;height:8px;border-radius:50%;background:var(--primary);flex:none}
+.pcard p{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:7px}
+/* enlaces */
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.lk{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:border-color .15s}
+.lk:hover{border-color:var(--tint-border)}
+.lk .n{font-size:11px;font-weight:700;color:var(--primary);letter-spacing:.08em}
+.lk .t{font-size:15.5px;font-weight:700;letter-spacing:-.2px;margin-top:5px}
+.lk .d{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:6px}
+.notebox{background:var(--tint);border:1px solid var(--tint-border);border-radius:var(--r);padding:16px 18px;font-size:12.5px;color:var(--deep);line-height:1.7}
+footer{margin-top:44px;font-size:12px;color:var(--faint);text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="kicker">Tienda EcommerceBoys · Rediseño de interfaces</div>
+    <h1>Un solo sistema visual: violeta, blanco y <span>mucho aire</span></h1>
+    <p class="lead">Las 5 interfaces de la tienda rediseñadas para escritorio (PC) a partir de sus especificaciones y las 22 capturas reales. Estilo moderno y elegante: una familia de color de marca, esquinas rectas, estados con puntos, tipografía con jerarquía y cero iconos decorativos.</p>
+  </div>
+
+  <div class="section">
+    <h2>Paleta del sistema</h2>
+    <div class="pal">
+      <div class="sw"><div class="c" style="background:#7C3AED"></div><div class="t">Violeta primario<small>#7C3AED — CTAs y acentos</small></div></div>
+      <div class="sw"><div class="c" style="background:#4C1D95"></div><div class="t">Violeta profundo<small>#4C1D95 — encabezados de marca</small></div></div>
+      <div class="sw"><div class="c" style="background:#EDE9FE;border-bottom:1px solid var(--line)"></div><div class="t">Tinte lavanda<small>#EDE9FE — bandas, chips, cabeceras de tabla</small></div></div>
+      <div class="sw"><div class="c" style="background:#1E1B2E"></div><div class="t">Tinta<small>#1E1B2E — texto y barra de canasta</small></div></div>
+      <div class="sw"><div class="c" style="background:#F7F6FB;border-bottom:1px solid var(--line)"></div><div class="t">Fondo y líneas<small>#F7F6FB · #E9E7F2</small></div></div>
+      <div class="sw"><div class="c" style="background:#ECFDF5;border-bottom:1px solid #B5E8D0"></div><div class="t">Estados<small>verde #0E8A5F · ámbar #B45309 · rojo #DC2626 — solo semántica</small></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Principios aplicados</h2>
+    <div class="pr">
+      <div class="pcard"><b><i></i>Una sola marca de color</b><p>El verde/teal, azul, naranja y amarillo que convivían en las capturas se reservan ahora para estados (éxito, aviso, error). Todo lo demás es violeta + neutros.</p></div>
+      <div class="pcard"><b><i></i>Sin iconos ni emojis</b><p>Los ~90 emojis de cabeceras, tabs y botones desaparecen. Estados y listas usan puntos de color; las flechas solo en enlaces externos.</p></div>
+      <div class="pcard"><b><i></i>Una acción destacada</b><p>Cada pantalla y cada tarjeta tienen un único botón primario violeta; el resto son acciones fantasma o enlaces de texto.</p></div>
+      <div class="pcard"><b><i></i>Jerarquía tipográfica</b><p>Inter con escala fija: KPIs grandes con tracking negativo, etiquetas en mayúsculas pequeñas, cuerpo de 12.5–13 px.</p></div>
+      <div class="pcard"><b><i></i>Tablas calmadas</b><p>Cabecera en tinte lavanda, filas separadas por líneas de 1 px, badges con punto + texto. Nada de celdas multicolor.</p></div>
+      <div class="pcard"><b><i></i>Geometría recta</b><p>Sin bordes redondos: tarjetas, botones e inputs con esquinas rectas (0 px) y chips con 2 px, para un acabado editorial y sobrio. Los puntos de estado se mantienen circulares.</p></div>
+      <div class="pcard"><b><i></i>Datos reales</b><p>Todos los productos, precios, KPIs, plantillas y flujos provienen de los artefactos originales; los números se normalizaron para cuadrar entre pestañas.</p></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Las 5 interfaces rediseñadas</h2>
+    <div class="links">
+      <a class="lk" href="01-catalogo.html"><div class="n">Interfaz 1 · Cliente</div><div class="t">Catálogo PWA — escritorio</div><div class="d">Header con marca tipográfica, búsqueda con voz, chips de categorías, grid de 4 columnas con 8 productos reales, banda de puntos WhatsApp y barra inferior de canasta.</div></a>
+      <a class="lk" href="02-modales-checkout.html"><div class="n">Interfaz 2 · Cliente</div><div class="t">Modales y checkout</div><div class="d">Detalle de combo, canasta con cupón PRIMERACOMPRA5K, zonas GPS Haversine, 3 métodos de pago con cálculo de cambio, confirmación y consulta de puntos.</div></a>
+      <a class="lk" href="03-admin-centro-operativo.html"><div class="n">Interfaz 3 · Admin</div><div class="t">Centro de Control Operativo</div><div class="d">Login PIN RBAC y las 8 pestañas tácticas con navegación funcional: despacho SLA, conciliación, paridad Loyverse, plantillas, KPIs/GA4, expansión, RFM y fiado.</div></a>
+      <a class="lk" href="04-nuevo-producto.html"><div class="n">Interfaz 4 · Admin</div><div class="t">Creador de artículos y combos</div><div class="d">Formulario de 2 columnas con paridad en vivo, autogeneración SKU/EAN-13, sección combo desplegada, vista previa móvil y pantalla 403.</div></a>
+      <a class="lk" href="05-portal-repartidor.html"><div class="n">Interfaz 5 · Repartidor</div><div class="t">Portal de repartidores — escritorio</div><div class="d">Turno del mensajero en 3 columnas por estado (en camino, alistamiento, entregado), notas de cliente, cobros con cambio y modales de entrega en efectivo/Nequi.</div></a>
+      <div class="lk"><div class="n">Referencia</div><div class="t">Capturas originales</div><div class="d">Las 22 capturas de las interfaces actuales están en la carpeta <b>capturas-originales/</b> para comparar antes/después.</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="notebox"><b>Nota sobre los datos:</b> el contenido de los mockups (SKUs, precios, KPIs, pedidos, mensajeros, plantillas) proviene de las especificaciones de <b>artefactos/</b>. Donde las capturas mostraban cifras incoherentes entre pestañas se normalizaron ($127.000 = $76.100 efectivo + $50.900 Nequi; cartera fiado $76.100 = $37.400 + $38.700). Los IDs de configuración GA4 aparecen como placeholders de campo.</div>
+  </div>
+
+  <footer>Mockups estáticos autocontenidos (HTML + CSS inline, sin dependencias) · Diseñados para escritorio con fallback responsivo · Identidad del deck «Tienda EcommerceBoys» · 28 nov 2026</footer>
+</div>
+</body>
+</html>

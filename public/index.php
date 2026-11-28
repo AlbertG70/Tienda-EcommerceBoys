@@ -1,7 +1,7 @@
 <?php
 /**
  * Tienda EcommerceBoys — Catálogo Web Mobile-First & PWA
- * 
+ *
  * Implementa:
  * - [HU02] Catálogo web mobile-first
  * - [HU03] Categorías y combos familiares
@@ -24,30 +24,31 @@
 if (!class_exists('EcommerceBoys_Store_Plugin')) {
     require_once dirname(__DIR__) . '/wp-content/plugins/ecommerceboys-store/ecommerceboys-store.php';
 }
-ecommerceboys_send_security_headers(false);
 $plugin = EcommerceBoys_Store_Plugin::get_instance();
 $data_file = dirname(__DIR__) . '/data/store_data.json';
-$initial_data = ecommerceboys_load_store_data($data_file);
+$initial_data = file_exists($data_file) ? json_decode(file_get_contents($data_file), true) : [];
 $store = $initial_data['store'] ?? [];
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?php echo htmlspecialchars($store['name'] ?? 'Tienda EcommerceBoys'); ?> — Domicilios en menos de 45 min</title>
   <meta name="description" content="Tu tienda de barrio digital en Barranquilla. Víveres, abarrotes y combos familiares con despacho en menos de 45 min y pago contra entrega (Efectivo, Nequi o Fiado Digital).">
-  
+
   <!-- PWA Manifest & App Icons -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#10b981">
+  <meta name="theme-color" content="#7C3AED">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="EcommerceBoys">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 
-  <link rel="stylesheet" href="assets/css/catalog.css?v=1.5">
-  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/catalog.css">
+
 <?php echo $plugin->ga4->render_head_snippet('store'); ?>
 
   <!-- [HU15] Meta Pixel Code (1.5 km Geo-Targeted Campaigns) -->
@@ -66,85 +67,97 @@ $store = $initial_data['store'] ?? [];
 </head>
 <body>
 
-  <!-- [HU17] Top Announcement: Incentivo Primera Compra $5.000 COP -->
+  <!-- [HU17] Top Announcement -->
   <div class="top-announcement">
-    <span class="badge-promo">PROMO VECINO</span>
-    <span>¡$5.000 COP de regalo en tu 1ª compra con el cupón <strong>PRIMERACOMPRA5K</strong>!</span>
+    PROMO VECINO · <b>$5.000 COP de regalo</b> en tu 1ª compra con el cupón <b>PRIMERACOMPRA5K</b>
   </div>
 
-  <!-- Header Mobile-First -->
+  <!-- Header -->
   <header class="site-header">
     <div class="header-wrapper">
       <div class="brand-box">
-        <div class="brand-icon">🛒</div>
+        <div class="brand-icon">EB</div>
         <div>
-          <div class="brand-title"><?php echo htmlspecialchars($store['name'] ?? 'EcommerceBoys'); ?></div>
-          <div class="brand-sub"><?php echo htmlspecialchars($store['address'] ?? 'Barranquilla'); ?></div>
+          <div class="brand-title">Tienda <span>EcommerceBoys</span></div>
+          <div class="brand-sub"><?php echo htmlspecialchars($store['address'] ?? 'Calle 64 # 43 - 28 · Barrio Los Andes, Barranquilla'); ?></div>
         </div>
       </div>
       <div class="header-actions">
         <div class="coverage-pill" title="Promesa de servicio zona primaria">
           <span class="dot"></span>
-          <span>≤ 45 min</span>
+          <span>≤ 45 MIN</span>
         </div>
+        <nav class="header-links">
+          <a href="../courier/" class="btn-header-link" title="Portal de Mensajeros Aliados">Repartidor</a>
+          <a href="../admin/" class="btn-header-link" title="Ir al Centro Operativo">Admin</a>
+        </nav>
       </div>
     </div>
   </header>
 
-  <main class="container">
-
-    <!-- [HU02 & Pilar 1] Barra de Búsqueda Rápida con Reconocimiento de Voz -->
-    <div class="search-wrapper">
-      <div class="search-input-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" class="search-input" placeholder="Buscar arroz, leche, huevos, combos..." autocomplete="off">
-        <button type="button" id="btnVoiceSearch" class="btn-voice-search" title="Buscar por voz">🎙️</button>
+  <div class="container">
+    <!-- [HU02 & Pilar 1] Buscador + Reorder -->
+    <div class="search-row">
+      <div class="search-wrapper">
+        <div class="search-input-box">
+          <input type="search" id="searchInput" class="search-input" placeholder="Buscar arroz, leche, huevos, combos..." autocomplete="off">
+          <button type="button" id="btnVoiceSearch" class="btn-voice-search" title="Buscar por voz">VOZ</button>
+        </div>
       </div>
-    </div>
 
-    <!-- [Pilar 1] Banner de Repetir Último Pedido (1-Click Reorder) -->
-    <div id="reorderBanner" class="reorder-banner" style="display: none;">
-      <div class="reorder-text" id="reorderBannerText">
-        🔁 <strong>¿Repetir tu último pedido?</strong>
-        <div style="font-size: 0.74rem; color: #3b82f6;" id="reorderBannerSub">Carga tus productos habituales con un solo toque.</div>
+      <div id="reorderBanner" class="reorder-banner" style="display: none;">
+        <span class="reorder-text" id="reorderBannerText">
+          <b>Tu último pedido</b> · carga tus productos habituales
+        </span>
+        <button type="button" id="btnLoadLastOrder" class="btn-reorder-action">recargar en 1 toque</button>
       </div>
-      <button type="button" id="btnLoadLastOrder" class="btn-reorder-action">
-        ⚡ Cargar en canasta
-      </button>
     </div>
 
     <!-- [HU03] Carrusel de Categorías -->
     <div class="category-scroll" id="categoryScroll">
       <!-- Píldoras inyectadas por JS -->
     </div>
+  </div>
 
-    <!-- Tarjetas de Propuesta de Valor -->
+  <!-- Banda de Propuesta de Valor -->
+  <div class="features-band">
     <div class="features-grid">
       <div class="feature-card">
-        <div class="feat-icon">⚡</div>
-        <div class="feat-title">Entrega ≤ 45 min</div>
-        <div class="feat-desc">Zona primaria gratis</div>
+        <span class="feature-dot"></span>
+        <div>
+          <div class="feat-title">Entrega ≤ 45 min</div>
+          <div class="feat-desc">zona primaria gratis, radio 1.5 km</div>
+        </div>
       </div>
       <div class="feature-card">
-        <div class="feat-icon">💵</div>
-        <div class="feat-title">Contra Entrega</div>
-        <div class="feat-desc">Efectivo, Nequi o Fiado</div>
+        <span class="feature-dot"></span>
+        <div>
+          <div class="feat-title">Pago contra entrega</div>
+          <div class="feat-desc">efectivo · Nequi · fiado vecino</div>
+        </div>
       </div>
       <div class="feature-card">
-        <div class="feat-icon">⚖️</div>
-        <div class="feat-title">Paridad 100%</div>
-        <div class="feat-desc">Mismo precio de mostrador</div>
+        <span class="feature-dot"></span>
+        <div>
+          <div class="feat-title">Paridad 100%</div>
+          <div class="feat-desc">mismo precio de mostrador Loyverse</div>
+        </div>
       </div>
     </div>
+  </div>
 
-    <!-- [HU18] Banner de Consulta de Puntos WhatsApp -->
-    <div style="background: #ecfdf5; border: 1px dashed #6ee7b7; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
-      <div style="font-size: 0.82rem; color: #065f46;">
-        ⭐ <strong>Programa Puntos WhatsApp:</strong> 1 punto por cada $1.000 COP
+  <main class="container">
+
+    <!-- [HU18] Banda Programa Puntos WhatsApp -->
+    <div class="points-band">
+      <div class="points-band-copy">
+        Programa Puntos WhatsApp — 1 punto por cada $1.000 COP
+        <small>Consulta tu saldo y canjea beneficios en tu próxima orden</small>
       </div>
-      <button id="btnCheckPoints" style="background: #10b981; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
-        Ver mis Puntos
-      </button>
+      <div class="points-band-side">
+        <span class="points-tiers-inline">25 pts · $1.500 &nbsp;|&nbsp; 50 pts · $3.500 &nbsp;|&nbsp; 100 pts · $8.000 o gaseosa 1.5L</span>
+        <button id="btnCheckPoints" class="btn-points-open" type="button">Ver mis puntos</button>
+      </div>
     </div>
 
     <!-- [HU02, HU03, HU04, HU05] Grid de Productos y Combos -->
@@ -158,243 +171,255 @@ $store = $initial_data['store'] ?? [];
   <aside class="floating-cart-bar" id="floatingCartBar">
     <div class="floating-cart-content">
       <div class="cart-summary-info">
-        <span class="cart-items-count" id="cartItemsCount">0 productos</span>
         <span class="cart-total-price" id="cartTotalPrice">$0 COP</span>
+        <span class="cart-items-count" id="cartItemsCount">0 productos en tu canasta</span>
       </div>
-      <button class="btn-open-cart" id="btnOpenCart">
-        <span>Ver Canasta</span>
-        <span>👉</span>
-      </button>
+      <button class="btn-open-cart" id="btnOpenCart" type="button">VER CANASTA</button>
     </div>
   </aside>
 
-  <!-- [HU06, HU07, HU08, HU11, HU12, HU17, Pilar 1, 3 y 6] Drawer Modal de Checkout -->
+  <!-- [HU06, HU07, HU08, HU11, HU12, HU17, Pilar 1, 3 y 6] Modal de Checkout 2 Columnas -->
   <div class="modal-overlay" id="cartModal">
     <div class="modal-drawer">
       <div class="modal-header">
-        <div class="modal-title">Tu Canasta de Compras</div>
-        <button class="btn-close-modal" id="btnCloseModal">&times;</button>
+        <div class="modal-title">Tu canasta de compras</div>
+        <button class="btn-close-modal" id="btnCloseModal" type="button">Cerrar</button>
       </div>
 
-      <div class="modal-body">
-        <!-- Lista de Productos en Canasta -->
-        <div id="cartItemsList"></div>
+      <div class="modal-body modal-body-flush">
+        <div class="cart-layout">
+          <div class="cart-left">
+            <!-- Lista de Productos en Canasta -->
+            <div id="cartItemsList"></div>
 
-        <!-- [HU17] Cupón de Descuento -->
-        <div class="form-section-title">🎟️ ¿Tienes un cupón?</div>
-        <div style="display: flex; gap: 8px;">
-          <input type="text" id="couponInput" class="form-control" placeholder="Ej: PRIMERACOMPRA5K" style="text-transform: uppercase;">
-          <button id="btnApplyCoupon" style="background: #4f46e5; color: #fff; border: none; border-radius: 8px; padding: 0 16px; font-weight: 700; cursor: pointer;">
-            Aplicar
-          </button>
-        </div>
-        <div id="couponMessage" style="font-size: 0.75rem; margin-top: 4px; font-weight: 600;"></div>
-
-        <!-- [HU11, HU12 & Pilar 1] Selección de Zona de Despacho & Autodetección GPS -->
-        <div class="form-section-title">🛵 Zona de Despacho & Cobertura</div>
-        <div class="zone-selector-grid">
-          <label class="zone-card-label selected" id="zoneCardPrimary">
-            <input type="radio" name="shippingZone" value="primary" checked style="display: none;">
-            <div class="zone-title">Zona Primaria</div>
-            <div class="zone-cost">Envío GRATIS</div>
-            <div class="zone-time">≤ 45 min (Radio 1.5 km)</div>
-          </label>
-          <label class="zone-card-label" id="zoneCardSecondary">
-            <input type="radio" name="shippingZone" value="secondary" style="display: none;">
-            <div class="zone-title">Zona Secundaria</div>
-            <div class="zone-cost">$3.000 COP</div>
-            <div class="zone-time">45-60 min (Radio 2.5 km)</div>
-          </label>
-        </div>
-        <button type="button" id="btnDetectGps" class="btn-detect-gps">
-          <span>📍</span>
-          <span>Detectar mi zona automáticamente por GPS</span>
-        </button>
-        <div id="gpsStatusBox" class="gps-status-box"></div>
-
-        <!-- [Pilar 3] Suscripción a Canasta Básica Quincenal -->
-        <div class="subscription-card-box">
-          <label class="subscription-label">
-            <input type="checkbox" id="subscribeQuincenalCheckbox">
-            <div class="subscription-info">
-              <strong>📅 Suscribirme a la Canasta Básica Quincenal</strong><br>
-              Recibe este mismo pedido en tu puerta automáticamente los días 15 y 30 de cada mes sin tener que volver a pedir. ¡Pagas al recibir o en tu corte de cuenta!
+            <!-- [HU17] Cupón de Descuento -->
+            <div class="form-section-title">Cupón de descuento</div>
+            <div class="coupon-row">
+              <input type="text" id="couponInput" class="form-control" placeholder="Ej: PRIMERACOMPRA5K" style="text-transform: uppercase;">
+              <button id="btnApplyCoupon" class="btn-apply-coupon" type="button">APLICAR</button>
             </div>
-          </label>
-        </div>
+            <div id="couponMessage" style="font-size: 11.5px; margin-top: 8px; font-weight: 600;"></div>
 
-        <!-- Datos del Cliente -->
-        <div class="form-section-title">📍 Datos de Entrega</div>
-        <div class="form-group">
-          <label class="form-label">Tu Nombre Completo *</label>
-          <input type="text" id="customerName" class="form-control" placeholder="Ej: Mariana Gómez" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Teléfono WhatsApp *</label>
-          <input type="tel" id="customerPhone" class="form-control" placeholder="Ej: 3012345678" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Barrio</label>
-          <input type="text" id="customerNeighborhood" class="form-control" placeholder="Ej: Los Andes, Boston, El Recreo...">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Dirección Exacta *</label>
-          <input type="text" id="customerAddress" class="form-control" placeholder="Ej: Calle 64 # 43 - 28, Apto 201" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Notas para el mensajero (Opcional)</label>
-          <input type="text" id="customerNotes" class="form-control" placeholder="Ej: Timbre averiado, golpear reja blanca">
-        </div>
+            <!-- [HU11, HU12 & Pilar 1] Selección de Zona de Despacho & GPS -->
+            <div class="form-section-title">Zona de despacho</div>
+            <div class="zone-selector-grid">
+              <label class="zone-card-label selected" id="zoneCardPrimary">
+                <input type="radio" name="shippingZone" value="primary" checked style="display: none;">
+                <div class="zone-title">Zona Primaria</div>
+                <div class="zone-time">Radio 1.5 km · ≤ 45 min</div>
+                <div class="zone-cost">ENVÍO GRATIS</div>
+              </label>
+              <label class="zone-card-label" id="zoneCardSecondary">
+                <input type="radio" name="shippingZone" value="secondary" style="display: none;">
+                <div class="zone-title">Zona Secundaria</div>
+                <div class="zone-time">Radio 2.5 km · 45–60 min</div>
+                <div class="zone-cost secondary-fee">$3.000 COP</div>
+              </label>
+            </div>
+            <button type="button" id="btnDetectGps" class="btn-detect-gps">
+              Detectar mi zona automáticamente por GPS
+            </button>
+            <div id="gpsStatusBox" class="gps-status-box"></div>
 
-        <!-- [HU08 & Pilar 3] Método de Pago Contra Entrega & Fiado Digital -->
-        <div class="form-section-title">💳 Método de Pago al Recibir</div>
-        <div class="payment-selector-grid" style="grid-template-columns: repeat(3, 1fr);">
-          <label class="payment-card-label selected">
-            <input type="radio" name="paymentMethod" value="efectivo" checked style="display: none;">
-            <strong>💵 Efectivo</strong>
-            <span style="font-size: 0.7rem; color: #64748b;">Con cambio</span>
-          </label>
-          <label class="payment-card-label">
-            <input type="radio" name="paymentMethod" value="nequi" style="display: none;">
-            <strong>📱 Nequi</strong>
-            <span style="font-size: 0.7rem; color: #64748b;">Transferir</span>
-          </label>
-          <label class="payment-card-label">
-            <input type="radio" name="paymentMethod" value="fiado" style="display: none;">
-            <strong>🤝 Fiado</strong>
-            <span style="font-size: 0.7rem; color: #64748b;">Corte 15/30</span>
-          </label>
-        </div>
+            <!-- [Pilar 3] Suscripción a Canasta Básica Quincenal -->
+            <div class="subscription-card-box">
+              <label class="subscription-label">
+                <input type="checkbox" id="subscribeQuincenalCheckbox">
+                <div class="subscription-info">
+                  <strong>Suscripción Canasta Básica quincenal</strong> — repetir este pedido automáticamente los días 15 y 30 de cada mes.
+                </div>
+              </label>
+            </div>
 
-        <!-- Campo Dinámico: Cambio en Efectivo -->
-        <div id="cashPaymentDetails" style="margin-bottom: 12px;">
-          <label class="form-label">¿Con cuánto vas a pagar en efectivo?</label>
-          <input type="number" id="payingWithInput" class="form-control" placeholder="Ej: 50000">
-          <div id="changeDueBox" style="display: none; margin-top: 6px; font-size: 0.8rem; background: #f8fafc; padding: 6px 10px; border-radius: 6px;">
-            <span>Cambio que llevará el mensajero: </span>
-            <strong id="changeDueAmount">$0 COP</strong>
+            <!-- Datos del Cliente -->
+            <div class="form-section-title">Datos de entrega</div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="customerName">Nombre y apellido *</label>
+                <input type="text" id="customerName" class="form-control" placeholder="Ej: Mariana Gómez" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="customerPhone">Teléfono WhatsApp *</label>
+                <input type="tel" id="customerPhone" class="form-control" placeholder="Ej: 3012345678" required>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="customerNeighborhood">Barrio</label>
+                <input type="text" id="customerNeighborhood" class="form-control" placeholder="Ej: Los Andes, Boston...">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="customerAddress">Dirección exacta *</label>
+                <input type="text" id="customerAddress" class="form-control" placeholder="Ej: Calle 64 # 43 - 28, Apto 201" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="customerNotes">Notas para el mensajero (opcional)</label>
+              <input type="text" id="customerNotes" class="form-control" placeholder="Ej: Timbre averiado, golpear reja blanca">
+            </div>
+
+            <!-- [HU08 & Pilar 3] Método de Pago Contra Entrega & Fiado Digital -->
+            <div class="form-section-title">Método de pago al recibir</div>
+            <div class="payment-selector-grid">
+              <label class="payment-card-label selected">
+                <input type="radio" name="paymentMethod" value="efectivo" checked style="display: none;">
+                <strong>Efectivo</strong>
+                <span>Contra entrega</span>
+              </label>
+              <label class="payment-card-label">
+                <input type="radio" name="paymentMethod" value="nequi" style="display: none;">
+                <strong>Nequi</strong>
+                <span>Transferencia</span>
+              </label>
+              <label class="payment-card-label">
+                <input type="radio" name="paymentMethod" value="fiado" style="display: none;">
+                <strong>Fiado</strong>
+                <span>Cuenta vecino</span>
+              </label>
+            </div>
+
+            <!-- Campo Dinámico: Cambio en Efectivo -->
+            <div id="cashPaymentDetails" class="payment-detail-panel">
+              <label class="form-label" for="payingWithInput">¿Con cuánto vas a pagar en efectivo?</label>
+              <input type="number" id="payingWithInput" class="form-control" placeholder="Ej: 50000">
+              <div id="changeDueBox" style="display: none; margin-top: 10px; font-size: 12.5px; color: var(--ok); font-weight: 600;">
+                <span>El mensajero llevará cambio de: </span>
+                <strong id="changeDueAmount">$0 COP</strong>
+              </div>
+            </div>
+
+            <!-- Campo Dinámico: Datos Nequi -->
+            <div id="nequiPaymentDetails" class="payment-detail-panel" style="display: none;">
+              <div style="font-weight: 700; color: var(--deep); margin-bottom: 4px;">Transferencia Nequi al recibir</div>
+              <div style="font-size: 15px; font-weight: 700; color: var(--ink);">Número: <?php echo htmlspecialchars($store['nequi_phone'] ?? '3001234567'); ?></div>
+              <div style="font-size: 11.5px; margin-top: 4px;">Transfiere cuando el mensajero esté en tu puerta y muéstrale el comprobante.</div>
+            </div>
+
+            <!-- [Pilar 3] Campo Dinámico: Fiado Digital -->
+            <div id="fiadoPaymentDetails" class="payment-detail-panel" style="display: none;">
+              <div style="font-weight: 700; color: var(--deep); margin-bottom: 4px;">Cuenta Vecino — Fiado Digital Barrial</div>
+              <div style="font-size: 12px; line-height: 1.55;">
+                Disponible para vecinos registrados de confianza. El pedido se despacha inmediatamente y se liquida en tu fecha de corte quincenal acordada (días 15 y 30).
+              </div>
+            </div>
+          </div>
+
+          <div class="cart-right">
+            <div class="form-section-title" style="margin-top: 0;">Resumen del pedido</div>
+            <div class="order-totals-box">
+              <div class="total-line">
+                <span>Subtotal productos</span>
+                <span id="subtotalAmount">$0 COP</span>
+              </div>
+              <div class="total-line">
+                <span>Costo de envío</span>
+                <span id="shippingFeeAmount" style="color: var(--ok); font-weight: 600;">GRATIS</span>
+              </div>
+              <div class="total-line is-discount" id="discountRow" style="display: none;">
+                <span>Descuento cupón</span>
+                <span id="discountAmount">-$0 COP</span>
+              </div>
+              <div class="total-line final">
+                <span>Total a pagar</span>
+                <span id="totalAmount">$0 COP</span>
+              </div>
+            </div>
+
+            <!-- [Pilar 6] Cumplimiento Legal -->
+            <div class="habeas-data-box">
+              <label>
+                <input type="checkbox" id="habeasDataCheckbox" checked required>
+                <span>
+                  Autorizo el tratamiento de mis datos personales (<strong>Ley 1581 de 2012 — Habeas Data</strong>) y acepto el <strong>Estatuto del Consumidor (Ley 1480 de 2011)</strong>.
+                </span>
+              </label>
+            </div>
+
+            <!-- [HU06] Botón Principal -->
+            <button class="btn-whatsapp-checkout" id="btnSubmitOrder" type="button">
+              Pedir por WhatsApp
+            </button>
+
+            <p style="font-size: 11.5px; color: var(--faint); margin-top: 12px; line-height: 1.6;">
+              Al enviar se compila el mensaje estructurado y se abre la conversación de WhatsApp con la tienda.
+            </p>
           </div>
         </div>
-
-        <!-- Campo Dinámico: Datos Nequi -->
-        <div id="nequiPaymentDetails" style="display: none; background: #f5f3ff; border: 1px dashed #c7d2fe; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
-          <div style="font-size: 0.82rem; color: #4338ca; font-weight: 700; margin-bottom: 4px;">📱 Transferencia Nequi al recibir:</div>
-          <div style="font-size: 0.95rem; font-weight: 900; color: #312e81;">Número: <?php echo htmlspecialchars($store['nequi_phone'] ?? '3001234567'); ?></div>
-          <div style="font-size: 0.72rem; color: #475569; margin-top: 4px;">Transfiere cuando el mensajero esté en tu puerta y muéstrale el comprobante.</div>
-        </div>
-
-        <!-- [Pilar 3] Campo Dinámico: Fiado Digital -->
-        <div id="fiadoPaymentDetails" style="display: none; background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
-          <div style="font-size: 0.82rem; color: #b45309; font-weight: 700; margin-bottom: 4px;">🤝 Cuenta Vecino (Fiado Digital Barrial):</div>
-          <div style="font-size: 0.74rem; color: #78350f; line-height: 1.4;">
-            Disponible para vecinos registrados de confianza. El pedido se despacha inmediatamente y se liquida en tu fecha de corte quincenal acordada (días 15 y 30).
-          </div>
-        </div>
-
-        <!-- Resumen de Costos -->
-        <div class="order-totals-box">
-          <div class="total-line">
-            <span>Subtotal productos:</span>
-            <span id="subtotalAmount">$0 COP</span>
-          </div>
-          <div class="total-line">
-            <span>Costo de envío:</span>
-            <span id="shippingFeeAmount">GRATIS</span>
-          </div>
-          <div class="total-line" id="discountRow" style="display: none; color: #10b981; font-weight: 700;">
-            <span>Descuento cupón:</span>
-            <span id="discountAmount">-$0 COP</span>
-          </div>
-          <div class="total-line final">
-            <span>TOTAL A PAGAR:</span>
-            <span id="totalAmount">$0 COP</span>
-          </div>
-        </div>
-
-        <!-- [Pilar 6] Cumplimiento Legal: Habeas Data (Ley 1581) y Estatuto Consumidor (Ley 1480) -->
-        <div class="habeas-data-box">
-          <label>
-            <input type="checkbox" id="habeasDataCheckbox" checked required>
-            <span>
-              Autorizo el tratamiento de mis datos personales de acuerdo con la <strong>Ley 1581 de 2012 (Habeas Data)</strong> para coordinar el despacho, y acepto los términos de garantía y retracto según la <strong>Ley 1480 de 2011 (Estatuto del Consumidor)</strong>.
-            </span>
-          </label>
-        </div>
-
-        <!-- [HU06] Botón Principal: Finalizar Pedido por WhatsApp -->
-        <button class="btn-whatsapp-checkout" id="btnSubmitOrder">
-          <span>📲</span>
-          <span>PEDIR POR WHATSAPP</span>
-        </button>
-
-        <p style="text-align: center; font-size: 0.72rem; color: #94a3b8; margin-top: 10px;">
-          🔒 Al hacer clic se abrirá WhatsApp con el resumen listo para enviar a la tienda.
-        </p>
-
       </div>
     </div>
   </div>
 
   <!-- [HU07] Modal de Confirmación del Pedido -->
   <div class="modal-overlay" id="confirmationModal">
-    <div class="modal-drawer">
+    <div class="modal-drawer modal-narrow">
       <div class="modal-header">
-        <div class="modal-title">¡Pedido en Marcha! 🚀</div>
-        <button class="btn-close-modal" id="btnCloseConfirmation">&times;</button>
+        <div class="modal-title">Pedido registrado</div>
+        <button class="btn-close-modal" id="btnCloseConfirmation" type="button">Cerrar</button>
       </div>
       <div class="modal-body">
         <div class="confirmation-box">
           <div class="confirm-icon">✓</div>
-          <h2 class="confirm-title">¡Gracias por tu compra vecinal!</h2>
-          <p style="font-size: 0.88rem; color: #475569;">Tu pedido ha sido generado con el número de seguimiento:</p>
+          <h2 class="confirm-title">¡Pedido en marcha!</h2>
+          <p style="font-size: 13.5px; color: var(--muted);">Gracias por tu compra vecinal. Número de seguimiento:</p>
           <div class="confirm-order-id" id="confirmOrderId">#EB-0000-000</div>
-          
+
           <div class="confirm-steps" id="confirmOrderDetails">
             <!-- Detalles inyectados por JS -->
           </div>
 
-          <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 16px;">
-            Si WhatsApp no abrió automáticamente, pulsa el botón abajo para enviar el mensaje ahora:
+          <p style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">
+            Si WhatsApp no abrió automáticamente, pulsa el botón para enviar el mensaje:
           </p>
 
-          <a href="#" id="confirmWaLink" class="btn-whatsapp-checkout" target="_blank" style="text-decoration: none;">
-            <span>💬 Abrir Chat de WhatsApp</span>
+          <a href="#" id="confirmWaLink" class="btn-whatsapp-checkout ghost" target="_blank">
+            Abrir chat de WhatsApp
           </a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- [HU18] Modal de Consulta de Puntos WhatsApp -->
+  <!-- [HU18] Modal de Consulta de Puntos WhatsApp (2 Columnas) -->
   <div class="modal-overlay" id="pointsLookupModal">
-    <div class="modal-drawer">
+    <div class="modal-drawer modal-medium">
       <div class="modal-header">
-        <div class="modal-title">⭐ Mis Puntos de Fidelización</div>
-        <button class="btn-close-modal" id="btnClosePointsModal">&times;</button>
+        <div class="modal-title">Mis puntos de fidelización</div>
+        <button class="btn-close-modal" id="btnClosePointsModal" type="button">Cerrar</button>
       </div>
-      <div class="modal-body">
-        <p style="font-size: 0.85rem; color: #4b5563; margin-bottom: 12px;">
-          Ingresa tu número de WhatsApp para ver tu saldo acumulado de puntos y recompensas disponibles:
-        </p>
-        <div class="form-group">
-          <input type="tel" id="pointsPhoneInput" class="form-control" placeholder="Ej: 3012345678">
+      <div class="modal-body modal-body-flush">
+        <div class="points-layout">
+          <div class="points-left">
+            <div class="form-group">
+              <label class="form-label" for="pointsPhoneInput">Número de WhatsApp vinculado</label>
+              <input type="tel" id="pointsPhoneInput" class="form-control" placeholder="Ej: 3012345678">
+            </div>
+            <button id="btnQueryPoints" class="btn-query-points" type="button">Consultar saldo</button>
+            <div id="pointsResultBox" style="display: none;"></div>
+          </div>
+          <div class="points-right">
+            <div class="form-section-title" style="margin-top: 0;">Niveles de beneficios</div>
+            <div class="levels-list" id="pointsLevelsList">
+              <div class="lv"><span class="st off">25</span><div><b>25 puntos</b><small>$1.500 COP de descuento en tu próxima orden</small></div></div>
+              <div class="lv"><span class="st off">50</span><div><b>50 puntos</b><small>$3.500 COP de descuento en tu próxima orden</small></div></div>
+              <div class="lv"><span class="st off">100</span><div><b>100 puntos</b><small>$8.000 COP o Gaseosa 1.5L gratis</small></div></div>
+            </div>
+            <p style="font-size: 11.5px; color: var(--faint); line-height: 1.65; margin-top: 16px;">
+              Los puntos se acreditan automáticamente por el valor de cada pedido confirmado vía WhatsApp (1 punto por cada $1.000 COP).
+            </p>
+          </div>
         </div>
-        <button id="btnQueryPoints" style="width: 100%; background: #10b981; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: 800; cursor: pointer;">
-          Consultar Saldo
-        </button>
-        <div id="pointsResultBox" style="display: none;"></div>
       </div>
     </div>
   </div>
 
-  <!-- [HU20] Modal de Detalle de Producto / Combo (Dispara view_item GA4) -->
+  <!-- [HU20] Modal de Detalle de Producto / Combo -->
   <div class="modal-overlay" id="productDetailModal">
     <div class="modal-drawer">
       <div class="modal-header">
-        <div class="modal-title" id="detailModalCategory">Detalle del Producto</div>
-        <button class="btn-close-modal" id="btnCloseDetailModal">&times;</button>
+        <div class="modal-title" id="detailModalCategory">Detalle del producto</div>
+        <button class="btn-close-modal" id="btnCloseDetailModal" type="button">Cerrar</button>
       </div>
-      <div class="modal-body" id="productDetailBody">
+      <div class="modal-body modal-body-flush" id="productDetailBody">
         <!-- Contenido dinámico inyectado por catalog.js -->
       </div>
     </div>
@@ -403,7 +428,7 @@ $store = $initial_data['store'] ?? [];
   <!-- [HU20 & Ley 1581] Aviso de Consentimiento Google Analytics 4 -->
   <div id="ga4ConsentBanner" class="ga4-consent-banner" style="display: none;" role="dialog" aria-label="Preferencias de analítica">
     <div class="ga4-consent-text">
-      📊 Usamos <strong>Google Analytics 4</strong> para mejorar nuestro catálogo y entregas (Ley 1581/2012).
+      Usamos <strong>Google Analytics 4</strong> para medir el uso del catálogo y mejorar tus entregas (Ley 1581 de 2012).
     </div>
     <div class="ga4-consent-actions">
       <button type="button" id="btnConsentReject" class="btn-consent-reject">Solo esenciales</button>
@@ -411,21 +436,15 @@ $store = $initial_data['store'] ?? [];
     </div>
   </div>
 
-  <!-- Inyección de Datos Iniciales para el Catálogo (solo datos públicos) -->
+  <!-- Inyección de Datos Iniciales para el Catálogo -->
   <script>
     <?php
-      $public_store = $store;
-      unset($public_store['loyverse_api_token'], $public_store['loyverse_store_id'], $public_store['loyverse_webhook_secret']);
-      $public_initial_data = [
-          'store' => $public_store,
-          'categories' => $initial_data['categories'] ?? [],
-          'products' => $initial_data['products'] ?? [],
-          'shipping_zones' => $initial_data['shipping_zones'] ?? []
-      ];
+      $public_initial_data = $initial_data;
+      unset($public_initial_data['ga4_config']);
     ?>
-    window.STORE_INITIAL_DATA = <?php echo json_encode($public_initial_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
+    window.STORE_INITIAL_DATA = <?php echo json_encode($public_initial_data, JSON_UNESCAPED_UNICODE); ?>;
   </script>
-  <script src="assets/js/catalog.js?v=1.5"></script>
+  <script src="assets/js/catalog.js"></script>
 
   <!-- [Pilar 1] Registro de PWA Service Worker -->
   <script>

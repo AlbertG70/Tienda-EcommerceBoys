@@ -1,10 +1,10 @@
 {
     "schema_version": 1,
-    "updated_at": null,
+    "updated_at": "2026-11-28T16:12:15+00:00",
     "totals": {
-        "total_events": 0,
-        "page_view": 0,
-        "view_item_list": 0,
+        "total_events": 2,
+        "page_view": 1,
+        "view_item_list": 1,
         "select_item": 0,
         "view_item": 0,
         "search": 0,
@@ -21,10 +21,33 @@
         "sign_up": 0,
         "revenue_cop": 0
     },
-    "sessions": [],
+    "sessions": {
+        "1795882335": {
+            "first_seen": "2026-11-28T16:12:15+00:00",
+            "last_seen": "2026-11-28T16:12:15+00:00",
+            "source": "directo",
+            "steps": {
+                "page_view": true,
+                "view_item_list": true
+            }
+        }
+    },
     "products": [],
     "searches": [],
-    "traffic_sources": [],
+    "traffic_sources": {
+        "directo|(none)|-": {
+            "source": "directo",
+            "medium": "(none)",
+            "campaign": "-",
+            "events": 2,
+            "sessions": [
+                "1795882335"
+            ],
+            "sessions_count": 1,
+            "purchases": 0,
+            "revenue_cop": 0
+        }
+    },
     "payment_methods": {
         "efectivo": 0,
         "nequi": 0,
@@ -37,9 +60,75 @@
     },
     "devices": {
         "mobile": 0,
-        "desktop": 0
+        "desktop": 2
     },
     "coupons": [],
-    "daily": [],
-    "recent_events": []
+    "daily": {
+        "2026-11-28": {
+            "events": 2,
+            "view_item_list": 1,
+            "view_item": 0,
+            "add_to_cart": 0,
+            "begin_checkout": 0,
+            "purchase": 0,
+            "revenue_cop": 0
+        }
+    },
+    "recent_events": [
+        {
+            "id": "ga4_8ef9938d63",
+            "timestamp": "2026-11-28T16:12:15+00:00",
+            "event_name": "view_item_list",
+            "client_id": "415078010.1795882335",
+            "session_id": "1795882335",
+            "page_path": "\/",
+            "device": "desktop",
+            "utm_source": "directo",
+            "utm_medium": "(none)",
+            "utm_campaign": "",
+            "params": {
+                "item_list_id": "all",
+                "item_list_name": "Catálogo Principal",
+                "items_count": 20,
+                "items_preview": [
+                    {
+                        "id": "AREQUIPE-TRADICIONAL-COLANTA-VASO-250G",
+                        "name": "Arequipe Tradicional Colanta Vaso 250g",
+                        "qty": 1,
+                        "price": 5800
+                    },
+                    {
+                        "id": "COMBO-DESAYUNO",
+                        "name": "Combo Desayuno Familiar",
+                        "qty": 1,
+                        "price": 28500
+                    },
+                    {
+                        "id": "COMBO-ALMUERZO",
+                        "name": "Combo Almuerzo Casero Completo",
+                        "qty": 1,
+                        "price": 34900
+                    }
+                ]
+            },
+            "mp_status": "local_only"
+        },
+        {
+            "id": "ga4_1bbaf82c27",
+            "timestamp": "2026-11-28T16:12:15+00:00",
+            "event_name": "page_view",
+            "client_id": "415078010.1795882335",
+            "session_id": "1795882335",
+            "page_path": "\/",
+            "device": "desktop",
+            "utm_source": "directo",
+            "utm_medium": "(none)",
+            "utm_campaign": "",
+            "params": {
+                "page_title": "Tienda EcommerceBoys — Domicilios en menos de 45 min",
+                "page_location": "http:\/\/127.0.0.1:8000\/"
+            },
+            "mp_status": "local_only"
+        }
+    ]
 }

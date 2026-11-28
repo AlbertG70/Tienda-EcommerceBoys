@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Catálogo Cliente (PC) — Rediseño Tienda EcommerceBoys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#7C3AED; --primary-dark:#6D28D9; --deep:#4C1D95;
+  --tint:#EDE9FE; --tint-border:#DDD6FE;
+  --ink:#1E1B2E; --muted:#6B6880; --faint:#9B98AC;
+  --bg:#F7F6FB; --card:#FFFFFF; --line:#E9E7F2;
+  --ok:#0E8A5F; --ok-bg:#ECFDF5;
+  --warn:#B45309;
+  --bad:#DC2626;
+  --chip:2px;
+  --shadow:0 1px 2px rgba(30,27,46,.04),0 10px 30px rgba(30,27,46,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.container{max-width:1240px;margin:0 auto;padding:0 32px}
+/* promo */
+.promo{background:var(--tint);color:var(--deep);font-size:11.5px;font-weight:500;text-align:center;padding:9px 16px;letter-spacing:.02em}
+.promo b{font-weight:700}
+/* header */
+header{background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 0}
+.brandrow{display:flex;align-items:center;gap:14px}
+.mark{width:42px;height:42px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;letter-spacing:.02em;flex:none}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.35px}
+.brand span{color:var(--primary)}
+.addr{font-size:11.5px;color:var(--muted);margin-top:2px}
+.hactions{display:flex;align-items:center;gap:14px}
+.chip{font-size:11.5px;font-weight:700;color:var(--deep);background:var(--tint);border:1px solid var(--tint-border);border-radius:var(--chip);padding:7px 12px;letter-spacing:.04em;white-space:nowrap}
+.hlinks{display:flex;gap:4px}
+.hlinks a{font-size:12.5px;color:var(--muted);text-decoration:none;font-weight:600;padding:8px 12px;border:1px solid transparent}
+.hlinks a:hover{color:var(--ink);border-color:var(--line);background:#fff}
+/* search + cats */
+.searchrow{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 0 14px;flex-wrap:wrap}
+.search{display:flex;flex:1;max-width:640px;border:1px solid var(--line);background:#fff}
+.search input{flex:1;border:none;outline:none;padding:13px 16px;font-size:14px;font-family:inherit;color:var(--ink);background:transparent}
+.search button{border:none;border-left:1px solid var(--line);background:#fff;padding:0 18px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit;letter-spacing:.06em}
+.search button:hover{color:var(--primary)}
+.cats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-bottom:20px}
+.cat{border:1px solid var(--line);background:#fff;border-radius:var(--chip);padding:8px 15px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit}
+.cat:hover{border-color:var(--tint-border);color:var(--ink)}
+.cat.on{background:var(--primary);border-color:var(--primary);color:#fff}
+/* value props */
+.vprops{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
+.vp{display:flex;align-items:center;gap:10px;padding:15px 22px;font-size:12.5px;font-weight:600;line-height:1.4}
+.vp+.vp{border-left:1px solid var(--line)}
+@media (max-width:720px){.vprops{grid-template-columns:1fr}.vp+.vp{border-left:none;border-top:1px solid var(--line)}}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex:none}
+.vp small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:1px}
+/* points + reorder band */
+.band{display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--tint);border:1px solid var(--tint-border);padding:16px 22px;margin:26px 0 0;flex-wrap:wrap}
+.band p{font-size:13px;color:var(--deep);font-weight:600;line-height:1.5}
+.band p small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:2px}
+.band .side{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.reorderline{font-size:12px;color:var(--muted);font-weight:500}
+.reorderline b{color:var(--ink);font-weight:600}
+.btn{border:none;background:var(--deep);color:#fff;font-size:12.5px;font-weight:700;border-radius:0;padding:11px 20px;cursor:pointer;font-family:inherit;letter-spacing:.02em}
+.btn:hover{background:var(--primary-dark)}
+/* product grid */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:26px 0 110px}
+@media (max-width:1080px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:820px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;transition:border-color .15s, box-shadow .15s}
+.card:hover{border-color:var(--tint-border);box-shadow:var(--shadow)}
+.card.is-combo{border-color:var(--tint-border);background:linear-gradient(180deg,#FBFAFF,#fff 45%)}
+.img{height:150px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--deep);font-size:24px;letter-spacing:.06em;background:linear-gradient(135deg,var(--tint),#F5F3FF 60%,#FAF9FF);border-bottom:1px solid var(--line)}
+.badges{display:flex;gap:8px;align-items:center;padding:13px 16px 0;flex-wrap:wrap}
+.stock{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:var(--ok);letter-spacing:.05em;text-transform:uppercase}
+.stock i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.stock.low{color:var(--warn)}.stock.low i{background:var(--warn)}
+.save{font-size:10px;font-weight:700;color:var(--deep);background:var(--tint);border-radius:var(--chip);padding:3px 8px;letter-spacing:.04em}
+.meta{padding:10px 16px 0;font-size:10.5px;color:var(--faint);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.title{padding:5px 16px 0;font-size:14px;font-weight:600;line-height:1.4}
+.fmt{padding:5px 16px 0;font-size:11.5px;color:var(--muted)}
+.price{display:flex;align-items:baseline;justify-content:space-between;padding:9px 16px 0;gap:8px}
+.price b{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.orig{font-size:11.5px;color:var(--faint);text-decoration:line-through}
+.parity{display:flex;align-items:center;gap:5px;padding:5px 16px 12px;font-size:10.5px;color:var(--ok);font-weight:600;letter-spacing:.03em}
+.parity::before{content:"✓";font-size:10px}
+.add{margin:auto 16px 16px;background:var(--primary);color:#fff;border:none;border-radius:0;padding:10px 0;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:.04em}
+.add:hover{background:var(--primary-dark)}
+/* footer note */
+.foot{font-size:11.5px;color:var(--faint);text-align:center;line-height:1.7;padding:0 32px 26px}
+/* floating cart bar */
+.cartbar{position:fixed;bottom:0;left:0;right:0;background:var(--ink);z-index:30;box-shadow:0 -8px 30px rgba(30,27,46,.18)}
+.cartbar .inner{max-width:1240px;margin:0 auto;padding:12px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cartbar .tot{font-size:14px;font-weight:600;color:#fff;letter-spacing:-.1px}
+.cartbar .tot small{display:block;font-size:10.5px;color:#B9B5CC;font-weight:400;margin-top:1px;letter-spacing:.03em}
+.cartbar button{background:var(--primary);color:#fff;border:none;border-radius:0;padding:11px 26px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:.03em}
+/* consent */
+.consent{position:fixed;bottom:64px;right:24px;max-width:300px;background:#fff;border:1px solid var(--line);padding:12px 14px;font-size:11px;color:var(--muted);box-shadow:var(--shadow);z-index:25;line-height:1.55}
+.consent a{color:var(--primary);font-weight:700;text-decoration:none;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div class="promo">PROMO VECINO · <b>$5.000 COP de regalo</b> en tu primera compra con el cupón <b>PRIMERACOMPRA5K</b></div>
+
+<header>
+  <div class="container hrow">
+    <div class="brandrow">
+      <div class="mark">EB</div>
+      <div>
+        <div class="brand">Tienda <span>EcommerceBoys</span></div>
+        <div class="addr">Calle 64 # 43 - 28 · Barrio Los Andes, Barranquilla</div>
+      </div>
+    </div>
+    <div class="hactions">
+      <span class="chip">≤ 45 MIN</span>
+      <div class="hlinks"><a href="#">Repartidor</a><a href="#">Admin</a></div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="searchrow">
+    <div class="search">
+      <input type="search" placeholder="Buscar arroz, leche, huevos, combos…">
+      <button type="button">VOZ</button>
+    </div>
+    <div class="reorderline"><b>Tu último pedido</b> · 4 ítems · $23.500 COP — <a href="#" style="color:var(--primary);font-weight:700;text-decoration:none">recargar en 1 toque</a></div>
+  </div>
+  <div class="cats">
+    <button class="cat on" type="button">Todos</button><button class="cat" type="button">Combos</button><button class="cat" type="button">Abarrotes</button><button class="cat" type="button">Lácteos</button><button class="cat" type="button">Bebidas</button><button class="cat" type="button">Aseo</button><button class="cat" type="button">Farmacia</button>
+  </div>
+</div>
+
+<div class="vprops">
+  <div class="vp"><span class="dot"></span><span>Entrega ≤ 45 min<small>zona primaria, radio 1.5 km</small></span></div>
+  <div class="vp"><span class="dot"></span><span>Pago contra entrega<small>efectivo · Nequi · fiado vecino</small></span></div>
+  <div class="vp"><span class="dot"></span><span>Paridad 100%<small>precio igual al mostrador Loyverse</small></span></div>
+</div>
+
+<main class="container">
+  <div class="band">
+    <p>Programa Puntos WhatsApp — 1 punto por cada $1.000 COP<small>Consulta tu saldo y canjea beneficios en tu próxima orden</small></p>
+    <div class="side"><span class="reorderline">25 pts · $1.500 &nbsp;|&nbsp; 50 pts · $3.500 &nbsp;|&nbsp; 100 pts · $8.000 o gaseosa 1.5L</span><button class="btn" type="button">Ver mis puntos</button></div>
+  </div>
+
+  <div class="grid">
+    <div class="card is-combo">
+      <div class="img">CF</div>
+      <div class="badges"><span class="stock"><i></i>Disponible</span><span class="save">AHORRAS $4.000 · -12%</span></div>
+      <div class="meta">Combos · Tienda Selección</div>
+      <div class="title">Combo Desayuno Familiar</div>
+      <div class="fmt">Combo 4 productos · Stock: 35 un.</div>
+      <div class="price"><b>$28.500</b><span class="orig">$32.500</span></div>
+      <div class="parity">Precio mostrador</div>
+      <button class="add" type="button">AÑADIR</button>
+    </div>
+
+    <div class="card">
+      <div class="img">AD</div>
+      <div class="badges"><span class="stock"><i></i>Disponible</span></div>
+      <div class="meta">Abarrotes · Diana</div>
+      <div class="title">Arroz Diana Blanco Grano Largo 5kg</div>
+      <div class="fmt">Bolsa 5kg · Stock: 60 un.</div>
+      <div class="price"><b>$21.500</b></div>
+      <div class="parity">Precio mostrador</div>
+      <button class="add" type="button">AÑADIR</button>
+    </div>
+
+    <div class="card">
+      <div class="img">LC</div>
+      <div class="badges"><span class="stock"><i></i>Disponible</span></div>
+      <div class="meta">Lácteos · Colanta</div>
+      <div class="title">Leche Entera Colanta Pasteurizada 1L</div>
+      <div class="fmt">Bolsa 1000ml · Stock: 80 un.</div>
+      <div class="price"><b>$4.600</b></div>
+      <div class="parity">Precio mostrador</div>
+      <button class="add" type="button">AÑADIR</button>
+    </div>
+
+    <div class="card">
+      <div class="img">SR</div>
+      <div class="badges"><span class="stock"><i></i>Disponible</span></div>
+      <div class="meta">Abarrotes · Sello Rojo</div>
+      <div class="title">Café Tradicional Sello Rojo Tostión Media 250g</div>
+      <div class="fmt">Paquete 250g · Stock: 45 un.</div>
+      <div class="price"><b>$7.200</b></div>
+      <div class="parity">Precio mostrador</div>
+      <button class="add" type="button">AÑADIR</button>
+    </div>
+
+    <div class="card is-combo">
+      <div class="img">AI</div>
+      <div class="badges"><span class="stock low"><i></i>¡Últimas 3!</span><span class="save">AHORRAS $2.800 · -10%</span></div>
+      <div class="meta">Combos · Tienda Selección</div>
+      <div class="title">Combo Aseo Hogar Impecable</div>
+      <div class="fmt">Combo 5 productos · Stock: 40 un.</div>
+      <div class="price"><b>$24.500</b><span class="orig">$27.300</span></div>
+      <div class="parity">Precio mostrador</div>
+      <button class="add" type="button">AÑADIR</button>
+    </div>
+
+    <div class="card">
+      <div class="img">DG</div>
+      <div class="badges"><span class="stock"><i></i>Disponible</span></div>
+      <div class="meta">Farmacia · Dolex</div>
+      <div class="title">Dolex Gripa Alivio Rápido</div>
+      <div class="fmt">Sobre x6 tabletas · Stock: 45 un.</div>
+      <div class="price"><b>$7.200</b></div>
+      <div class="parity">Precio mostrador</div>
+      <button class="add" type="button">AÑADIR</button>
+    </div>
+
+    <div class="card">
+      <div class="img">CC</div>
+      <div class="badges"><span class="stock"><i></i>Disponible</span></div>
+      <div class="meta">Bebidas · Coca-Cola</div>
+      <div class="title">Gaseosa Coca-Cola Sabor Original 1.5L</div>
+      <div class="fmt">Botella PET · Stock: 50 un.</div>
+      <div class="price"><b>$5.400</b></div>
+      <div class="parity">Precio mostrador</div>
+      <button class="add" type="button">AÑADIR</button>
+    </div>
+
+    <div class="card">
+      <div class="img">PH</div>
+      <div class="badges"><span class="stock"><i></i>Disponible</span></div>
+      <div class="meta">Lácteos · Granja Santa Anita</div>
+      <div class="title">Panal de Huevos Rojos AA x30 Unidades</div>
+      <div class="fmt">Canasta x30 · Stock: 40 un.</div>
+      <div class="price"><b>$17.500</b></div>
+      <div class="parity">Precio mostrador</div>
+      <button class="add" type="button">AÑADIR</button>
+    </div>
+  </div>
+</main>
+
+<div class="cartbar">
+  <div class="inner">
+    <div class="tot">$32.700 COP<small>3 UNIDADES EN TU CANASTA</small></div>
+    <button type="button">VER CANASTA</button>
+  </div>
+</div>
+
+<div class="consent">Usamos cookies para medir el uso del catálogo (Ley 1581 de 2012). <a href="#">Solo esenciales</a> · <a href="#">Aceptar</a></div>
+
+<p class="foot">Interfaz 1 · Catálogo cliente (PWA) — versión escritorio, esquinas rectas.<br>Datos reales del catálogo (SKUs, marcas, precios y stock de store_data.json). Las imágenes se sustituyen por mosaicos con iniciales; en producción van las fotos de public/assets/images/products/.</p>
+
+</body>
+</html>

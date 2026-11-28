@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Centro de Control Operativo — Rediseño Tienda EcommerceBoys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#7C3AED; --primary-dark:#6D28D9; --deep:#4C1D95;
+  --tint:#EDE9FE; --tint-border:#DDD6FE;
+  --ink:#1E1B2E; --muted:#6B6880; --faint:#9B98AC;
+  --bg:#F7F6FB; --card:#FFFFFF; --line:#E9E7F2;
+  --ok:#0E8A5F; --ok-bg:#ECFDF5; --ok-line:#B5E8D0;
+  --warn:#B45309; --warn-bg:#FFFBEB;
+  --bad:#DC2626; --bad-bg:#FEF2F2;
+  --r:0px; --r-sm:2px;
+  --shadow:0 1px 2px rgba(30,27,46,.04),0 10px 30px rgba(30,27,46,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:34px 20px 70px}
+h1{font-size:clamp(19px,3.4vw,24px);font-weight:700;letter-spacing:-.4px;margin-bottom:6px}
+.sub{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:26px;max-width:760px}
+.label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:30px 0 10px}
+/* login */
+.login{max-width:400px;background:#fff;border:1px solid var(--line);border-radius:0;box-shadow:var(--shadow);padding:26px 26px 22px}
+.login h2{font-size:17px;font-weight:700;letter-spacing:-.2px}
+.login p{font-size:12px;color:var(--muted);margin:5px 0 16px;line-height:1.6}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;font-size:13px;font-family:inherit;color:var(--ink);background:#fff;outline:none}
+.field input:focus,.field select:focus{border-color:var(--tint-border)}
+.btn{display:inline-block;background:var(--primary);color:#fff;border:none;border-radius:var(--r-sm);padding:11px 18px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;text-align:center}
+.btn.ghost{background:#fff;color:var(--primary);border:1px solid var(--tint-border)}
+.btn.wide{display:block;width:100%}
+.backlink{font-size:12px;color:var(--muted);margin-top:12px;display:inline-block}
+.backlink b{color:var(--primary);font-weight:600;text-decoration:none}
+/* header */
+.ahead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:0;padding:14px 18px;box-shadow:var(--shadow)}
+.brandbox .t{font-size:15.5px;font-weight:700;letter-spacing:-.2px}
+.brandbox .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+.user{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;background:var(--tint);color:var(--deep);border:1px solid var(--tint-border);border-radius:2px;padding:6px 12px}
+.user i{width:7px;height:7px;border-radius:50%;background:var(--primary)}
+.ahead nav{display:flex;gap:4px;flex-wrap:wrap}
+.ahead nav a{font-size:12px;color:var(--muted);text-decoration:none;padding:7px 10px;border-radius:2px;font-weight:600}
+.ahead nav a:hover{background:var(--bg);color:var(--ink)}
+/* tabs */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:18px 0 4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:1px solid var(--line);background:#fff;border-radius:2px;padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer;font-family:inherit}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* panels */
+.panel{display:none;margin-top:16px}
+.panel.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .k{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.kpi .v{font-size:clamp(19px,2.6vw,24px);font-weight:700;letter-spacing:-.5px;margin-top:6px}
+.kpi .s{font-size:11px;color:var(--muted);margin-top:3px}
+.kpi .s b{color:var(--ok);font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card+.card,.grid2>.card+.card{margin-top:16px}
+.card h3{font-size:14.5px;font-weight:700;letter-spacing:-.2px;margin-bottom:4px}
+.card .hint{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6}
+.row2{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;align-items:start}
+.row2>.card+.card{margin-top:0}
+@media (max-width:900px){.row2{grid-template-columns:1fr}}
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+th{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);background:var(--tint);padding:9px 12px;white-space:nowrap}
+th:first-child{border-radius:0}th:last-child{border-radius:0 8px 8px 0}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+td b{font-weight:600}
+td .sm{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;border-radius:2px;padding:4px 10px;white-space:nowrap}
+.badge i{width:6px;height:6px;border-radius:50%}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-ok i{background:var(--ok)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}.b-warn i{background:var(--warn)}
+.b-deep{background:var(--tint);color:var(--deep)}.b-deep i{background:var(--primary)}
+.b-bad{background:var(--bad-bg);color:var(--bad)}.b-bad i{background:var(--bad)}
+.minisel{border:1px solid var(--line);border-radius:2px;padding:6px 8px;font-size:12px;font-family:inherit;color:var(--ink);background:#fff}
+.sla{width:110px}
+.sla .bar{height:5px;border-radius:0;background:var(--tint);position:relative;margin-top:6px}
+.sla .bar i{position:absolute;inset:0 auto 0 0;background:var(--primary);border-radius:0}
+.sla small{font-size:10.5px;color:var(--muted)}
+.linkbtn{font-size:12px;color:var(--primary);font-weight:700;text-decoration:none;white-space:nowrap}
+.checklist{list-style:none}
+.checklist li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.5}
+.checklist li:last-child{border-bottom:none}
+.checklist li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary);margin-top:6px;flex:none}
+.checklist li b{color:var(--ink);font-weight:600}
+.costbox{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:13px 15px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.costbox b{display:block;font-size:20px;color:var(--ink);letter-spacing:-.5px;margin-top:2px}
+.synclog{background:var(--bg);border:1px solid var(--line);border-radius:2px;padding:10px 13px;font-size:11.5px;color:var(--muted);font-family:ui-monospace,'Courier New',monospace;margin-top:12px}
+.selectrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media (max-width:640px){.selectrow{grid-template-columns:1fr}}
+.preview{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:15px 16px;font-size:13px;line-height:1.7;color:var(--ink);white-space:pre-wrap}
+.funnel{margin:6px 0 4px}
+.fstep{display:grid;grid-template-columns:200px 1fr 120px;gap:12px;align-items:center;padding:8px 0}
+@media (max-width:640px){.fstep{grid-template-columns:1fr}.fstep .fbar{order:2}.fstep .fv{order:1}}
+.fstep .fl{font-size:12px;color:var(--muted);font-weight:600}
+.fstep .fv{font-size:13px;font-weight:700;text-align:right}
+.fbar{height:8px;border-radius:0;background:var(--tint);position:relative}
+.fbar i{position:absolute;inset:0 auto 0 0;background:var(--primary);border-radius:0}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.cfg{grid-template-columns:1fr}}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:12px 0}
+@media (max-width:640px){.checks{grid-template-columns:1fr}}
+.check{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.check input{accent-color:var(--primary)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.verdict{background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+.verdict .t{font-size:14px;font-weight:700;color:var(--ok)}
+.verdict .s{font-size:12px;color:var(--ok);margin-top:3px;line-height:1.5}
+.slider{display:grid;grid-template-columns:260px 1fr auto;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.slider:last-child{border-bottom:none}
+@media (max-width:640px){.slider{grid-template-columns:1fr}}
+.slider .sl{font-size:12.5px;font-weight:600}
+.slider .sl small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:2px}
+.slider input[type=range]{width:100%;accent-color:var(--primary)}
+.slider .sv{font-size:12.5px;font-weight:700;color:var(--ok);white-space:nowrap}
+.flyer{display:grid;grid-template-columns:1fr 120px;gap:16px;align-items:center;border:1.5px dashed var(--tint-border);border-radius:var(--r);padding:18px}
+@media (max-width:560px){.flyer{grid-template-columns:1fr}}
+.flyer .ft{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.flyer .fs{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.6}
+.flyer .cupon{display:inline-block;font-size:12px;font-weight:700;color:var(--deep);background:var(--tint);border-radius:2px;padding:6px 12px;margin-top:10px;letter-spacing:.04em}
+.qr{width:110px;height:110px;border-radius:0;border:1px solid var(--line);background:repeating-conic-gradient(var(--ink) 0 25%,#fff 0 50%) 0 0/20px 20px}
+@media (max-width:560px){.qr{width:96px;height:96px}}
+.meta p{font-size:12.5px;color:var(--muted);line-height:1.7;margin-bottom:8px}
+.meta p b{color:var(--ink)}
+.playbooks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:960px){.playbooks{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.playbooks{grid-template-columns:1fr}}
+.pb{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.pb .ph{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700}
+.pb .ph i{width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.pb.v i{background:var(--ok)}.pb.r i{background:var(--warn)}.pb.n i{background:var(--faint)}
+.pb .num{font-size:26px;font-weight:700;letter-spacing:-.6px;margin:8px 0 2px}
+.pb .num small{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0}
+.pb .crit{font-size:11.5px;color:var(--muted);line-height:1.55;min-height:34px}
+.pb .btn{margin-top:10px;width:100%;padding:9px 0;font-size:12px}
+.foot{max-width:1180px;margin:0 auto;font-size:12px;color:var(--faint);text-align:center;line-height:1.7;padding:0 20px 40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Centro de Control Operativo — Admin</h1>
+  <p class="sub">Rediseño de la pantalla de acceso (401) y de las 8 pestañas tácticas. Navegación funcional: los botones de pestaña cambian de panel. Un solo color de marca (violeta), estados con puntos y badges neutrales.</p>
+
+  <div class="label">Acceso administrativo (HTTP 401)</div>
+  <div class="login">
+    <h2>Acceso al panel operativo</h2>
+    <p>Autenticación por PIN con protección CSRF y límite de 5 intentos por 300 segundos.</p>
+    <div class="field"><label>Perfil operativo</label>
+      <select><option>Alberto Galvis (Dueño) — admin</option><option>Cajero / Despachador — caja</option></select>
+    </div>
+    <div class="field"><label>PIN de acceso</label><input type="password" value="1234" inputmode="numeric"></div>
+    <button class="btn wide" type="button">Ingresar al panel</button>
+    <a class="backlink" href="#">← Volver al <b>catálogo público</b></a>
+  </div>
+
+  <div class="label">Panel autenticado</div>
+  <div class="ahead">
+    <div class="brandbox">
+      <div class="t">Centro de Control Operativo</div>
+      <div class="s">Tienda EcommerceBoys · STORE-BARRANQUILLA-01</div>
+    </div>
+    <span class="user"><i></i>Alberto Galvis · admin</span>
+    <nav><a href="#">Portal repartidor</a><a href="#">Añadir artículo</a><a href="#">Catálogo</a><a href="#" style="color:var(--bad)">Salir</a></nav>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="p1">Despacho SLA 45m</button>
+    <button class="tab" data-t="p2">Conciliación de caja</button>
+    <button class="tab" data-t="p3">Loyverse y paridad</button>
+    <button class="tab" data-t="p4">Plantillas WhatsApp</button>
+    <button class="tab" data-t="p5">KPIs y GA4</button>
+    <button class="tab" data-t="p6">Expansión 2.0 km</button>
+    <button class="tab" data-t="p7">Matriz RFM</button>
+    <button class="tab" data-t="p8">Fiado y suscripciones</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="panel on" id="p1">
+    <div class="kpis">
+      <div class="kpi"><div class="k">Pedidos activos en cola</div><div class="v">3</div><div class="s">1 en alistamiento · 1 en ruta · 1 sin asignar</div></div>
+      <div class="kpi"><div class="k">Cumplimiento SLA ≤ 45 min</div><div class="v">94.2%</div><div class="s"><b>Meta ≥ 90%</b> · zona primaria</div></div>
+      <div class="kpi"><div class="k">Flota activa</div><div class="v">3</div><div class="s">Carlos · Andrés · Luisa</div></div>
+      <div class="kpi"><div class="k">Costo de empaque</div><div class="v">$800</div><div class="s">COP por pedido</div></div>
+    </div>
+    <div class="row2">
+      <div class="card">
+        <h3>Cola de despacho en vivo</h3>
+        <p class="hint">Vista en vivo · ventana de promesa 45 min · asignación de mensajero y hoja de ruta por WhatsApp.</p>
+        <div class="tscroll"><table>
+          <tr><th>Pedido</th><th>Cliente</th><th>Dirección</th><th>Zona</th><th>Total</th><th>SLA</th><th>Mensajero</th><th></th></tr>
+          <tr><td><b>EB-261128-001</b><span class="sm">Efectivo · cambio $17.300</span></td><td>Mariana Gómez<span class="sm">300 123 4567</span></td><td>Carrera 74 # 43-28<span class="sm">Los Andes</span></td><td><span class="badge b-deep"><i></i>Primaria ≤45</span></td><td><b>$32.700</b></td><td><div class="sla"><span class="badge b-ok"><i></i>En ruta</span><div class="bar"><i style="width:64%"></i></div><small>64% del tiempo</small></div></td><td>Carlos Morales</td><td><a class="linkbtn" href="#">Hoja de ruta</a></td></tr>
+          <tr><td><b>EB-261128-004</b><span class="sm">Nequi · voucher al entregar</span></td><td>Jorge Luis Restrepo<span class="sm">301 234 5678</span></td><td>Calle 64C # 27-38<span class="sm">Los Andes</span></td><td><span class="badge b-deep"><i></i>Primaria ≤45</span></td><td><b>$50.900</b></td><td><div class="sla"><span class="badge b-warn"><i></i>Alistamiento</span><div class="bar"><i style="width:78%"></i></div><small>78% del tiempo</small></div></td><td><select class="minisel"><option>Andrés Rodríguez</option><option>Luisa Pérez</option></select></td><td><a class="linkbtn" href="#">Asignar</a></td></tr>
+          <tr><td><b>EB-261128-005</b><span class="sm">Nequi · incluye envío $3.000</span></td><td>William Pérez<span class="sm">310 555 8899</span></td><td>Calle 58 # 40-15<span class="sm">Barrio Abajo</span></td><td><span class="badge b-deep"><i></i>Secundaria 45–60</span></td><td><b>$43.900</b></td><td><div class="sla"><span class="badge b-bad"><i></i>Sin asignar</span><div class="bar"><i style="width:41%"></i></div><small>41% del tiempo</small></div></td><td><select class="minisel"><option>Luisa Pérez</option><option>Andrés Rodríguez</option></select></td><td><a class="linkbtn" href="#">Asignar</a></td></tr>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3>Norma operativa de empaque</h3>
+        <p class="hint">Checklist obligatorio antes de sellar cada bolsa.</p>
+        <ul class="checklist">
+          <li><b>Confirmar ítems</b> contra el ticket del pedido (SKU por SKU).</li>
+          <li><b>Fríos y lácteos</b> en bolsa térmica separada.</li>
+          <li><b>Líquidos</b> con doble bolsa y sellado invertido.</li>
+          <li><b>Etiquetar</b> con ID de pedido, zona y método de pago.</li>
+          <li><b>Foto de cierre</b> si el pedido incluye frágiles.</li>
+        </ul>
+        <div class="costbox">Costo unitario por pedido<b>$800 COP</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="panel" id="p2">
+    <div class="kpis">
+      <div class="kpi"><div class="k">Ventas del día</div><div class="v">$127.000</div><div class="s">5 pedidos liquidados</div></div>
+      <div class="kpi"><div class="k">Efectivo</div><div class="v">$76.100</div><div class="s">incluye $37.400 en la calle</div></div>
+      <div class="kpi"><div class="k">Nequi</div><div class="v">$50.900</div><div class="s">1 voucher verificado</div></div>
+      <div class="kpi"><div class="k">Saldo pendiente</div><div class="v">$37.400</div><div class="s">por liquidar con mensajero</div></div>
+    </div>
+    <div class="row2">
+      <div class="card">
+        <h3>Liquidación por mensajero</h3>
+        <p class="hint">Cierre HOTA — físico en mano vs transferencias Nequi (300 123 4567).</p>
+        <div class="tscroll"><table>
+          <tr><th>Mensajero</th><th>Envíos</th><th>Efectivo físico</th><th>Nequi</th><th>Liquidación</th><th>Estado</th></tr>
+          <tr><td><b>Carlos Morales</b><span class="sm">Moto XYZ-45E</span></td><td>3</td><td><b>$76.100</b><span class="sm">$38.700 conciliado + $37.400 en calle</span></td><td>$0</td><td><b>$76.100</b></td><td><span class="badge b-warn"><i></i>Pendiente $37.400</span></td></tr>
+          <tr><td><b>Andrés Rodríguez</b><span class="sm">Moto ABC-12F</span></td><td>1</td><td>$0</td><td><b>$50.900</b><span class="sm">Voucher NQ-998</span></td><td><b>$50.900</b></td><td><span class="badge b-ok"><i></i>Conciliado</span></td></tr>
+          <tr><td><b>Luisa Pérez</b><span class="sm">Bici ECO-03</span></td><td>0</td><td>$0</td><td>$0</td><td>—</td><td><span class="badge b-deep"><i></i>Sin movimientos</span></td></tr>
+        </table></div>
+        <div class="actions" style="margin-top:14px"><button class="btn ghost" type="button">Imprimir cierre diario</button></div>
+      </div>
+      <div class="card">
+        <h3>Control de pedidos</h3>
+        <p class="hint">Marca cada pedido para alternar entre Pendiente y Conciliado.</p>
+        <div class="check"><input type="checkbox" checked><span><b>$32.700</b> · EB-261128-001 · Mariana Gómez · Efectivo</span></div>
+        <div class="check"><input type="checkbox" checked><span><b>$6.000</b> · EB-261128-002 · Pedro Gómez · Efectivo</span></div>
+        <div class="check"><input type="checkbox"><span><b>$37.400</b> · EB-261128-003 · Marta Restrepo · Efectivo (en calle)</span></div>
+        <div class="check"><input type="checkbox" checked><span><b>$50.900</b> · EB-261128-004 · Jorge Restrepo · Nequi NQ-998</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="panel" id="p3">
+    <div class="kpis">
+      <div class="kpi"><div class="k">Tienda vinculada</div><div class="v" style="font-size:16px">STORE-BARRANQUILLA-01</div><div class="s">Loyverse POS · sincronización 08:40</div></div>
+      <div class="kpi"><div class="k">Auditoría de paridad</div><div class="v">100%</div><div class="s"><b>Paridad total</b> · 0 desfases</div></div>
+      <div class="kpi"><div class="k">Stock sincronizado</div><div class="v">71</div><div class="s">artículos mapeados</div></div>
+      <div class="kpi"><div class="k">Último forzado</div><div class="v">hace 12 min</div><div class="s">triggerLoyverseSync</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div><h3>Auditoría de precios catálogo web vs mostrador</h3>
+        <p class="hint">Comparación completa de los 71 artículos; regla: price == counter_price.</p></div>
+        <button class="btn" type="button">Forzar sincronización</button>
+      </div>
+      <div class="tscroll"><table>
+        <tr><th>SKU</th><th>Artículo</th><th>Web</th><th>Mostrador</th><th>Diferencia</th><th>Paridad</th></tr>
+        <tr><td>COMBO-001</td><td><b>Combo Desayuno Familiar</b><span class="sm">Tienda Selección · combo 4 productos</span></td><td>$28.500</td><td>$28.500</td><td>$0</td><td><span class="badge b-ok"><i></i>OK</span></td></tr>
+        <tr><td>AB-001</td><td><b>Arroz Diana Blanco Grano Largo 5kg</b><span class="sm">Diana · bolsa 5kg</span></td><td>$21.500</td><td>$21.500</td><td>$0</td><td><span class="badge b-ok"><i></i>OK</span></td></tr>
+        <tr><td>LAC-002</td><td><b>Leche Entera Colanta 1L</b><span class="sm">Colanta · bolsa 1000ml</span></td><td>$4.600</td><td>$4.600</td><td>$0</td><td><span class="badge b-ok"><i></i>OK</span></td></tr>
+        <tr><td>BEB-002</td><td><b>Gaseosa Coca-Cola Original 1.5L</b><span class="sm">Coca-Cola · PET 1.5L</span></td><td>$5.400</td><td>$5.400</td><td>$0</td><td><span class="badge b-ok"><i></i>OK</span></td></tr>
+        <tr><td>FAR-103</td><td><b>Dolex Gripa Alivio Rápido</b><span class="sm">Dolex · sobre x6</span></td><td>$7.200</td><td>$7.200</td><td>$0</td><td><span class="badge b-ok"><i></i>OK</span></td></tr>
+        <tr><td>ASEO-001</td><td><b>Detergente Fab Bicarbonato 2kg</b><span class="sm">Fab · bolsa 2kg</span></td><td>$14.200</td><td>$14.200</td><td>$0</td><td><span class="badge b-ok"><i></i>OK</span></td></tr>
+        <tr><td>—</td><td><span class="sm"><b>+65 artículos</b> restantes con paridad 100% verificada</span></td><td>—</td><td>—</td><td>$0</td><td><span class="badge b-ok"><i></i>OK</span></td></tr>
+      </table></div>
+      <div class="synclog">08:40:12 · pull catalog desde Loyverse — 71 items OK · 0 diffs · stock sincronizado · log triggerLoyverseSync()</div>
+    </div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div class="panel" id="p4">
+    <div class="card">
+      <h3>Gestor de plantillas WhatsApp Business</h3>
+      <p class="hint">Cinco etapas automáticas (T1 recibido → T5 completado) con variables resueltas por pedido.</p>
+      <div class="selectrow">
+        <div class="field"><label>Etapa de la plantilla</label>
+          <select><option>T1_PEDIDO_RECIBIDO</option><option selected>T2_CONFIRMADO_EN_ALISTAMIENTO</option><option>T3_SALIDA_A_RUTA</option><option>T4_CERCA_DE_TI</option><option>T5_COMPLETADO</option></select>
+        </div>
+        <div class="field"><label>Pedido de ejemplo</label>
+          <select><option selected>#EB-261128-001 · Mariana Gómez</option><option>#EB-261128-004 · Jorge Restrepo</option><option>#EB-261128-005 · William Pérez</option></select>
+        </div>
+      </div>
+      <div class="preview">Hola Mariana, tu pedido #EB-261128-001 ya está en alistamiento.
+
+Resumen: Combo Desayuno Familiar + Leche Entera Colanta 1L × 2
+Total: $32.700 COP · Efectivo (llevamos cambio de $17.300)
+Entrega: Carrera 74 # 43-28, Barrio Los Andes · ≤ 45 min
+
+Te avisamos cuando salga a ruta. ¡Gracias por comprar vecinal!</div>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn" type="button">Copiar mensaje</button>
+        <button class="btn ghost" type="button">Abrir en WhatsApp directo</button>
+      </div>
+      <p class="hint" style="margin-top:14px;margin-bottom:0">Variables disponibles: {cliente} · {id_pedido} · {direccion} · {total} · {tiempo_est} · {mensajero} · {metodo_pago} · {detalle_pago} · {puntos}</p>
+    </div>
+  </div>
+
+  <!-- TAB 5 -->
+  <div class="panel" id="p5">
+    <div class="kpis">
+      <div class="kpi"><div class="k">Ventas del mes</div><div class="v">$14.850.000</div><div class="s">noviembre 2026</div></div>
+      <div class="kpi"><div class="k">Pedidos</div><div class="v">392</div><div class="s">vs 380 de octubre</div></div>
+      <div class="kpi"><div class="k">Ticket promedio</div><div class="v">$37.882</div><div class="s">+6.4% vs octubre</div></div>
+      <div class="kpi"><div class="k">SLA ≤ 45 min</div><div class="v">94.2%</div><div class="s"><b>Meta ≥ 90%</b> cumplida</div></div>
+    </div>
+    <div class="row2">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+          <h3>Embudo de conversión</h3>
+          <div style="display:flex;gap:6px"><button class="tab on" style="cursor:default">Línea base</button><button class="tab">En vivo</button></div>
+        </div>
+        <div class="funnel">
+          <div class="fstep"><span class="fl">Sesiones</span><div class="fbar"><i style="width:100%"></i></div><span class="fv">2.480</span></div>
+          <div class="fstep"><span class="fl">Búsquedas (texto + voz)</span><div class="fbar"><i style="width:48%"></i></div><span class="fv">1.186</span></div>
+          <div class="fstep"><span class="fl">Clic a canasta</span><div class="fbar"><i style="width:16%"></i></div><span class="fv">405</span></div>
+          <div class="fstep"><span class="fl">Pedidos por WhatsApp</span><div class="fbar"><i style="width:16%"></i></div><span class="fv">392</span></div>
+          <div class="fstep"><span class="fl">Ingresos</span><div class="fbar"><i style="width:12%"></i></div><span class="fv">$14.85M</span></div>
+        </div>
+        <p class="hint" style="margin-top:12px;margin-bottom:0">Hallazgo automático: la búsqueda con voz genera 2.1× más clics a canasta que la navegación por categorías en móviles Android.</p>
+      </div>
+      <div class="card">
+        <h3>Consola GA4</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+          <span class="badge b-ok"><i></i>GA4 activo</span>
+          <span class="badge b-ok"><i></i>Consent Mode v2</span>
+          <span class="badge b-deep"><i></i>MP server-side</span>
+        </div>
+        <div class="cfg">
+          <div class="field"><label>Measurement ID</label><input placeholder="G-XXXXXXXXXX"></div>
+          <div class="field"><label>GTM ID</label><input placeholder="GTM-XXXXXXX"></div>
+          <div class="field"><label>API Secret</label><input type="password" placeholder="••••••••"></div>
+          <div class="field"><label>Vista predeterminada</label><select><option>Línea base mensual</option><option>En vivo</option><option>Híbrido</option></select></div>
+        </div>
+        <div class="checks">
+          <div class="check"><input type="checkbox" checked><span>Habilitar GA4</span></div>
+          <div class="check"><input type="checkbox"><span>DebugView</span></div>
+          <div class="check"><input type="checkbox" checked><span>Consent Mode v2</span></div>
+          <div class="check"><input type="checkbox" checked><span>Measurement Protocol</span></div>
+        </div>
+        <div class="actions">
+          <button class="btn" type="button">Guardar</button>
+          <button class="btn ghost" type="button">Evento de prueba</button>
+          <button class="btn ghost" type="button">Exportar CSV</button>
+        </div>
+        <p class="hint" style="margin-top:12px;margin-bottom:0">El rol <b>caja</b> ve esta consola en modo lectura (sin edición ni reinicio de telemetría).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6 -->
+  <div class="panel" id="p6">
+    <div class="verdict">
+      <div class="t">Listo para expansión a 2.0 km</div>
+      <div class="s">Los tres criterios operativos cumplen sus umbrales este mes. Se recomienda abrir la Zona Secundaria ampliada con envío de $3.000 COP.</div>
+    </div>
+    <div class="row2">
+      <div class="card">
+        <h3>Simulador de criterios</h3>
+        <p class="hint">Sliders en vivo sobre el semáforo de expansión del radio 1.5 → 2.5 km.</p>
+        <div class="slider"><div class="sl">Cumplimiento SLA ≤ 45 min<small>meta ≥ 90%</small></div><input type="range" min="70" max="100" value="94"><span class="sv">94.2% ✓</span></div>
+        <div class="slider"><div class="sl">Capacidad de mensajeros<small>meta ≥ 2.5 de 3</small></div><input type="range" min="1" max="3" step="0.1" value="2.8"><span class="sv">2.8 / 3 ✓</span></div>
+        <div class="slider"><div class="sl">Calificación de satisfacción<small>meta ≥ 4.5 de 5</small></div><input type="range" min="3" max="5" step="0.1" value="4.8"><span class="sv">4.8 / 5.0 ✓</span></div>
+        <h3 style="margin-top:20px">Volante barrial QR</h3>
+        <p class="hint">Vista previa imprimible con QR con UTM de atribución.</p>
+        <div class="flyer">
+          <div>
+            <div class="ft">Tienda EcommerceBoys</div>
+            <div class="fs">Entrega en ≤ 45 min · Pago contra entrega · Paridad 100% con mostrador<br>Calle 64 # 43 - 28, Barrio Los Andes · WhatsApp 300 123 4567<br><span class="cupon">Cupón: PRIMERACOMPRA5K — $5.000 en tu primera compra</span></div>
+          </div>
+          <div class="qr"></div>
+        </div>
+        <div class="actions" style="margin-top:14px"><button class="btn ghost" type="button">Imprimir volante</button></div>
+      </div>
+      <div class="card meta">
+        <h3>Parámetros Meta Ads</h3>
+        <p><b>Campaña:</b> Catalogo_Retargeting_SLA-45m_EnNoviembre_2,5km</p>
+        <p><b>Geocerca:</b> radio 1.5 km desde Calle 64 # 43-28 · <b>Barrios:</b> Los Andes, Barrio Abajo, El Prado, Boston, La Pradera</p>
+        <p><b>Ad copy principal:</b> «Tu tienda del barrio con entrega en menos de 45 minutos. Precio igual al mostrador y pagas al recibir.»</p>
+        <p><b>Creatividad:</b> catálogo dinámico vinculado a GA4 + Meta CAPI con eventos purchase verificados.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 7 -->
+  <div class="panel" id="p7">
+    <div class="card" style="margin-bottom:16px">
+      <h3>Matriz RFM del vecindario</h3>
+      <p class="hint">Segmentación Recencia · Frecuencia · Monetario sobre los vecinos que han comprado al menos una vez. Cada segmento tiene su campaña WhatsApp lista para disparar.</p>
+    </div>
+    <div class="playbooks">
+      <div class="pb v"><div class="ph"><i></i>Vecinos campeones</div><div class="num">64<small> vecinos</small></div><div class="crit">Compra ≥ 3 veces al mes y ticket sobre el promedio. Acceso anticipado a combos nuevos.</div><button class="btn" type="button">Disparar campaña</button></div>
+      <div class="pb"><div class="ph"><i></i>Leales quincenales</div><div class="num">142<small> vecinos</small></div><div class="crit">Compra en ciclos de 15 días. Candidatos a la suscripción de canasta básica.</div><button class="btn" type="button">Disparar campaña</button></div>
+      <div class="pb r"><div class="ph"><i></i>En riesgo de abandono</div><div class="num">48<small> vecinos</small></div><div class="crit">Sin compra en más de 21 días. Cupón BIENVENIDA5K personalizado.</div><button class="btn" type="button">Disparar campaña</button></div>
+      <div class="pb n"><div class="ph"><i></i>Nuevos del barrio</div><div class="num">138<small> vecinos</small></div><div class="crit">Primera compra en los últimos 30 días. Flujo de bienvenida con puntos WhatsApp.</div><button class="btn" type="button">Disparar campaña</button></div>
+    </div>
+  </div>
+
+  <!-- TAB 8 -->
+  <div class="panel" id="p8">
+    <div class="kpis">
+      <div class="kpi"><div class="k">Cupo total otorgado</div><div class="v">$300.000</div><div class="s">3 vecinos con cuenta</div></div>
+      <div class="kpi"><div class="k">Cartera en la calle</div><div class="v">$76.100</div><div class="s">corte días 15 y 30</div></div>
+      <div class="kpi"><div class="k">Cupo disponible</div><div class="v">$223.900</div><div class="s">74.6% del cupo</div></div>
+      <div class="kpi"><div class="k">Suscripciones activas</div><div class="v">2</div><div class="s">canasta quincenal</div></div>
+    </div>
+    <div class="row2">
+      <div class="card">
+        <h3>Cuaderno digital de cuentas vecino</h3>
+        <p class="hint">Fiado digital con corte quincenal (días 15 y 30) y estado por WhatsApp.</p>
+        <div class="tscroll"><table>
+          <tr><th>Vecino</th><th>Cupo</th><th>Saldo</th><th>Corte</th><th>Estado</th><th></th></tr>
+          <tr><td><b>Marta Restrepo</b><span class="sm">Calle 58 # 40-15 · Barrio Abajo</span></td><td>$100.000</td><td><b>$37.400</b></td><td>15 y 30</td><td><span class="badge b-ok"><i></i>Al día</span></td><td><a class="linkbtn" href="#">Enviar estado</a></td></tr>
+          <tr><td><b>Pedro Gómez</b><span class="sm">Carrera 70 # 44-02 · Los Andes</span></td><td>$100.000</td><td><b>$38.700</b></td><td>15 y 30</td><td><span class="badge b-ok"><i></i>Al día</span></td><td><a class="linkbtn" href="#">Enviar estado</a></td></tr>
+          <tr><td><b>Rosa Contreras</b><span class="sm">Calle 62 # 41-20 · El Prado</span></td><td>$100.000</td><td><b>$0</b></td><td>15 y 30</td><td><span class="badge b-deep"><i></i>Sin saldo</span></td><td><a class="linkbtn" href="#">Enviar estado</a></td></tr>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3>Suscripciones canasta básica</h3>
+        <p class="hint">Repetición automática los días 15 y 30 de cada mes.</p>
+        <div class="tscroll"><table style="min-width:520px">
+          <tr><th>ID</th><th>Vecino</th><th>Canasta</th><th>Valor</th><th>Próximo despacho</th></tr>
+          <tr><td>SUB-001</td><td><b>Mariana Gómez</b><span class="sm">Carrera 74 # 43-28</span></td><td>Básica familiar</td><td><b>$78.000</b><span class="sm">por quincena</span></td><td>30 nov 2026</td></tr>
+          <tr><td>SUB-002</td><td><b>Jorge Luis Restrepo</b><span class="sm">Calle 64C # 27-38</span></td><td>Desayuno</td><td><b>$52.300</b><span class="sm">por quincena</span></td><td>15 dic 2026</td></tr>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="foot">Interfaz 3 · Centro de Control Operativo (8 pestañas) — rediseño minimalista.<br>Los valores de las tablas se normalizaron para cuadrar con los KPIs de las capturas ($127.000 = $76.100 efectivo + $50.900 Nequi).</p>
+<script>
+document.querySelectorAll('.tab[data-t]').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.tab[data-t]').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});
+    document.getElementById(b.dataset.t).classList.add('on');
+  });
+});
+</script>
+</body>
+</html>

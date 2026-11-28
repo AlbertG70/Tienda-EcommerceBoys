@@ -224,8 +224,7 @@
           dom.reorderBanner.style.display = 'flex';
           if (dom.reorderBannerText) {
             dom.reorderBannerText.innerHTML = `
-              🔁 <strong>¿Repetir tu último pedido del ${lastOrder.date || 'reciente'}?</strong>
-              <div style="font-size: 0.74rem; color: #1e40af;">${lastOrder.items.length} productos habituales por $${formatNumber(lastOrder.total)} COP.</div>
+              <b>Tu último pedido</b> (${lastOrder.date || 'reciente'}) · ${lastOrder.items.length} ítems · $${formatNumber(lastOrder.total)} COP —
             `;
           }
         }
@@ -272,12 +271,16 @@
     }
   }
 
+  function stripUiIcons(label) {
+    return String(label || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+  }
+
   // [HU02] Renderizar Píldoras de Categorías
   function renderCategoryPills() {
     if (!dom.categoryScroll) return;
-    let html = `<button class="cat-pill active" data-cat="all">Todos los productos</button>`;
+    let html = `<button class="cat-pill active" data-cat="all">Todos</button>`;
     state.categories.forEach(cat => {
-      html += `<button class="cat-pill" data-cat="${cat.id}">${cat.name}</button>`;
+      html += `<button class="cat-pill" data-cat="${cat.id}">${escapeHtml(stripUiIcons(cat.name))}</button>`;
     });
     dom.categoryScroll.innerHTML = html;
   }
@@ -302,10 +305,9 @@
 
     if (filtered.length === 0) {
       dom.productsGrid.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 40px 10px; color: #64748b;">
-          <div style="font-size: 2.2rem; margin-bottom: 8px;">🔍</div>
-          <p style="font-weight: 700;">No encontramos productos con ese término</p>
-          <p style="font-size: 0.85rem;">Prueba buscando otra palabra o selecciona otra categoría.</p>
+        <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--muted); background: #fff; border: 1px solid var(--line);">
+          <p style="font-weight: 700; color: var(--ink); margin-bottom: 4px;">No encontramos productos con ese término</p>
+          <p style="font-size: 12.5px;">Prueba buscando otra palabra o selecciona otra categoría.</p>
         </div>
       `;
       return;
@@ -327,12 +329,12 @@
         stockBadgeText = `¡Últimas ${p.stock}!`;
       }
 
-      const comboBadge = isCombo && p.savings_amount 
-        ? `<div class="badge-savings">Ahorras $${formatNumber(p.savings_amount)} COP (-${p.savings_pct}%)</div>` 
+      const comboBadge = isCombo && p.savings_amount
+        ? `<span class="badge-savings">AHORRAS $${formatNumber(p.savings_amount)} · -${p.savings_pct}%</span>`
         : '';
 
-      const comboPreview = isCombo && p.combo_items 
-        ? `<div class="combo-items-preview">✨ Incluye: ${p.combo_items.slice(0, 3).join(', ')}...</div>`
+      const comboPreview = isCombo && p.combo_items
+        ? `<div class="combo-items-preview">Incluye: ${escapeHtml(p.combo_items.slice(0, 3).join(', '))}...</div>`
         : '';
 
       const originalPriceHtml = p.original_price && p.original_price > p.price
@@ -340,31 +342,32 @@
         : '';
 
       const inCartQty = state.cart[p.id] || 0;
+      const btnLabel = isOutOfStock ? 'AGOTADO' : (inCartQty > 0 ? `AÑADIR (${inCartQty})` : 'AÑADIR');
 
       html += `
         <div class="product-card ${isCombo ? 'is-combo' : ''}" data-id="${escapeHtml(p.id)}" data-index="${idx}">
           <div class="product-img-box">
             <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="product-img" loading="lazy">
-            <span class="badge-stock ${stockBadgeClass}">${stockBadgeText}</span>
+          </div>
+          <div class="product-badges-row">
+            <span class="badge-stock ${stockBadgeClass}"><i></i>${stockBadgeText}</span>
             ${comboBadge}
           </div>
           <div class="product-content">
             <span class="product-category-label">${escapeHtml(p.category)} ${p.brand ? '· ' + escapeHtml(p.brand) : ''}</span>
             <h3 class="product-title">${escapeHtml(p.name)}</h3>
-            <span class="product-unit">${escapeHtml(p.unit)} · <strong style="color: #10b981;">Stock: ${p.stock} un.</strong></span>
+            <span class="product-unit">${escapeHtml(p.unit)} · Stock: ${p.stock} un.</span>
             ${comboPreview}
             <div class="product-price-row">
               <div class="price-container">
-                ${originalPriceHtml}
                 <span class="current-price">$${formatNumber(p.price)}</span>
-                <span class="parity-check">✓ Precio mostrador</span>
+                ${originalPriceHtml}
               </div>
-              <button class="btn-add-cart ${isOutOfStock ? 'disabled' : ''}" 
-                data-id="${p.id}" 
-                ${isOutOfStock ? 'disabled' : ''} 
-                title="Añadir al carrito">
-                ${inCartQty > 0 ? inCartQty : '+'}
-              </button>
+              <div class="parity-check">Precio mostrador</div>
+              <button class="btn-add-cart ${isOutOfStock ? 'disabled' : ''}"
+                data-id="${escapeHtml(p.id)}"
+                ${isOutOfStock ? 'disabled' : ''}
+                title="Añadir al carrito">${btnLabel}</button>
             </div>
           </div>
         </div>
@@ -461,7 +464,7 @@
     const total = Math.max(0, subtotal + shippingFee - discount);
 
     // Actualizar barra inferior
-    if (dom.cartItemsCount) dom.cartItemsCount.textContent = `${totalCount} producto${totalCount === 1 ? '' : 's'}`;
+    if (dom.cartItemsCount) dom.cartItemsCount.textContent = `${totalCount} unidad${totalCount === 1 ? '' : 'es'} en tu canasta`;
     if (dom.cartTotalPrice) dom.cartTotalPrice.textContent = `$${formatNumber(total)} COP`;
 
     if (dom.subtotalAmount) dom.subtotalAmount.textContent = `$${formatNumber(subtotal)} COP`;
@@ -477,6 +480,9 @@
     }
 
     if (dom.totalAmount) dom.totalAmount.textContent = `$${formatNumber(total)} COP`;
+    if (dom.btnSubmitOrder) {
+      dom.btnSubmitOrder.textContent = total > 0 ? `Pedir por WhatsApp · $${formatNumber(total)}` : 'Pedir por WhatsApp';
+    }
 
     // [HU08] Cálculo de cambio en efectivo
     updateCashChange(total);
@@ -492,9 +498,8 @@
     if (!dom.cartItemsList) return;
     if (items.length === 0) {
       dom.cartItemsList.innerHTML = `
-        <div style="text-align: center; padding: 24px; color: #94a3b8;">
-          <div style="font-size: 2rem; margin-bottom: 6px;">🛒</div>
-          <p>Tu canasta de compras está vacía</p>
+        <div style="text-align: center; padding: 24px; color: var(--faint); border: 1px dashed var(--line);">
+          <p style="font-size: 13px; font-weight: 600; color: var(--muted);">Tu canasta de compras está vacía</p>
         </div>
       `;
       return;
@@ -505,13 +510,16 @@
       html += `
         <div class="cart-item-row">
           <div class="cart-item-info">
-            <div class="cart-item-title">${it.name}</div>
-            <div class="cart-item-price">$${formatNumber(it.price)} COP c/u</div>
+            <div class="cart-item-title">${escapeHtml(it.name)}</div>
+            <div class="cart-item-price">${escapeHtml(it.unit || '')} · $${formatNumber(it.price)} c/u</div>
           </div>
-          <div class="cart-item-controls">
-            <button class="qty-btn" data-action="decrease" data-id="${it.id}">−</button>
-            <span class="qty-val">${it.qty}</span>
-            <button class="qty-btn" data-action="increase" data-id="${it.id}">+</button>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="cart-item-controls">
+              <button class="qty-btn" type="button" data-action="decrease" data-id="${escapeHtml(it.id)}">−</button>
+              <span class="qty-val">${it.qty}</span>
+              <button class="qty-btn" type="button" data-action="increase" data-id="${escapeHtml(it.id)}">+</button>
+            </div>
+            <span style="font-size: 13.5px; font-weight: 700; min-width: 72px; text-align: right;">$${formatNumber(it.price * it.qty)}</span>
           </div>
         </div>
       `;
@@ -531,10 +539,10 @@
       if (paying >= total) {
         const change = paying - total;
         dom.changeDueAmount.textContent = `$${formatNumber(change)} COP`;
-        dom.changeDueAmount.style.color = '#10b981';
+        dom.changeDueAmount.style.color = 'var(--ok)';
       } else {
         dom.changeDueAmount.textContent = 'Monto menor al total';
-        dom.changeDueAmount.style.color = '#ef4444';
+        dom.changeDueAmount.style.color = 'var(--bad)';
       }
     } else {
       dom.changeDueBox.style.display = 'none';
@@ -548,7 +556,7 @@
       return;
     }
 
-    showGpsStatus('📍 Consultando tu ubicación satelital GPS...', 'warning');
+    showGpsStatus('Consultando ubicación satelital GPS...', 'warning');
 
     navigator.geolocation.getCurrentPosition(
       position => {
@@ -568,19 +576,19 @@
           if (primaryRadio) primaryRadio.checked = true;
           primaryCard?.classList.add('selected');
           secondaryCard?.classList.remove('selected');
-          showGpsStatus(`✓ Estás a ${distanceKm.toFixed(2)} km: ¡Zona Primaria! Entrega en ≤ 45 min y Envío GRATIS.`, 'success');
+          showGpsStatus(`Ubicación detectada a ${distanceKm.toFixed(2)} km — corresponde a Zona Primaria (≤ 45 min, Envío GRATIS).`, 'success');
         } else if (distanceKm <= 3.5) {
           state.selectedZone = 'secondary';
           if (secondaryRadio) secondaryRadio.checked = true;
           secondaryCard?.classList.add('selected');
           primaryCard?.classList.remove('selected');
-          showGpsStatus(`📍 Estás a ${distanceKm.toFixed(2)} km: Corresponde a Zona Secundaria ($3.000 COP, 45-60 min).`, 'success');
+          showGpsStatus(`Ubicación detectada a ${distanceKm.toFixed(2)} km — corresponde a Zona Secundaria ($3.000 COP, 45-60 min).`, 'success');
         } else {
           state.selectedZone = 'secondary';
           if (secondaryRadio) secondaryRadio.checked = true;
           secondaryCard?.classList.add('selected');
           primaryCard?.classList.remove('selected');
-          showGpsStatus(`⚠️ Estás a ${distanceKm.toFixed(2)} km (fuera del radio habitual). Aplicamos tarifa secundaria para despachar tu orden.`, 'warning');
+          showGpsStatus(`Estás a ${distanceKm.toFixed(2)} km (fuera del radio habitual). Aplicamos tarifa secundaria para despachar tu orden.`, 'warning');
         }
 
         updateCartUI();
@@ -630,7 +638,8 @@
 
     recognition.onstart = () => {
       dom.btnVoiceSearch?.classList.add('listening');
-      if (dom.searchInput) dom.searchInput.placeholder = '🎙️ Escuchando... di lo que necesitas';
+      if (dom.btnVoiceSearch) dom.btnVoiceSearch.textContent = 'OYENDO';
+      if (dom.searchInput) dom.searchInput.placeholder = 'Escuchando... di lo que necesitas';
     };
 
     recognition.onresult = event => {
@@ -645,11 +654,13 @@
 
     recognition.onerror = () => {
       dom.btnVoiceSearch?.classList.remove('listening');
+      if (dom.btnVoiceSearch) dom.btnVoiceSearch.textContent = 'VOZ';
       if (dom.searchInput) dom.searchInput.placeholder = 'Buscar arroz, leche, huevos, combos...';
     };
 
     recognition.onend = () => {
       dom.btnVoiceSearch?.classList.remove('listening');
+      if (dom.btnVoiceSearch) dom.btnVoiceSearch.textContent = 'VOZ';
       if (dom.searchInput) dom.searchInput.placeholder = 'Buscar arroz, leche, huevos, combos...';
     };
 
@@ -856,11 +867,9 @@
       if (order.payment_method === 'fiado') paymentLabel = 'Cuenta Vecino (Fiado Digital - Corte quincenal)';
 
       orderDetailsEl.innerHTML = `
-        <p><strong>Total:</strong> $${formatNumber(order.total)} COP</p>
-        <p><strong>Dirección:</strong> ${order.address} (${order.neighborhood})</p>
-        <p><strong>Entrega estimada:</strong> ${order.zone === 'secondary' ? '45 a 60 min' : '≤ 45 minutos (Zona Primaria)'}</p>
-        <p><strong>Método de pago:</strong> ${paymentLabel}</p>
-        ${order.is_subscription ? '<p style="color: #15803d; font-weight: 700;">✓ Programado como Canasta Básica Quincenal (Días 15 y 30)</p>' : ''}
+        <div>Total <strong>$${formatNumber(order.total)} COP</strong> · ${paymentLabel}</div>
+        <div>Entrega en <strong>${order.zone === 'secondary' ? '45 a 60 min' : '≤ 45 min (Zona Primaria)'}</strong> · ${escapeHtml(order.address)} (${escapeHtml(order.neighborhood)})</div>
+        ${order.is_subscription ? '<div>Suscripción quincenal: <strong>activada</strong> (días 15 y 30)</div>' : ''}
       `;
     }
     if (waLinkEl) waLinkEl.href = waUrl;
@@ -881,20 +890,34 @@
     dom.pointsResultBox.style.display = 'block';
     trackGA4Event('view_loyalty_points', { points_balance: points });
     dom.pointsResultBox.innerHTML = `
-      <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px; text-align: center; margin-top: 12px;">
-        <div style="font-size: 0.8rem; color: #166534; font-weight: 700;">SALDO DE PUNTOS VINCULADO AL NÚMERO</div>
-        <div style="font-size: 2.2rem; font-weight: 900; color: #15803d; margin: 4px 0;">${points} Pts</div>
-        <p style="font-size: 0.78rem; color: #14532d;">¡Acumulas 1 punto por cada $1.000 COP en compras en Tienda EcommerceBoys!</p>
-        <div style="margin-top: 10px; font-size: 0.75rem; text-align: left; background: #fff; padding: 10px; border-radius: 6px;">
-          <strong>Beneficios desbloqueados:</strong>
-          <ul style="margin: 4px 0 0 16px;">
-            ${points >= 25 ? '<li>✓ $1.500 COP de descuento en tu próxima orden</li>' : '<li style="color:#94a3b8">Descuento $1.500 COP (requiere 25 pts)</li>'}
-            ${points >= 50 ? '<li>✓ $3.500 COP de descuento en tu próxima orden</li>' : '<li style="color:#94a3b8">Descuento $3.500 COP (requiere 50 pts)</li>'}
-            ${points >= 100 ? '<li>✓ $8.000 COP o Gaseosa 1.5L GRATIS</li>' : '<li style="color:#94a3b8">Gaseosa o $8.000 COP (requiere 100 pts)</li>'}
-          </ul>
-        </div>
+      <div class="saldobox">
+        <div class="lb">Saldo de puntos</div>
+        <div class="val">${points} pts</div>
+        <small>Acumulas 1 punto por cada $1.000 COP en compras</small>
       </div>
     `;
+
+    const levelsList = document.getElementById('pointsLevelsList');
+    if (levelsList) {
+      const tiers = [
+        { req: 25, desc: '$1.500 COP de descuento en tu próxima orden' },
+        { req: 50, desc: '$3.500 COP de descuento en tu próxima orden' },
+        { req: 100, desc: '$8.000 COP o Gaseosa 1.5L gratis' }
+      ];
+      levelsList.innerHTML = tiers.map(t => {
+        const unlocked = points >= t.req;
+        const missing = Math.max(0, t.req - points);
+        return `
+          <div class="lv">
+            <span class="st ${unlocked ? 'on' : 'off'}">${unlocked ? '✓' : missing}</span>
+            <div>
+              <b>${t.req} puntos</b>
+              <small>${t.desc}${unlocked ? '' : ` — te faltan ${missing} puntos`}</small>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
   }
 
   // =========================================================
@@ -1140,70 +1163,86 @@
     }
 
     if (dom.detailModalCategory) {
-      dom.detailModalCategory.textContent = getCategoryLabel(product.category);
+      dom.detailModalCategory.textContent = stripUiIcons(getCategoryLabel(product.category));
     }
 
     const isOut = product.stock <= 0;
-    const comboListHtml = (product.is_combo && Array.isArray(product.combo_items))
-      ? `<div class="detail-spec-box"><strong>✨ Este combo incluye:</strong><ul style="margin:4px 0 0 18px;">${product.combo_items.map(ci => `<li>${escapeHtml(ci)}</li>`).join('')}</ul></div>`
+    const comboSpecText = (product.is_combo && Array.isArray(product.combo_items))
+      ? `<div><strong>Este combo incluye:</strong> ${product.combo_items.map(ci => escapeHtml(ci)).join(' · ')}</div>`
+      : '';
+    const storageSpecText = product.storage_condition
+      ? `<div><strong>Conservación:</strong> ${escapeHtml(product.storage_condition)}</div>`
+      : '';
+    const savingsTag = (product.is_combo && product.savings_amount)
+      ? `<span class="badge-savings" style="display:inline-block;margin-top:10px;">AHORRAS $${formatNumber(product.savings_amount)} COP · -${product.savings_pct}%</span>`
       : '';
 
     let detailQty = 1;
     dom.productDetailBody.innerHTML = `
-      <div class="detail-hero">
-        <div class="detail-img-wrap">
-          <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}">
-        </div>
-        <div>
-          <div style="font-size:0.74rem; color:#64748b; font-weight:700; text-transform:uppercase;">${escapeHtml(product.brand || 'Tienda EcommerceBoys')}</div>
-          <h3 style="font-size:1.08rem; font-weight:800; color:#0f172a; margin:2px 0 6px;">${escapeHtml(product.name)}</h3>
-          <div style="display:flex; align-items:baseline; gap:8px;">
-            ${product.original_price && product.original_price > product.price ? `<span class="original-price">$${formatNumber(product.original_price)}</span>` : ''}
-            <span style="font-size:1.3rem; font-weight:900; color:#059669;">$${formatNumber(product.price)} COP</span>
+      <div class="detail-layout">
+        <div class="detail-hero-col">
+          <div class="detail-img-wrap">
+            <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}">
           </div>
-          <div class="parity-check" style="margin-top:2px;">✓ Precio igual al mostrador (Loyverse POS)</div>
         </div>
-      </div>
+        <div class="detail-body-col">
+          <div class="detail-eyebrow">${escapeHtml(stripUiIcons(getCategoryLabel(product.category)))} · ${escapeHtml(product.brand || 'Tienda EcommerceBoys')}</div>
+          <h2 class="detail-title">${escapeHtml(product.name)}</h2>
+          <div class="detail-brand">${escapeHtml(product.brand || 'Tienda Selección')}${product.sku ? ` · SKU ${escapeHtml(product.sku)}` : ''}</div>
+          <div class="detail-pricerow">
+            <b>$${formatNumber(product.price)}</b>
+            ${product.original_price && product.original_price > product.price ? `<s>$${formatNumber(product.original_price)}</s>` : ''}
+          </div>
+          ${savingsTag}
+          <div class="parity-check" style="padding: 8px 0 0;">Precio igual al mostrador (Loyverse POS)</div>
 
-      <p style="font-size:0.86rem; color:#334155; margin-bottom:10px;">${escapeHtml(product.description || 'Producto fresco disponible para despacho express.')}</p>
+          <p class="detail-desc">${escapeHtml(product.description || 'Producto fresco disponible para despacho express.')}</p>
 
-      <div class="detail-meta-pills">
-        <span class="detail-meta-pill">📦 ${escapeHtml(product.unit || 'Unidad')}</span>
-        <span class="detail-meta-pill">📊 Stock: ${product.stock} un.</span>
-        ${product.sku ? `<span class="detail-meta-pill">🏷️ SKU: ${escapeHtml(product.sku)}</span>` : ''}
-        ${product.origin ? `<span class="detail-meta-pill">📍 ${escapeHtml(product.origin)}</span>` : ''}
-      </div>
+          <div class="detail-meta-pills">
+            <span class="detail-meta-pill">${escapeHtml(product.unit || 'Unidad')}</span>
+            <span class="detail-meta-pill">Stock: ${product.stock} un.</span>
+            ${product.sku ? `<span class="detail-meta-pill">SKU ${escapeHtml(product.sku)}</span>` : ''}
+            ${product.origin ? `<span class="detail-meta-pill">Origen: ${escapeHtml(product.origin)}</span>` : ''}
+          </div>
 
-      ${comboListHtml}
+          ${(comboSpecText || storageSpecText) ? `<div class="detail-spec-box">${comboSpecText}${storageSpecText}</div>` : ''}
 
-      ${product.storage_condition ? `<div class="detail-spec-box"><strong>Conservación:</strong> ${escapeHtml(product.storage_condition)}</div>` : ''}
-
-      <div class="detail-cta-row">
-        <div class="detail-qty-box">
-          <button type="button" class="qty-btn" id="detailQtyMinus">−</button>
-          <span class="qty-val" id="detailQtyVal">1</span>
-          <button type="button" class="qty-btn" id="detailQtyPlus">+</button>
+          <div class="detail-cta-row">
+            <div class="detail-qty-box">
+              <button type="button" class="qty-btn" id="detailQtyMinus">−</button>
+              <span class="qty-val" id="detailQtyVal">1</span>
+              <button type="button" class="qty-btn" id="detailQtyPlus">+</button>
+            </div>
+            <button type="button" class="btn-detail-add" id="btnDetailAddToCart" ${isOut ? 'disabled' : ''}>
+              ${isOut ? 'Producto agotado' : `Añadir a la canasta · $${formatNumber(product.price)}`}
+            </button>
+          </div>
         </div>
-        <button type="button" class="btn-detail-add" id="btnDetailAddToCart" ${isOut ? 'disabled' : ''}>
-          ${isOut ? 'Producto Agotado' : '➕ Añadir a la Canasta'}
-        </button>
       </div>
     `;
 
     const qtyEl = document.getElementById('detailQtyVal');
+    const detailAddBtn = document.getElementById('btnDetailAddToCart');
+    const syncDetailBtn = () => {
+      if (detailAddBtn && !isOut) {
+        detailAddBtn.textContent = `Añadir a la canasta · $${formatNumber(product.price * detailQty)}`;
+      }
+    };
     document.getElementById('detailQtyMinus')?.addEventListener('click', () => {
       if (detailQty > 1) {
         detailQty--;
         if (qtyEl) qtyEl.textContent = String(detailQty);
+        syncDetailBtn();
       }
     });
     document.getElementById('detailQtyPlus')?.addEventListener('click', () => {
       if (detailQty < product.stock) {
         detailQty++;
         if (qtyEl) qtyEl.textContent = String(detailQty);
+        syncDetailBtn();
       }
     });
-    document.getElementById('btnDetailAddToCart')?.addEventListener('click', () => {
+    detailAddBtn?.addEventListener('click', () => {
       if (addToCart(product.id, detailQty, 'product_detail_modal')) {
         dom.productDetailModal.classList.remove('active');
       }
@@ -1349,8 +1388,14 @@
       if (code === 'PRIMERACOMPRA5K' || code === 'BIENVENIDA5K') {
         if (summary.subtotal >= (state.store.first_purchase_min_order || 25000)) {
           state.appliedCoupon = { code, discount: 5000 };
-          dom.couponMessage.textContent = '✓ ¡Cupón de $5.000 COP aplicado correctamente!';
-          dom.couponMessage.style.color = '#10b981';
+          dom.couponMessage.textContent = 'Cupón aplicado: $5.000 COP de descuento (mínimo $25.000).';
+          dom.couponMessage.style.color = 'var(--ok)';
+          if (dom.couponInput) {
+            dom.couponInput.style.background = 'var(--ok-bg)';
+            dom.couponInput.style.borderColor = 'var(--ok-line)';
+            dom.couponInput.style.color = 'var(--ok)';
+            dom.couponInput.style.fontWeight = '600';
+          }
           trackGA4Event('select_promotion', {
             promotion_id: code,
             promotion_name: 'Primera Compra $5.000',
@@ -1361,11 +1406,11 @@
           });
         } else {
           dom.couponMessage.textContent = 'Este cupón requiere una compra mínima de $25.000 COP.';
-          dom.couponMessage.style.color = '#ef4444';
+          dom.couponMessage.style.color = 'var(--bad)';
         }
       } else {
         dom.couponMessage.textContent = 'El código ingresado no es válido.';
-        dom.couponMessage.style.color = '#ef4444';
+        dom.couponMessage.style.color = 'var(--bad)';
       }
       updateCartUI();
     });

@@ -84,43 +84,22 @@
 
       if (verdictBox) {
         if (passed === 3) {
-          verdictBox.className = 'card-body';
-          verdictBox.style.background = '#f0fdf4';
-          verdictBox.style.border = '2px solid #22c55e';
+          verdictBox.className = 'verdict-box';
           verdictBox.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 14px;">
-              <div style="font-size: 2.5rem;">🟢</div>
-              <div>
-                <h3 style="color: #15803d; font-weight: 900; font-size: 1.3rem;">¡LISTO PARA EXPANSIÓN A 2.0 KM!</h3>
-                <p style="color: #166534; font-size: 0.85rem;">Se cumplen el 100% de los criterios de calidad operativa, SLA de 45 min y capacidad de los 3 mensajeros aliados.</p>
-              </div>
-            </div>
+            <div class="verdict-title">Listo para expansión a 2.0 km</div>
+            <div class="verdict-sub">Se cumplen el 100% de los criterios de calidad operativa, SLA de 45 min y capacidad de los 3 mensajeros aliados.</div>
           `;
         } else if (passed === 2) {
-          verdictBox.className = 'card-body';
-          verdictBox.style.background = '#fffbeb';
-          verdictBox.style.border = '2px solid #f59e0b';
+          verdictBox.className = 'verdict-box is-warn';
           verdictBox.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 14px;">
-              <div style="font-size: 2.5rem;">🟡</div>
-              <div>
-                <h3 style="color: #b45309; font-weight: 900; font-size: 1.3rem;">OPERACIÓN EN OBSERVACIÓN</h3>
-                <p style="color: #92400e; font-size: 0.85rem;">Se cumplen 2 de 3 criterios. Se recomienda incorporar un 4º mensajero antes de habilitar los nuevos barrios.</p>
-              </div>
-            </div>
+            <div class="verdict-title">Operación en observación</div>
+            <div class="verdict-sub">Se cumplen 2 de 3 criterios. Se recomienda incorporar un 4.º mensajero antes de habilitar los nuevos barrios.</div>
           `;
         } else {
-          verdictBox.className = 'card-body';
-          verdictBox.style.background = '#fef2f2';
-          verdictBox.style.border = '2px solid #ef4444';
+          verdictBox.className = 'verdict-box is-bad';
           verdictBox.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 14px;">
-              <div style="font-size: 2.5rem;">🔴</div>
-              <div>
-                <h3 style="color: #b91c1c; font-weight: 900; font-size: 1.3rem;">NO APTO PARA EXPANDIR RADIO</h3>
-                <p style="color: #991b1b; font-size: 0.85rem;">Alto riesgo de incumplir la promesa de despacho de 45 minutos en la zona primaria y perder clientes del barrio.</p>
-              </div>
-            </div>
+            <div class="verdict-title">No apto para expandir radio</div>
+            <div class="verdict-sub">Alto riesgo de incumplir la promesa de despacho de 45 minutos en la zona primaria y perder clientes del barrio.</div>
           `;
         }
       }
@@ -131,10 +110,10 @@
       if (!el) return;
       if (isPassed) {
         el.className = 'badge badge-success';
-        el.textContent = 'Cumple (Aprobado)';
+        el.innerHTML = '<i></i>Cumple · Aprobado';
       } else {
         el.className = 'badge badge-danger';
-        el.textContent = 'No Cumple (Crítico)';
+        el.innerHTML = '<i></i>No cumple · Crítico';
       }
     }
 
@@ -205,14 +184,19 @@
     document.querySelectorAll('.reconciliation-check').forEach(chk => {
       chk.addEventListener('change', e => {
         const row = e.target.closest('tr');
+        const badge = row?.querySelector('.rec-status-badge');
         if (e.target.checked) {
-          row.style.background = '#f0fdf4';
-          row.querySelector('.rec-status-badge').className = 'badge badge-success';
-          row.querySelector('.rec-status-badge').textContent = 'Conciliado';
+          row?.classList.add('row-reconciled');
+          if (badge) {
+            badge.className = 'rec-status-badge badge badge-success';
+            badge.innerHTML = '<i></i>Conciliado';
+          }
         } else {
-          row.style.background = '';
-          row.querySelector('.rec-status-badge').className = 'badge badge-warning';
-          row.querySelector('.rec-status-badge').textContent = 'Pendiente';
+          row?.classList.remove('row-reconciled');
+          if (badge) {
+            badge.className = 'rec-status-badge badge badge-warning';
+            badge.innerHTML = '<i></i>Pendiente';
+          }
         }
       });
     });
@@ -222,25 +206,22 @@
   window.triggerLoyverseSync = function () {
     const btn = document.getElementById('btnSyncLoyverse');
     const logBox = document.getElementById('loyverseSyncLog');
-    if (btn) btn.textContent = '⏳ Sincronizando con Loyverse...';
+    if (btn) btn.textContent = 'Sincronizando con Loyverse...';
 
     setTimeout(() => {
-      if (btn) btn.textContent = '✓ ¡Sincronización Exitosa!';
+      if (btn) btn.textContent = 'Sincronización completada';
       if (logBox) {
+        const mappedCount = document.querySelectorAll('#tab-loyverse tbody tr').length || 71;
         logBox.innerHTML = `
-          <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px; border-radius: 8px; font-size: 0.82rem; color: #166534;">
-            <strong>✓ Sincronización Loyverse POS Completada [${new Date().toLocaleTimeString()}]:</strong><br>
-            • Artículos y SKUs sincronizados: 40 productos activos con existencias verificadas (≥ 30 unidades c/u).<br>
-            • Niveles de inventario digital actualizados con terminal mostrador.<br>
-            • <strong>[HU04] Paridad de precios: 100% de productos validados sin discrepancias.</strong><br>
-            • Estado de disponibilidad actualizado automáticamente.
+          <div class="synclog">
+            [${new Date().toLocaleTimeString('es-CO')}] pull catalog desde Loyverse POS — ${mappedCount} items OK · 0 diffs de paridad (price == counter_price) · disponibilidad sincronizada
           </div>
         `;
       }
       setTimeout(() => {
-        if (btn) btn.textContent = '🔄 Forzar Sincronización Ahora';
-      }, 3500);
-    }, 1200);
+        if (btn) btn.textContent = 'Forzar sincronización';
+      }, 3000);
+    }, 900);
   };
 
   // [HU13] Asignar Mensajero
@@ -275,11 +256,11 @@
     function showFeedback(html, type = 'success') {
       if (!feedbackBox) return;
       const styles = type === 'error'
-        ? 'background:#fef2f2;border:1px solid #fecaca;color:#991b1b;'
+        ? 'background:var(--bad-bg);border:1px solid #fecaca;color:var(--bad);'
         : (type === 'warning'
-          ? 'background:#fffbeb;border:1px solid #fde68a;color:#92400e;'
-          : 'background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;');
-      feedbackBox.style.cssText = `${styles}padding:10px 14px;border-radius:8px;font-size:0.82rem;margin-top:12px;display:block;`;
+          ? 'background:var(--warn-bg);border:1px solid #fde68a;color:var(--warn);'
+          : 'background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok);');
+      feedbackBox.style.cssText = `${styles}padding:10px 14px;border-radius:2px;font-size:12px;margin-top:12px;display:block;`;
       feedbackBox.innerHTML = html;
     }
 
@@ -300,9 +281,9 @@
       const strip = document.getElementById('ga4StatusBadges');
       if (!strip || !cfg) return;
       strip.innerHTML = `
-        <span class="badge ${cfg.enabled ? 'badge-success' : 'badge-danger'}">${cfg.enabled ? '● GA4 Activo' : '● GA4 Pausado'}</span>
-        <span class="badge ${cfg.is_demo_id ? 'badge-warning' : 'badge-info'}">ID: ${escapeHtml(cfg.measurement_id)}${cfg.is_demo_id ? ' (Demo)' : ''}</span>
-        <span class="badge ${cfg.has_api_secret ? 'badge-success' : 'badge-warning'}">${cfg.has_api_secret ? 'MP Server-Side Configurado' : 'MP Sin API Secret'}</span>
+        <span class="badge ${cfg.enabled ? 'badge-success' : 'badge-danger'}"><i></i>${cfg.enabled ? 'GA4 activo' : 'GA4 pausado'}</span>
+        <span class="badge ${cfg.is_demo_id ? 'badge-warning' : 'badge-info'}"><i></i>ID: ${escapeHtml(cfg.measurement_id)}${cfg.is_demo_id ? ' (Demo)' : ''}</span>
+        <span class="badge ${cfg.has_api_secret ? 'badge-success' : 'badge-warning'}"><i></i>${cfg.has_api_secret ? 'MP server-side configurado' : 'MP sin API Secret'}</span>
       `;
     }
 
@@ -316,7 +297,7 @@
       btnBaseline?.classList.toggle('active', currentFunnelMode !== 'live');
 
       const rateEl = document.getElementById('ga4FunnelGlobalRate');
-      if (rateEl) rateEl.textContent = `Tasa Global: ${funnel.global_conversion_rate}%`;
+      if (rateEl) rateEl.innerHTML = `<i></i>Tasa global: ${funnel.global_conversion_rate}%`;
 
       const container = document.getElementById('ga4FunnelContainer');
       if (container) {
@@ -324,14 +305,12 @@
           <div class="funnel-step-bar">
             <div class="funnel-step-name">
               ${escapeHtml(st.name)}<br>
-              <code style="font-size: 0.7rem; color: #64748b;">${escapeHtml(st.event)}</code>
+              <code>${escapeHtml(st.event)}</code>
             </div>
             <div class="funnel-step-track">
-              <div class="funnel-step-fill" style="width: ${Number(st.pct_from_top || 0)}%;">
-                ${Number(st.count || 0).toLocaleString('es-CO')} eventos
-              </div>
+              <div class="funnel-step-fill" style="width: ${Number(st.pct_from_top || 0)}%;"></div>
             </div>
-            <div class="funnel-step-stat">${Number(st.pct_from_top || 0)}%</div>
+            <div class="funnel-step-stat">${Number(st.count || 0).toLocaleString('es-CO')} · ${Number(st.pct_from_top || 0)}%</div>
           </div>
         `).join('');
       }
@@ -469,22 +448,22 @@
         : '<div style="font-size:0.78rem;color:#64748b;margin-top:8px;">Sin actividad diaria registrada todavía.</div>';
 
       box.innerHTML = `
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.8rem;">
-          <div style="background:#f8fafc;padding:10px;border-radius:8px;">
-            <div style="font-weight:800;color:#334155;margin-bottom:4px;">📱 Dispositivos (Eventos)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px;">
+          <div style="background:var(--bg);border:1px solid var(--line);padding:10px;">
+            <div style="font-weight:700;color:var(--ink);margin-bottom:4px;">Dispositivos (Eventos)</div>
             <div>Móvil: <strong>${dev.mobile || 0}</strong> · Escritorio: <strong>${dev.desktop || 0}</strong></div>
           </div>
-          <div style="background:#f8fafc;padding:10px;border-radius:8px;">
-            <div style="font-weight:800;color:#334155;margin-bottom:4px;">🛵 Zonas en Compras</div>
+          <div style="background:var(--bg);border:1px solid var(--line);padding:10px;">
+            <div style="font-weight:700;color:var(--ink);margin-bottom:4px;">Zonas en Compras</div>
             <div>Primaria: <strong>${zones.primary || 0}</strong> · Sec.: <strong>${zones.secondary || 0}</strong> · GPS: <strong>${zones.gps_detected || 0}</strong></div>
           </div>
         </div>
-        <div style="background:#f8fafc;padding:10px;border-radius:8px;margin-top:10px;font-size:0.8rem;">
-          <div style="font-weight:800;color:#334155;margin-bottom:4px;">💳 Métodos de Pago en Compras GA4</div>
-          <div>💵 Efectivo: <strong>${pay.efectivo || 0}</strong> &nbsp;|&nbsp; 📱 Nequi: <strong>${pay.nequi || 0}</strong> &nbsp;|&nbsp; 🤝 Fiado: <strong>${pay.fiado || 0}</strong></div>
+        <div style="background:var(--bg);border:1px solid var(--line);padding:10px;margin-top:10px;font-size:12px;">
+          <div style="font-weight:700;color:var(--ink);margin-bottom:4px;">Métodos de Pago en Compras GA4</div>
+          <div>Efectivo: <strong>${pay.efectivo || 0}</strong> &nbsp;|&nbsp; Nequi: <strong>${pay.nequi || 0}</strong> &nbsp;|&nbsp; Fiado: <strong>${pay.fiado || 0}</strong></div>
         </div>
         <div style="margin-top:12px;">
-          <div style="font-size:0.78rem;font-weight:800;color:#334155;">📅 Eventos GA4 por Día (Últimos 7 días)</div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--ink);">Eventos GA4 por Día (Últimos 7 días)</div>
           ${dailyHtml}
         </div>
       `;
@@ -494,7 +473,7 @@
       const tbody = document.getElementById('ga4RecentEventsBody');
       if (!tbody) return;
       if (!events.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;">Sin eventos en vivo aún. Haz clic en "🧪 Enviar Evento de Prueba a GA4" o interactúa con el catálogo.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Sin eventos en vivo aún. Pulsa "Evento de prueba" o interactúa con el catálogo.</td></tr>';
         return;
       }
       tbody.innerHTML = events.map(ev => {
@@ -505,9 +484,9 @@
           <tr>
             <td><small>${escapeHtml(timeStr)}</small></td>
             <td><code><strong>${escapeHtml(ev.event_name)}</strong></code></td>
-            <td>${ev.device === 'mobile' ? '📱 Móvil' : '💻 Desktop'}</td>
+            <td>${ev.device === 'mobile' ? 'Móvil' : 'Desktop'}</td>
             <td><small>${escapeHtml(ev.utm_source || 'directo')} / ${escapeHtml(ev.utm_medium || '(none)')}</small></td>
-            <td><span class="badge ${mpClass}">${escapeHtml(ev.mp_status || 'local_only')}</span></td>
+            <td><span class="badge ${mpClass}"><i></i>${escapeHtml(ev.mp_status || 'local_only')}</span></td>
             <td><span class="ga4-params-code" title="${escapeHtml(paramsJson)}">${escapeHtml(paramsJson)}</span></td>
           </tr>
         `;
@@ -566,13 +545,13 @@
         if (res.ok && data.success) {
           const secretInput = document.getElementById('ga4ApiSecret');
           if (secretInput) secretInput.value = '';
-          showFeedback(`✓ <strong>${escapeHtml(data.message)}</strong> El catálogo ya usará el ID <code>${escapeHtml(data.config.measurement_id)}</code>.`, 'success');
+          showFeedback(`<strong>${escapeHtml(data.message)}</strong> El catálogo ya usará el ID <code>${escapeHtml(data.config.measurement_id)}</code>.`, 'success');
           window.refreshGa4AdminReport();
         } else {
-          showFeedback(`⚠️ ${escapeHtml(data.message || 'No se pudo guardar la configuración.')}`, 'error');
+          showFeedback(`${escapeHtml(data.message || 'No se pudo guardar la configuración.')}`, 'error');
         }
       } catch (err) {
-        showFeedback('⚠️ Error de red al guardar la configuración GA4.', 'error');
+        showFeedback('Error de red al guardar la configuración GA4.', 'error');
       }
     });
 
@@ -588,7 +567,7 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          showFeedback(`⚠️ ${escapeHtml(data.message || 'No autorizado para enviar evento de prueba.')}`, 'error');
+          showFeedback(`${escapeHtml(data.message || 'No autorizado para enviar evento de prueba.')}`, 'error');
           return;
         }
         const mp = data.measurement_protocol_debug || {};
@@ -597,12 +576,12 @@
           : `Solo telemetría local (${escapeHtml(mp.reason || mp.error || 'sin API Secret')}).`;
 
         showFeedback(
-          `🧪 <strong>Evento diagnóstico <code>ga4_diagnostics_test</code> registrado.</strong><br>ID: <code>${escapeHtml(data.measurement_id)}</code> · ${mpNote}`,
+          `<strong>Evento diagnóstico <code>ga4_diagnostics_test</code> registrado.</strong><br>ID: <code>${escapeHtml(data.measurement_id)}</code> · ${mpNote}`,
           data.is_demo_id ? 'warning' : 'success'
         );
         window.refreshGa4AdminReport();
       } catch (err) {
-        showFeedback('⚠️ No se pudo enviar el evento de prueba.', 'error');
+        showFeedback('No se pudo enviar el evento de prueba.', 'error');
       }
     });
 
@@ -619,13 +598,13 @@
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          showFeedback('🗑️ Telemetría local reiniciada correctamente.', 'success');
+          showFeedback('Telemetría local reiniciada correctamente.', 'success');
           window.refreshGa4AdminReport();
         } else {
-          showFeedback(`⚠️ ${escapeHtml(data.message || 'No se pudo reiniciar la telemetría.')}`, 'error');
+          showFeedback(`${escapeHtml(data.message || 'No se pudo reiniciar la telemetría.')}`, 'error');
         }
       } catch (err) {
-        showFeedback('⚠️ Error al reiniciar telemetría.', 'error');
+        showFeedback('Error al reiniciar telemetría.', 'error');
       }
     });
 
