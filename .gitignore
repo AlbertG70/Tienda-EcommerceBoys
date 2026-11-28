@@ -1,0 +1,18 @@
+# Variables de entorno y secretos locales
+.env
+.env.*
+!.env.example
+
+# Scripts temporales, pruebas locales y logs
+scratch/
+*.log
+
+# Backups manuales de volúmenes
+backup-*.json
+
+# Archivos de sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -40,7 +40,37 @@ $ga4_report = $plugin->ga4->get_dashboard_report();
 $funnel_baseline = $plugin->analytics->get_conversion_funnel_metrics('baseline');
 $funnel_live = $ga4_report['funnel_live'] ?? $plugin->analytics->get_conversion_funnel_metrics('live');
 $funnel = (!empty($funnel_live['has_data']) && ($ga4_config['funnel_view_mode'] ?? 'hybrid') === 'live') ? $funnel_live : $funnel_baseline;
-$flyer_data = $plugin->marketing->get_flyer_qr_payload('http://localhost:8000/public');
+if (!function_exists('ecommerceboys_resolve_base_url')) {
+    /**
+     * Resuelve la URL pública base de la tienda (soporta Railway, proxy HTTPS y entorno local).
+     */
+    function ecommerceboys_resolve_base_url(): string {
+        $app_url = getenv('APP_URL');
+        if (is_string($app_url) && trim($app_url) !== '') {
+            return rtrim(trim($app_url), '/');
+        }
+
+        $raw_host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? ($_SERVER['HTTP_HOST'] ?? '');
+        if ($raw_host !== '') {
+            $forwarded_proto = strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')[0]));
+            $is_https = ($forwarded_proto === 'https') || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+            $host = trim(explode(',', $raw_host)[0]);
+            $host = preg_replace('/[^a-zA-Z0-9.\-:]/', '', $host);
+            if ($host !== '') {
+                return ($is_https ? 'https' : 'http') . '://' . $host;
+            }
+        }
+
+        $railway_domain = getenv('RAILWAY_PUBLIC_DOMAIN');
+        if (is_string($railway_domain) && trim($railway_domain) !== '') {
+            return 'https://' . rtrim(trim($railway_domain), '/');
+        }
+
+        return 'http://localhost:8000';
+    }
+}
+
+$flyer_data = $plugin->marketing->get_flyer_qr_payload(ecommerceboys_resolve_base_url());
 $geo_specs = $plugin->marketing->get_geo_campaign_specs();
 $expansion_initial = $plugin->analytics->evaluate_expansion_readiness();
 $rfm_segments = $data['rfm_segments'] ?? [];
@@ -848,7 +878,7 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
                 Escanea el código QR con tu celular y pide por WhatsApp en menos de 45 minutos:
               </p>
               <div class="flyer-qr-box">
-                <img src="<?php echo $flyer_data['qr_image_url']; ?>" alt="Código QR Volante Tienda">
+                <img src="<?php echo htmlspecialchars($flyer_data['qr_image_url'], ENT_QUOTES, 'UTF-8'); ?>" alt="Código QR Volante Tienda">
               </div>
               <div style="background: #fde047; color: #78350f; font-weight: 900; font-size: 0.95rem; padding: 8px; border-radius: 8px; margin-bottom: 8px;">
                 🎁 ¡$5.000 COP EN TU PRIMER PEDIDO!
