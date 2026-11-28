@@ -11,54 +11,76 @@
  * @package EcommerceBoysStore
  */
 
-$data_file = dirname(__DIR__) . '/data/store_data.json';
-$data = file_exists($data_file) ? json_decode(file_get_contents($data_file), true) : [];
+if (!defined('ABSPATH') && !defined('ECOMMERCEBOYS_STANDALONE')) {
+    define('ECOMMERCEBOYS_STANDALONE', true);
+}
+require_once dirname(__DIR__) . '/wp-content/plugins/ecommerceboys-store/includes/security.php';
 
-$couriers = $data['couriers'] ?? [];
+$data_file = dirname(__DIR__) . '/data/store_data.json';
+$data = ecommerceboys_load_store_data($data_file);
+$current_courier = ecommerceboys_require_courier_auth($data);
+$csrf_token = ecommerceboys_csrf_token();
+
 $orders = $data['sample_orders'] ?? [];
+$action_error = '';
 
 // Manejo de cambio de estado de pedido vía POST
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
-    $order_id = $_POST['order_id'] ?? '';
-    $new_status = $_POST['new_status'] ?? '';
-    $payment_reconciled = !empty($_POST['payment_reconciled']);
-    $voucher_ref = trim($_POST['voucher_ref'] ?? '');
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_order') {
+    $submitted_csrf = $_POST['csrf_token'] ?? '';
+    if (!ecommerceboys_verify_csrf_token(is_string($submitted_csrf) ? $submitted_csrf : null)) {
+        $action_error = 'Token de seguridad inválido o expirado. Recarga e intenta nuevamente.';
+    } else {
+        $order_id = trim((string)($_POST['order_id'] ?? ''));
+        $new_status = trim((string)($_POST['new_status'] ?? ''));
+        $allowed_statuses = ['out_for_delivery', 'delivered'];
+        $payment_reconciled = !empty($_POST['payment_reconciled']);
+        $voucher_ref = substr(trim((string)($_POST['voucher_ref'] ?? '')), 0, 80);
 
-    foreach ($data['sample_orders'] as &$ord) {
-        if ($ord['id'] === $order_id) {
-            if ($new_status) {
+        if ($order_id !== '' && in_array($new_status, $allowed_statuses, true)) {
+            $updated = false;
+            foreach ($data['sample_orders'] as &$ord) {
+                if (($ord['id'] ?? '') !== $order_id) {
+                    continue;
+                }
+                $assigned_to = $ord['courier_id'] ?? '';
+                $can_manage = ($assigned_to === $current_courier['id']) || (empty($assigned_to) && ($ord['status'] ?? '') !== 'delivered');
+                if (!$can_manage) {
+                    $action_error = 'No tienes autorización para modificar este pedido.';
+                    break;
+                }
+                if (empty($assigned_to)) {
+                    $ord['courier_id'] = $current_courier['id'];
+                    $ord['courier_name'] = $current_courier['name'];
+                }
                 $ord['status'] = $new_status;
+                if ($payment_reconciled) {
+                    $ord['payment_reconciled'] = true;
+                }
+                if ($voucher_ref !== '' && isset($ord['payment_details'])) {
+                    $ord['payment_details']['voucher_ref'] = $voucher_ref;
+                }
+                $updated = true;
+                break;
             }
-            if ($payment_reconciled) {
-                $ord['payment_reconciled'] = true;
+            unset($ord);
+
+            if ($updated) {
+                ecommerceboys_save_store_data($data_file, $data);
+                header('Location: index.php?updated=1', true, 303);
+                exit;
+            } elseif ($action_error === '') {
+                $action_error = 'Pedido no encontrado.';
             }
-            if ($voucher_ref && isset($ord['payment_details'])) {
-                $ord['payment_details']['voucher_ref'] = $voucher_ref;
-            }
-            break;
+        } else {
+            $action_error = 'Solicitud de actualización de estado no válida.';
         }
     }
-    file_put_contents($data_file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-    header('Location: index.php?courier=' . urlencode($_POST['current_courier'] ?? 'courier-1') . '&updated=1');
-    exit;
 }
 
-$selected_courier_id = $_GET['courier'] ?? 'courier-1';
-$current_courier = null;
-foreach ($couriers as $c) {
-    if ($c['id'] === $selected_courier_id) {
-        $current_courier = $c;
-        break;
-    }
-}
-if (!$current_courier && !empty($couriers)) {
-    $current_courier = $couriers[0];
-}
-
-// Filtrar pedidos del mensajero o disponibles
+// Filtrar pedidos del mensajero autenticado o disponibles sin asignar
 $my_orders = [];
 foreach ($orders as $ord) {
-    if ($ord['courier_id'] === $current_courier['id'] || (empty($ord['courier_id']) && $ord['status'] !== 'delivered')) {
+    if (($ord['courier_id'] ?? '') === $current_courier['id'] || (empty($ord['courier_id']) && ($ord['status'] ?? '') !== 'delivered')) {
         $my_orders[] = $ord;
     }
 }
@@ -88,22 +110,26 @@ foreach ($orders as $ord) {
 
   <main class="container">
 
-    <!-- Selector de Mensajero Aliado -->
+    <!-- Mensajero Autenticado -->
     <div class="courier-selector-card">
       <div>
-        <div class="courier-info-title">👤 <?php echo htmlspecialchars($current_courier['name']); ?></div>
-        <div class="courier-info-sub"><?php echo htmlspecialchars($current_courier['vehicle']); ?> · Placa: <?php echo htmlspecialchars($current_courier['plate']); ?></div>
+        <div class="courier-info-title">👤 <?php echo htmlspecialchars((string)($current_courier['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
+        <div class="courier-info-sub"><?php echo htmlspecialchars((string)($current_courier['vehicle'] ?? ''), ENT_QUOTES, 'UTF-8'); ?> · Placa: <?php echo htmlspecialchars((string)($current_courier['plate'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
       </div>
-      <form method="GET" action="index.php" style="margin: 0;">
-        <select name="courier" onchange="this.form.submit()" style="padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-weight: 700; font-size: 0.8rem; background: #f8fafc;">
-          <?php foreach ($couriers as $c): ?>
-            <option value="<?php echo $c['id']; ?>" <?php echo $c['id'] === $current_courier['id'] ? 'selected' : ''; ?>>
-              <?php echo htmlspecialchars($c['name']); ?>
-            </option>
-          <?php endforeach; ?>
-        </select>
+      <form method="POST" action="" style="margin: 0;">
+        <input type="hidden" name="eb_auth_action" value="logout">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8'); ?>">
+        <button type="submit" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-weight: 700; font-size: 0.8rem; background: #f8fafc; color: #334155; cursor: pointer;">
+          🚪 Cerrar Turno
+        </button>
       </form>
     </div>
+
+    <?php if ($action_error !== ''): ?>
+      <div style="background: #fef2f2; color: #b91c1c; padding: 12px; border-radius: 10px; margin-bottom: 14px; font-size: 0.85rem; font-weight: 700; text-align: center;">
+        ⚠️ <?php echo htmlspecialchars($action_error, ENT_QUOTES, 'UTF-8'); ?>
+      </div>
+    <?php endif; ?>
 
     <?php if (isset($_GET['updated'])): ?>
       <div style="background: #dcfce7; color: #15803d; padding: 12px; border-radius: 10px; margin-bottom: 14px; font-size: 0.85rem; font-weight: 800; text-align: center;">
@@ -165,10 +191,10 @@ foreach ($orders as $ord) {
 
         <!-- Botones de Acción Operativa -->
         <div class="btn-action-grid">
-          <a href="<?php echo $gmaps_url; ?>" target="_blank" class="btn-courier btn-maps">
+          <a href="<?php echo htmlspecialchars($gmaps_url, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" class="btn-courier btn-maps">
             <span>🗺️ Ruta Maps / Waze</span>
           </a>
-          <a href="https://wa.me/<?php echo $ord['customer_phone']; ?>?text=<?php echo urlencode('¡Hola! Soy tu mensajero de Tienda EcommerceBoys. Voy en camino con tu pedido.'); ?>" target="_blank" class="btn-courier btn-whatsapp">
+          <a href="https://wa.me/<?php echo htmlspecialchars(preg_replace('/\D/', '', (string)($ord['customer_phone'] ?? '')), ENT_QUOTES, 'UTF-8'); ?>?text=<?php echo urlencode('¡Hola! Soy tu mensajero de Tienda EcommerceBoys. Voy en camino con tu pedido.'); ?>" target="_blank" class="btn-courier btn-whatsapp">
             <span>💬 WhatsApp Cliente</span>
           </a>
 
@@ -176,16 +202,16 @@ foreach ($orders as $ord) {
             <?php if (!$is_transit): ?>
               <form method="POST" action="index.php" style="grid-column: span 2;">
                 <input type="hidden" name="action" value="update_order">
-                <input type="hidden" name="order_id" value="<?php echo $ord['id']; ?>">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" name="order_id" value="<?php echo htmlspecialchars((string)$ord['id'], ENT_QUOTES, 'UTF-8'); ?>">
                 <input type="hidden" name="new_status" value="out_for_delivery">
-                <input type="hidden" name="current_courier" value="<?php echo $current_courier['id']; ?>">
                 <button type="submit" class="btn-courier btn-status-transit" style="width: 100%;">
                   🛵 Salí a Despacho (Iniciar Carrera)
                 </button>
               </form>
             <?php endif; ?>
 
-            <button type="button" class="btn-courier btn-status-delivered" onclick="openDeliverModal('<?php echo $ord['id']; ?>', '<?php echo number_format($ord['total']); ?>', '<?php echo $ord['payment_method']; ?>')">
+            <button type="button" class="btn-courier btn-status-delivered" onclick="openDeliverModal(<?php echo htmlspecialchars(json_encode((string)$ord['id']), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode(number_format($ord['total'])), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode((string)$ord['payment_method']), ENT_QUOTES, 'UTF-8'); ?>)">
               ✅ Entregar Pedido y Confirmar Cobro
             </button>
           <?php else: ?>
@@ -211,10 +237,10 @@ foreach ($orders as $ord) {
 
       <form method="POST" action="index.php">
         <input type="hidden" name="action" value="update_order">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8'); ?>">
         <input type="hidden" name="order_id" id="modalInputOrderId">
         <input type="hidden" name="new_status" value="delivered">
         <input type="hidden" name="payment_reconciled" value="1">
-        <input type="hidden" name="current_courier" value="<?php echo $current_courier['id']; ?>">
 
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px;">

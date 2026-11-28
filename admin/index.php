@@ -23,9 +23,13 @@
 
 require_once dirname(__DIR__) . '/wp-content/plugins/ecommerceboys-store/ecommerceboys-store.php';
 
-$plugin = EcommerceBoys_Store_Plugin::get_instance();
 $data_file = dirname(__DIR__) . '/data/store_data.json';
-$data = file_exists($data_file) ? json_decode(file_get_contents($data_file), true) : [];
+$data = ecommerceboys_load_store_data($data_file);
+$current_admin = ecommerceboys_require_admin_auth($data);
+$is_full_admin = (($current_admin['role'] ?? '') === 'admin');
+$csrf_token = ecommerceboys_csrf_token();
+
+$plugin = EcommerceBoys_Store_Plugin::get_instance();
 
 $store = $data['store'] ?? [];
 $orders = $data['sample_orders'] ?? [];
@@ -97,18 +101,30 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
           Barranquilla, Colombia · Cobertura Hiperlocal 1.5 km · Loyverse POS Activo
         </div>
       </div>
-      <span class="badge-env">PRODUCCIÓN LOCAL</span>
+      <span class="badge-env">
+        👤 <?php echo htmlspecialchars((string)($current_admin['name'] ?? 'Admin'), ENT_QUOTES, 'UTF-8'); ?>
+        (<?php echo htmlspecialchars((string)($current_admin['role'] ?? 'caja'), ENT_QUOTES, 'UTF-8'); ?>)
+      </span>
     </div>
     <div class="admin-header-actions">
       <a href="../courier/" target="_blank" class="btn btn-secondary" style="background: #0284c7; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;">
         <span>🛵 Portal Repartidor</span>
       </a>
-      <a href="nuevo-producto.php" class="btn btn-primary" style="background: #4f46e5;">
-        <span>➕ Añadir Artículo</span>
-      </a>
-      <a href="../public/" target="_blank" class="btn-catalog-view">
+      <?php if ($is_full_admin): ?>
+        <a href="nuevo-producto.php" class="btn btn-primary" style="background: #4f46e5;">
+          <span>➕ Añadir Artículo</span>
+        </a>
+      <?php endif; ?>
+      <a href="../" target="_blank" class="btn-catalog-view">
         <span>📱 Abrir Catálogo Móvil</span>
       </a>
+      <form method="POST" action="" style="margin: 0;">
+        <input type="hidden" name="eb_auth_action" value="logout">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8'); ?>">
+        <button type="submit" class="btn btn-secondary" style="background: #334155; color: #fff; border: 0;">
+          🚪 Salir
+        </button>
+      </form>
     </div>
   </header>
 
@@ -122,9 +138,11 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
     <button class="nav-tab-btn" data-tab="tab-expansion">🎯 Volantes QR, Meta Ads & Expansión 2.0 km</button>
     <button class="nav-tab-btn" data-tab="tab-rfm">👥 Matriz RFM & Retención</button>
     <button class="nav-tab-btn" data-tab="tab-fiado">🤝 Fiado Digital & Suscripciones</button>
-    <a href="nuevo-producto.php" class="nav-tab-btn" style="text-decoration: none; color: #4f46e5; font-weight: 800; background: #eef2ff; border-radius: 6px; margin: 6px 0; border: 1px dashed #818cf8;">
-      ➕ Añadir Artículo Nuevo
-    </a>
+    <?php if ($is_full_admin): ?>
+      <a href="nuevo-producto.php" class="nav-tab-btn" style="text-decoration: none; color: #4f46e5; font-weight: 800; background: #eef2ff; border-radius: 6px; margin: 6px 0; border: 1px dashed #818cf8;">
+        ➕ Añadir Artículo Nuevo
+      </a>
+    <?php endif; ?>
   </nav>
 
   <main class="admin-container">
@@ -607,12 +625,23 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
             </div>
 
             <div class="ga4-actions-row">
-              <button type="submit" class="btn btn-primary" id="btnSaveGa4Config">💾 Guardar Configuración GA4</button>
+              <?php if ($is_full_admin): ?>
+                <button type="submit" class="btn btn-primary" id="btnSaveGa4Config">💾 Guardar Configuración GA4</button>
+              <?php endif; ?>
               <button type="button" class="btn btn-success" id="btnTestGa4Event">🧪 Enviar Evento de Prueba a GA4</button>
-              <a href="../api/analytics.php?action=export_csv" class="btn btn-secondary">📥 Exportar Eventos CSV</a>
+              <?php if ($is_full_admin): ?>
+                <a href="../api/analytics.php?action=export_csv" class="btn btn-secondary">📥 Exportar Eventos CSV</a>
+              <?php endif; ?>
               <button type="button" class="btn btn-secondary" id="btnRefreshGa4Report">🔄 Actualizar Telemetría</button>
-              <button type="button" class="btn btn-secondary" id="btnResetGa4Telemetry" style="color: #b91c1c;">🗑️ Reiniciar Telemetría Local</button>
+              <?php if ($is_full_admin): ?>
+                <button type="button" class="btn btn-secondary" id="btnResetGa4Telemetry" style="color: #b91c1c;">🗑️ Reiniciar Telemetría Local</button>
+              <?php endif; ?>
             </div>
+            <?php if (!$is_full_admin): ?>
+              <p style="font-size: 0.78rem; color: #64748b; margin-top: 8px;">
+                ℹ️ Modo lectura para rol <strong>caja</strong>. Solo el usuario con rol <strong>admin</strong> puede modificar credenciales GA4, exportar CSV o reiniciar telemetría.
+              </p>
+            <?php endif; ?>
           </form>
           <div id="ga4ConfigFeedback" style="margin-top: 12px; display: none;"></div>
         </div>
@@ -1132,6 +1161,8 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
     window.AUTOMATED_TEMPLATES = <?php echo json_encode($templates, JSON_UNESCAPED_UNICODE); ?>;
     window.ECOMMERCEBOYS_GA4_ADMIN = <?php echo json_encode([
         'endpoint' => '../api/analytics.php',
+        'csrfToken' => $csrf_token,
+        'isAdmin' => $is_full_admin,
         'initialReport' => $ga4_report,
         'baselineFunnel' => $funnel_baseline,
         'activeFunnelMode' => $funnel['mode'] ?? 'baseline'

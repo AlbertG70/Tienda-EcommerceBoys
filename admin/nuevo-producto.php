@@ -12,8 +12,15 @@
  * @package EcommerceBoysStore
  */
 
+if (!defined('ABSPATH') && !defined('ECOMMERCEBOYS_STANDALONE')) {
+    define('ECOMMERCEBOYS_STANDALONE', true);
+}
+require_once dirname(__DIR__) . '/wp-content/plugins/ecommerceboys-store/includes/security.php';
+
 $data_file = dirname(__DIR__) . '/data/store_data.json';
-$data = file_exists($data_file) ? json_decode(file_get_contents($data_file), true) : [];
+$data = ecommerceboys_load_store_data($data_file);
+$current_admin = ecommerceboys_require_admin_auth($data, 'admin');
+$csrf_token = ecommerceboys_csrf_token();
 $categories = $data['categories'] ?? [];
 
 $success_message = '';
@@ -22,102 +29,112 @@ $created_product = null;
 
 // Procesamiento del Formulario POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'create_product') {
-    $name = trim($_POST['name'] ?? '');
-    $category = trim($_POST['category'] ?? 'abarrotes');
-    $brand = trim($_POST['brand'] ?? 'Genérico');
-    $price = (int)($_POST['price'] ?? 0);
-    $counter_price = (int)($_POST['counter_price'] ?? $price);
-    $stock = (int)($_POST['stock'] ?? 30);
-    $unit = trim($_POST['unit'] ?? 'Unidad');
-    $weight_volume = trim($_POST['weight_volume'] ?? '');
-    $storage_condition = trim($_POST['storage_condition'] ?? 'Lugar fresco y seco');
-    $origin = trim($_POST['origin'] ?? 'Colombia');
-    $image = trim($_POST['image'] ?? '');
-    $description = trim($_POST['description'] ?? '');
-    $barcode = trim($_POST['barcode'] ?? '');
-    $sku = trim($_POST['sku'] ?? '');
-    $is_combo = !empty($_POST['is_combo']);
-
-    // Validaciones
-    if (empty($name)) {
-        $error_message = 'El nombre del artículo es obligatorio.';
-    } elseif ($price <= 0) {
-        $error_message = 'El precio debe ser mayor a $0 COP.';
+    $submitted_csrf = $_POST['csrf_token'] ?? '';
+    if (!ecommerceboys_verify_csrf_token(is_string($submitted_csrf) ? $submitted_csrf : null)) {
+        $error_message = 'Token de seguridad inválido o expirado. Recarga la página e intenta nuevamente.';
     } else {
-        // Generar SKU y Código de barras si están vacíos
-        if (empty($sku)) {
-            $prefix = strtoupper(substr($category, 0, 3));
-            $sku = $prefix . '-' . str_pad(count($data['products']) + 1, 3, '0', STR_PAD_LEFT);
-        }
-        if (empty($barcode)) {
-            $barcode = '770' . rand(1000000000, 9999999999);
-        }
+        $name = trim($_POST['name'] ?? '');
+        $category = trim($_POST['category'] ?? 'abarrotes');
+        $brand = trim($_POST['brand'] ?? 'Genérico');
+        $price = (int)($_POST['price'] ?? 0);
+        $counter_price = (int)($_POST['counter_price'] ?? $price);
+        $stock = (int)($_POST['stock'] ?? 30);
+        $unit = trim($_POST['unit'] ?? 'Unidad');
+        $weight_volume = trim($_POST['weight_volume'] ?? '');
+        $storage_condition = trim($_POST['storage_condition'] ?? 'Lugar fresco y seco');
+        $origin = trim($_POST['origin'] ?? 'Colombia');
+        $image = trim($_POST['image'] ?? '');
+        $description = trim($_POST['description'] ?? '');
+        $barcode = trim($_POST['barcode'] ?? '');
+        $sku = trim($_POST['sku'] ?? '');
+        $is_combo = !empty($_POST['is_combo']);
 
-        // Generar ID único
-        $id = strtoupper(preg_replace('/[^a-zA-Z0-9]+/', '-', $name));
-        $id = trim($id, '-');
+        // Validaciones
+        if (empty($name)) {
+            $error_message = 'El nombre del artículo es obligatorio.';
+        } elseif ($price <= 0) {
+            $error_message = 'El precio debe ser mayor a $0 COP.';
+        } elseif (!ecommerceboys_is_valid_image_url($image)) {
+            $error_message = 'La ruta o URL de la imagen no es válida.';
+        } else {
+            // Generar SKU y Código de barras si están vacíos
+            if (empty($sku)) {
+                $prefix = strtoupper(substr($category, 0, 3));
+                $sku = $prefix . '-' . str_pad(count($data['products'] ?? []) + 1, 3, '0', STR_PAD_LEFT);
+            }
+            if (empty($barcode)) {
+                $barcode = '770' . rand(1000000000, 9999999999);
+            }
 
-        // Imagen por defecto si no se especificó
-        if (empty($image)) {
-            $image_defaults = [
-                'combos' => 'assets/images/products/COMBO-DESAYUNO.jpg',
-                'abarrotes' => 'assets/images/products/ARROZ-DIANA-5KG.jpg',
-                'lacteos' => 'assets/images/products/LECHE-COLANTA-1L.jpg',
-                'bebidas' => 'assets/images/products/COCA-COLA-15L.jpg',
-                'aseo' => 'assets/images/products/DETERGENTE-FAB-2KG.jpg'
+            // Generar ID único
+            $id = strtoupper(preg_replace('/[^a-zA-Z0-9]+/', '-', $name));
+            $id = trim($id, '-');
+
+            // Imagen por defecto si no se especificó
+            if (empty($image)) {
+                $image_defaults = [
+                    'combos' => 'assets/images/products/COMBO-DESAYUNO.jpg',
+                    'abarrotes' => 'assets/images/products/ARROZ-DIANA-5KG.jpg',
+                    'lacteos' => 'assets/images/products/LECHE-COLANTA-1L.jpg',
+                    'bebidas' => 'assets/images/products/COCA-COLA-15L.jpg',
+                    'aseo' => 'assets/images/products/DETERGENTE-FAB-2KG.jpg'
+                ];
+                $image = $image_defaults[$category] ?? $image_defaults['abarrotes'];
+            }
+
+            // Semáforo de stock [HU05]
+            $stock_status = [
+                'code' => ($stock > 3) ? 'in_stock' : (($stock > 0) ? 'low_stock' : 'out_of_stock'),
+                'label' => ($stock > 3) ? 'Disponible' : (($stock > 0) ? "¡Últimas {$stock} unidades!" : 'Agotado'),
+                'badge_class' => ($stock > 3) ? 'badge-success' : (($stock > 0) ? 'badge-warning' : 'badge-danger'),
+                'purchasable' => ($stock > 0)
             ];
-            $image = $image_defaults[$category] ?? $image_defaults['abarrotes'];
+
+            $new_item = [
+                'id' => $id,
+                'sku' => $sku,
+                'barcode' => $barcode,
+                'name' => $name,
+                'category' => $category,
+                'brand' => $brand,
+                'price' => $price,
+                'counter_price' => $counter_price,
+                'stock' => $stock,
+                'unit' => $unit,
+                'weight_volume' => $weight_volume,
+                'storage_condition' => $storage_condition,
+                'origin' => $origin,
+                'image' => $image,
+                'description' => $description,
+                'stock_status' => $stock_status
+            ];
+
+            // Manejo específico si es Combo Familiar [HU03]
+            if ($is_combo) {
+                $orig_price = (int)($_POST['original_price'] ?? ($price * 1.2));
+                $savings_amt = max(0, $orig_price - $price);
+                $savings_pct = ($orig_price > 0) ? round(($savings_amt / $orig_price) * 100) : 0;
+
+                $combo_items_raw = trim($_POST['combo_items'] ?? '');
+                $combo_items_arr = array_filter(array_map('trim', explode("\n", $combo_items_raw)));
+
+                $new_item['is_combo'] = true;
+                $new_item['original_price'] = $orig_price;
+                $new_item['savings_amount'] = $savings_amt;
+                $new_item['savings_pct'] = $savings_pct;
+                $new_item['combo_items'] = !empty($combo_items_arr) ? $combo_items_arr : ["Productos variados del combo"];
+            }
+
+            // Agregar al inicio del catálogo para visibilidad inmediata
+            if (!isset($data['products']) || !is_array($data['products'])) {
+                $data['products'] = [];
+            }
+            array_unshift($data['products'], $new_item);
+            ecommerceboys_save_store_data($data_file, $data);
+
+            $created_product = $new_item;
+            $success_message = sprintf('¡Artículo "%s" guardado y publicado exitosamente en la tienda!', $name);
         }
-
-        // Semáforo de stock [HU05]
-        $stock_status = [
-            'code' => ($stock > 3) ? 'in_stock' : (($stock > 0) ? 'low_stock' : 'out_of_stock'),
-            'label' => ($stock > 3) ? 'Disponible' : (($stock > 0) ? "¡Últimas {$stock} unidades!" : 'Agotado'),
-            'badge_class' => ($stock > 3) ? 'badge-success' : (($stock > 0) ? 'badge-warning' : 'badge-danger'),
-            'purchasable' => ($stock > 0)
-        ];
-
-        $new_item = [
-            'id' => $id,
-            'sku' => $sku,
-            'barcode' => $barcode,
-            'name' => $name,
-            'category' => $category,
-            'brand' => $brand,
-            'price' => $price,
-            'counter_price' => $counter_price,
-            'stock' => $stock,
-            'unit' => $unit,
-            'weight_volume' => $weight_volume,
-            'storage_condition' => $storage_condition,
-            'origin' => $origin,
-            'image' => $image,
-            'description' => $description,
-            'stock_status' => $stock_status
-        ];
-
-        // Manejo específico si es Combo Familiar [HU03]
-        if ($is_combo) {
-            $orig_price = (int)($_POST['original_price'] ?? ($price * 1.2));
-            $savings_amt = max(0, $orig_price - $price);
-            $savings_pct = ($orig_price > 0) ? round(($savings_amt / $orig_price) * 100) : 0;
-
-            $combo_items_raw = trim($_POST['combo_items'] ?? '');
-            $combo_items_arr = array_filter(array_map('trim', explode("\n", $combo_items_raw)));
-
-            $new_item['is_combo'] = true;
-            $new_item['original_price'] = $orig_price;
-            $new_item['savings_amount'] = $savings_amt;
-            $new_item['savings_pct'] = $savings_pct;
-            $new_item['combo_items'] = !empty($combo_items_arr) ? $combo_items_arr : ["Productos variados del combo"];
-        }
-
-        // Agregar al inicio del catálogo para visibilidad inmediata
-        array_unshift($data['products'], $new_item);
-        file_put_contents($data_file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-
-        $created_product = $new_item;
-        $success_message = sprintf('¡Artículo "%s" guardado y publicado exitosamente en la tienda!', $name);
     }
 }
 ?>
@@ -250,9 +267,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
       <a href="index.php" class="btn btn-secondary">
         <span>⬅️ Volver al Centro Operativo</span>
       </a>
-      <a href="../public/" target="_blank" class="btn-catalog-view">
+      <a href="../" target="_blank" class="btn-catalog-view">
         <span>📱 Abrir Catálogo Móvil</span>
       </a>
+      <form method="POST" action="" style="margin: 0;">
+        <input type="hidden" name="eb_auth_action" value="logout">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8'); ?>">
+        <button type="submit" class="btn btn-secondary" style="background: #334155; color: #fff; border: 0;">
+          🚪 Salir
+        </button>
+      </form>
     </div>
   </header>
 
@@ -266,11 +290,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
           <div>
             <strong style="color: #15803d; font-size: 1rem;"><?php echo htmlspecialchars($success_message); ?></strong>
             <div style="color: #166534; font-size: 0.82rem; margin-top: 2px;">
-              SKU: <code><?php echo $created_product['sku']; ?></code> | EAN-13: <code><?php echo $created_product['barcode']; ?></code> | Stock Inicial: <strong><?php echo $created_product['stock']; ?> unidades</strong>
+              SKU: <code><?php echo htmlspecialchars((string)$created_product['sku'], ENT_QUOTES, 'UTF-8'); ?></code> | EAN-13: <code><?php echo htmlspecialchars((string)$created_product['barcode'], ENT_QUOTES, 'UTF-8'); ?></code> | Stock Inicial: <strong><?php echo (int)$created_product['stock']; ?> unidades</strong>
             </div>
           </div>
         </div>
-        <a href="../public/" target="_blank" class="btn btn-success">
+        <a href="../" target="_blank" class="btn btn-success">
           📱 Ver en Catálogo Online
         </a>
       </div>
@@ -284,6 +308,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
     <form method="POST" action="nuevo-producto.php" id="createProductForm">
       <input type="hidden" name="action" value="create_product">
+      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8'); ?>">
 
       <div class="form-grid-2">
 
@@ -497,7 +522,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
               
               <div class="card-preview-mobile">
                 <div class="preview-img-box">
-                  <img src="assets/images/products/ARROZ-DIANA-5KG.jpg" id="previewImgTag" class="preview-img" alt="Vista previa">
+                  <img src="../assets/images/products/ARROZ-DIANA-5KG.jpg" id="previewImgTag" class="preview-img" alt="Vista previa">
                   <span class="badge badge-success" id="previewStockBadge" style="position: absolute; top: 8px; left: 8px; font-size: 0.65rem;">
                     Disponible (30 un.)
                   </span>
@@ -651,7 +676,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
       document.getElementById('previewCategory').textContent = `${category} ${brand ? '· ' + brand : ''}`;
       document.getElementById('previewUnit').textContent = `${unit} · Stock: ${stock} un.`;
       document.getElementById('previewPrice').textContent = `$${price.toLocaleString('es-CO')} COP`;
-      document.getElementById('previewImgTag').src = image;
+      document.getElementById('previewImgTag').src = image.startsWith('assets/') ? `../${image}` : image;
 
       // Badge de stock
       const stockBadge = document.getElementById('previewStockBadge');

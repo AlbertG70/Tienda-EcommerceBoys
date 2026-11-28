@@ -15,6 +15,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Carga de módulos principales
+require_once __DIR__ . '/includes/security.php';
 require_once __DIR__ . '/includes/class-loyverse-pos.php';
 require_once __DIR__ . '/includes/class-family-combos.php';
 require_once __DIR__ . '/includes/class-whatsapp-order.php';

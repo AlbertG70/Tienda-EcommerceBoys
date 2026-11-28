@@ -260,6 +260,7 @@
     if (!boot) return;
 
     const endpoint = boot.endpoint || '/api/analytics.php';
+    const csrfToken = boot.csrfToken || '';
     let currentReport = boot.initialReport || {};
     let currentFunnelMode = boot.activeFunnelMode || 'baseline';
 
@@ -555,11 +556,14 @@
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken
+          },
           body: JSON.stringify(payload)
         });
         const data = await res.json();
-        if (data.success) {
+        if (res.ok && data.success) {
           const secretInput = document.getElementById('ga4ApiSecret');
           if (secretInput) secretInput.value = '';
           showFeedback(`✓ <strong>${escapeHtml(data.message)}</strong> El catálogo ya usará el ID <code>${escapeHtml(data.config.measurement_id)}</code>.`, 'success');
@@ -576,10 +580,17 @@
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken
+          },
           body: JSON.stringify({ action: 'test_event' })
         });
         const data = await res.json();
+        if (!res.ok) {
+          showFeedback(`⚠️ ${escapeHtml(data.message || 'No autorizado para enviar evento de prueba.')}`, 'error');
+          return;
+        }
         const mp = data.measurement_protocol_debug || {};
         const mpNote = mp.sent
           ? `Measurement Protocol validado (HTTP ${mp.http_code}, advertencias: ${(mp.validation_messages || []).length}).`
@@ -600,13 +611,18 @@
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken
+          },
           body: JSON.stringify({ action: 'reset_telemetry' })
         });
         const data = await res.json();
-        if (data.success) {
+        if (res.ok && data.success) {
           showFeedback('🗑️ Telemetría local reiniciada correctamente.', 'success');
           window.refreshGa4AdminReport();
+        } else {
+          showFeedback(`⚠️ ${escapeHtml(data.message || 'No se pudo reiniciar la telemetría.')}`, 'error');
         }
       } catch (err) {
         showFeedback('⚠️ Error al reiniciar telemetría.', 'error');

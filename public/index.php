@@ -24,9 +24,10 @@
 if (!class_exists('EcommerceBoys_Store_Plugin')) {
     require_once dirname(__DIR__) . '/wp-content/plugins/ecommerceboys-store/ecommerceboys-store.php';
 }
+ecommerceboys_send_security_headers(false);
 $plugin = EcommerceBoys_Store_Plugin::get_instance();
 $data_file = dirname(__DIR__) . '/data/store_data.json';
-$initial_data = file_exists($data_file) ? json_decode(file_get_contents($data_file), true) : [];
+$initial_data = ecommerceboys_load_store_data($data_file);
 $store = $initial_data['store'] ?? [];
 ?>
 <!DOCTYPE html>
@@ -86,12 +87,6 @@ $store = $initial_data['store'] ?? [];
           <span class="dot"></span>
           <span>≤ 45 min</span>
         </div>
-        <a href="../courier/" class="btn-header-link" style="background: #e0f2fe; color: #0369a1; border-color: #bae6fd;" title="Portal de Mensajeros Aliados">
-          🛵 Repartidor
-        </a>
-        <a href="../admin/" class="btn-header-link" title="Ir al Centro Operativo">
-          ⚙️ Admin
-        </a>
       </div>
     </div>
   </header>
@@ -416,13 +411,19 @@ $store = $initial_data['store'] ?? [];
     </div>
   </div>
 
-  <!-- Inyección de Datos Iniciales para el Catálogo -->
+  <!-- Inyección de Datos Iniciales para el Catálogo (solo datos públicos) -->
   <script>
     <?php
-      $public_initial_data = $initial_data;
-      unset($public_initial_data['ga4_config']);
+      $public_store = $store;
+      unset($public_store['loyverse_api_token'], $public_store['loyverse_store_id'], $public_store['loyverse_webhook_secret']);
+      $public_initial_data = [
+          'store' => $public_store,
+          'categories' => $initial_data['categories'] ?? [],
+          'products' => $initial_data['products'] ?? [],
+          'shipping_zones' => $initial_data['shipping_zones'] ?? []
+      ];
     ?>
-    window.STORE_INITIAL_DATA = <?php echo json_encode($public_initial_data, JSON_UNESCAPED_UNICODE); ?>;
+    window.STORE_INITIAL_DATA = <?php echo json_encode($public_initial_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
   </script>
   <script src="assets/js/catalog.js"></script>
 

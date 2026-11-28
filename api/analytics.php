@@ -15,6 +15,8 @@ if (!class_exists('EcommerceBoys_Store_Plugin')) {
     require_once dirname(__DIR__) . '/wp-content/plugins/ecommerceboys-store/ecommerceboys-store.php';
 }
 
+ecommerceboys_send_security_headers(true, 'DENY');
+
 $plugin = EcommerceBoys_Store_Plugin::get_instance();
 $ga4 = $plugin->ga4;
 
@@ -23,7 +25,17 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method === 'GET') {
     $action = $_GET['action'] ?? 'report';
 
+    if ($action === 'config') {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'status' => 'success',
+            'config' => $ga4->get_public_config()
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     if ($action === 'export_csv') {
+        ecommerceboys_require_api_admin(['admin'], false);
         $filename = 'ga4_ecommerceboys_' . date('Y-m-d') . '.csv';
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
@@ -33,15 +45,8 @@ if ($method === 'GET') {
 
     header('Content-Type: application/json; charset=utf-8');
 
-    if ($action === 'config') {
-        echo json_encode([
-            'status' => 'success',
-            'config' => $ga4->get_public_config()
-        ], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-
     if ($action === 'report') {
+        ecommerceboys_require_api_admin(['admin', 'caja'], false);
         echo json_encode([
             'status' => 'success',
             'report' => $ga4->get_dashboard_report()
@@ -85,6 +90,7 @@ if ($method === 'POST') {
             exit;
 
         case 'save_config':
+            ecommerceboys_require_api_admin(['admin'], true);
             $cfg_input = isset($payload['config']) && is_array($payload['config']) ? $payload['config'] : $payload;
             $res = $ga4->save_config($cfg_input);
             if (empty($res['success'])) {
@@ -94,11 +100,13 @@ if ($method === 'POST') {
             exit;
 
         case 'test_event':
+            ecommerceboys_require_api_admin(['admin', 'caja'], true);
             $res = $ga4->send_test_diagnostic_event();
             echo json_encode($res, JSON_UNESCAPED_UNICODE);
             exit;
 
         case 'reset_telemetry':
+            ecommerceboys_require_api_admin(['admin'], true);
             $res = $ga4->reset_telemetry();
             echo json_encode($res, JSON_UNESCAPED_UNICODE);
             exit;
