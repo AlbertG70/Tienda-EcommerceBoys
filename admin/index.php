@@ -35,7 +35,11 @@ $parity_audit = $plugin->pos->audit_price_parity();
 $reconciliation = $plugin->reconciliation->get_daily_reconciliation_summary();
 $templates = $plugin->whatsapp->get_automated_templates();
 $monthly_kpis = $plugin->analytics->get_monthly_kpis();
-$funnel = $plugin->analytics->get_conversion_funnel_metrics();
+$ga4_config = $plugin->ga4->get_public_config();
+$ga4_report = $plugin->ga4->get_dashboard_report();
+$funnel_baseline = $plugin->analytics->get_conversion_funnel_metrics('baseline');
+$funnel_live = $ga4_report['funnel_live'] ?? $plugin->analytics->get_conversion_funnel_metrics('live');
+$funnel = (!empty($funnel_live['has_data']) && ($ga4_config['funnel_view_mode'] ?? 'hybrid') === 'live') ? $funnel_live : $funnel_baseline;
 $flyer_data = $plugin->marketing->get_flyer_qr_payload('http://localhost:8000/public');
 $geo_specs = $plugin->marketing->get_geo_campaign_specs();
 $expansion_initial = $plugin->analytics->evaluate_expansion_readiness();
@@ -521,18 +525,91 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
         </div>
       </div>
 
+      <!-- Configuración e Integración Google Analytics 4 [HU20] -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚙️ [HU20] Configuración e Integración Google Analytics 4 (GA4)</div>
+          <div class="ga4-status-strip" id="ga4StatusBadges">
+            <span class="badge <?php echo !empty($ga4_config['enabled']) ? 'badge-success' : 'badge-danger'; ?>">
+              <?php echo !empty($ga4_config['enabled']) ? '● GA4 Activo' : '● GA4 Pausado'; ?>
+            </span>
+            <span class="badge <?php echo !empty($ga4_config['is_demo_id']) ? 'badge-warning' : 'badge-info'; ?>">
+              ID: <?php echo htmlspecialchars($ga4_config['measurement_id']); ?><?php echo !empty($ga4_config['is_demo_id']) ? ' (Demo)' : ''; ?>
+            </span>
+            <span class="badge <?php echo !empty($ga4_config['has_api_secret']) ? 'badge-success' : 'badge-warning'; ?>">
+              <?php echo !empty($ga4_config['has_api_secret']) ? 'MP Server-Side Configurado' : 'MP Sin API Secret'; ?>
+            </span>
+          </div>
+        </div>
+        <div class="card-body">
+          <form id="ga4ConfigForm">
+            <div class="ga4-form-grid">
+              <div class="ga4-field">
+                <label for="ga4MeasurementId">ID de Medición GA4 (Measurement ID) *</label>
+                <input type="text" id="ga4MeasurementId" value="<?php echo htmlspecialchars($ga4_config['measurement_id']); ?>" placeholder="G-XXXXXXXXXX" required>
+              </div>
+              <div class="ga4-field">
+                <label for="ga4GtmId">ID Google Tag Manager (Opcional)</label>
+                <input type="text" id="ga4GtmId" value="<?php echo htmlspecialchars($ga4_config['gtm_id'] ?? ''); ?>" placeholder="GTM-XXXXXXX">
+              </div>
+              <div class="ga4-field">
+                <label for="ga4ApiSecret">Measurement Protocol API Secret (Server-Side)</label>
+                <input type="password" id="ga4ApiSecret" value="" placeholder="<?php echo !empty($ga4_config['has_api_secret']) ? 'Configurado (dejar vacío para conservar)' : 'Pegar API Secret de GA4 Admin'; ?>">
+              </div>
+              <div class="ga4-field">
+                <label for="ga4FunnelMode">Vista Predeterminada del Embudo</label>
+                <select id="ga4FunnelMode">
+                  <option value="hybrid" <?php echo ($ga4_config['funnel_view_mode'] ?? 'hybrid') === 'hybrid' ? 'selected' : ''; ?>>Híbrido (Referencia + Telemetría en Vivo)</option>
+                  <option value="live" <?php echo ($ga4_config['funnel_view_mode'] ?? '') === 'live' ? 'selected' : ''; ?>>Solo Telemetría en Vivo</option>
+                  <option value="baseline" <?php echo ($ga4_config['funnel_view_mode'] ?? '') === 'baseline' ? 'selected' : ''; ?>>Línea Base Mensual (392 pedidos)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ga4-toggles-row">
+              <label><input type="checkbox" id="ga4Enabled" <?php echo !empty($ga4_config['enabled']) ? 'checked' : ''; ?>> Habilitar GA4 en catálogo</label>
+              <label><input type="checkbox" id="ga4DebugMode" <?php echo !empty($ga4_config['debug_mode']) ? 'checked' : ''; ?>> Modo Depuración (DebugView)</label>
+              <label><input type="checkbox" id="ga4ConsentMode" <?php echo !empty($ga4_config['consent_mode_enabled']) ? 'checked' : ''; ?>> Consent Mode v2 (Ley 1581)</label>
+              <label><input type="checkbox" id="ga4ServerSideMp" <?php echo !empty($ga4_config['server_side_mp_enabled']) ? 'checked' : ''; ?>> Measurement Protocol Server-Side</label>
+              <?php if (!empty($ga4_config['has_api_secret'])): ?>
+                <label style="color: #b91c1c;"><input type="checkbox" id="ga4ClearSecret"> Eliminar API Secret guardado</label>
+              <?php endif; ?>
+            </div>
+
+            <div class="ga4-actions-row">
+              <button type="submit" class="btn btn-primary" id="btnSaveGa4Config">💾 Guardar Configuración GA4</button>
+              <button type="button" class="btn btn-success" id="btnTestGa4Event">🧪 Enviar Evento de Prueba a GA4</button>
+              <a href="../api/analytics.php?action=export_csv" class="btn btn-secondary">📥 Exportar Eventos CSV</a>
+              <button type="button" class="btn btn-secondary" id="btnRefreshGa4Report">🔄 Actualizar Telemetría</button>
+              <button type="button" class="btn btn-secondary" id="btnResetGa4Telemetry" style="color: #b91c1c;">🗑️ Reiniciar Telemetría Local</button>
+            </div>
+          </form>
+          <div id="ga4ConfigFeedback" style="margin-top: 12px; display: none;"></div>
+        </div>
+      </div>
+
       <!-- Embudo de Conversión GA4 [HU20] -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">📈 [HU20] Embudo de Conversión de Comercio Electrónico (Google Analytics 4)</div>
-          <span class="badge badge-success">Tasa Global: <?php echo $funnel['global_conversion_rate']; ?>%</span>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div class="ga4-mode-switcher">
+              <button type="button" class="ga4-mode-btn <?php echo ($funnel['mode'] ?? '') === 'live' ? 'active' : ''; ?>" data-funnel-mode="live" id="btnFunnelLive">
+                📡 En Vivo (<span id="ga4LiveTotalCount"><?php echo (int)($ga4_report['totals']['total_events'] ?? 0); ?></span> eventos)
+              </button>
+              <button type="button" class="ga4-mode-btn <?php echo ($funnel['mode'] ?? 'baseline') !== 'live' ? 'active' : ''; ?>" data-funnel-mode="baseline" id="btnFunnelBaseline">
+                📊 Línea Base Mensual
+              </button>
+            </div>
+            <span class="badge badge-success" id="ga4FunnelGlobalRate">Tasa Global: <?php echo $funnel['global_conversion_rate']; ?>%</span>
+          </div>
         </div>
         <div class="card-body">
           <p style="font-size: 0.85rem; color: #475569; margin-bottom: 16px;">
             Monitoreo paso a paso del comportamiento de los clientes del barrio desde la primera visita al catálogo hasta el cierre de la orden en WhatsApp:
           </p>
 
-          <div class="funnel-container">
+          <div class="funnel-container" id="ga4FunnelContainer">
             <?php foreach ($funnel['steps'] as $st): ?>
             <div class="funnel-step-bar">
               <div class="funnel-step-name">
@@ -551,15 +628,138 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
             <?php endforeach; ?>
           </div>
 
+          <div class="ga4-micro-stats" id="ga4MicroStats">
+            <div class="ga4-micro-pill">
+              <span>Sesiones Únicas (Live)</span>
+              <strong id="ga4StatSessions"><?php echo (int)($ga4_report['unique_sessions'] ?? 0); ?></strong>
+            </div>
+            <div class="ga4-micro-pill">
+              <span>Búsquedas (Voz: <em id="ga4StatVoice"><?php echo (int)($ga4_report['totals']['voice_search'] ?? 0); ?></em>)</span>
+              <strong id="ga4StatSearches"><?php echo (int)($ga4_report['totals']['search'] ?? 0); ?></strong>
+            </div>
+            <div class="ga4-micro-pill">
+              <span>Selecciones Envío (GPS: <em id="ga4StatGps"><?php echo (int)($ga4_report['shipping_zones']['gps_detected'] ?? 0); ?></em>)</span>
+              <strong id="ga4StatShipping"><?php echo (int)($ga4_report['totals']['add_shipping_info'] ?? 0); ?></strong>
+            </div>
+            <div class="ga4-micro-pill">
+              <span>Selecciones de Pago</span>
+              <strong id="ga4StatPayment"><?php echo (int)($ga4_report['totals']['add_payment_info'] ?? 0); ?></strong>
+            </div>
+            <div class="ga4-micro-pill">
+              <span>Ingresos GA4 en Vivo</span>
+              <strong id="ga4StatRevenue" style="color: #059669;">$<?php echo number_format($ga4_report['totals']['revenue_cop'] ?? 0); ?></strong>
+            </div>
+          </div>
+
           <div style="background: #f8fafc; border-left: 4px solid #6366f1; padding: 14px; border-radius: 6px; margin-top: 18px;">
             <div style="font-size: 0.82rem; font-weight: 800; color: #312e81; margin-bottom: 6px;">💡 Hallazgos de Optimización del Embudo:</div>
-            <ul style="font-size: 0.8rem; color: #4b5563; margin-left: 18px; line-height: 1.6;">
+            <ul id="ga4FunnelInsights" style="font-size: 0.8rem; color: #4b5563; margin-left: 18px; line-height: 1.6;">
               <?php foreach ($funnel['optimization_insights'] as $ins): ?>
                 <li><?php echo htmlspecialchars($ins); ?></li>
               <?php endforeach; ?>
             </ul>
           </div>
 
+        </div>
+      </div>
+
+      <!-- Analítica Detallada GA4 en Vivo: Productos, Búsquedas, UTM y Dispositivos -->
+      <div class="ga4-grid-2">
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <div class="card-title">🏆 Top Productos en GA4 (En Vivo)</div>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Vistas</th>
+                    <th>Carrito</th>
+                    <th>Compras</th>
+                    <th>Ingresos</th>
+                  </tr>
+                </thead>
+                <tbody id="ga4TopProductsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <div class="card-title">🔍 Términos Buscados &amp; Demanda Insatisfecha</div>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Término</th>
+                    <th>Búsquedas</th>
+                    <th>Por Voz 🎙️</th>
+                    <th>Resultados</th>
+                  </tr>
+                </thead>
+                <tbody id="ga4SearchesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <div class="card-title">📣 Fuentes de Tráfico &amp; Atribución UTM / QR</div>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Fuente / Medio</th>
+                    <th>Campaña</th>
+                    <th>Eventos</th>
+                    <th>Compras</th>
+                    <th>Ingresos</th>
+                  </tr>
+                </thead>
+                <tbody id="ga4SourcesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <div class="card-title">📱 Dispositivos, Pagos, Zonas &amp; Tendencia Diaria</div>
+          </div>
+          <div class="card-body" id="ga4BreakdownBox"></div>
+        </div>
+      </div>
+
+      <!-- DebugView Local: Stream de Eventos GA4 en Tiempo Real -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🛰️ DebugView Local — Eventos GA4 Capturados en Tiempo Real</div>
+          <span class="badge badge-info" id="ga4LastUpdatedBadge">Actualizado: <?php echo htmlspecialchars($ga4_report['updated_at'] ?? 'Sin eventos aún'); ?></span>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Evento GA4</th>
+                  <th>Dispositivo</th>
+                  <th>Fuente UTM</th>
+                  <th>Measurement Protocol</th>
+                  <th>Parámetros</th>
+                </tr>
+              </thead>
+              <tbody id="ga4RecentEventsBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -900,6 +1100,12 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
 
   <script>
     window.AUTOMATED_TEMPLATES = <?php echo json_encode($templates, JSON_UNESCAPED_UNICODE); ?>;
+    window.ECOMMERCEBOYS_GA4_ADMIN = <?php echo json_encode([
+        'endpoint' => '../api/analytics.php',
+        'initialReport' => $ga4_report,
+        'baselineFunnel' => $funnel_baseline,
+        'activeFunnelMode' => $funnel['mode'] ?? 'baseline'
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
   </script>
   <script src="assets/admin.js"></script>
 

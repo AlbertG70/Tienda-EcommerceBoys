@@ -60,11 +60,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         // Imagen por defecto si no se especificó
         if (empty($image)) {
             $image_defaults = [
-                'combos' => 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80',
-                'abarrotes' => 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80',
-                'lacteos' => 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80',
-                'bebidas' => 'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?auto=format&fit=crop&w=600&q=80',
-                'aseo' => 'https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=600&q=80'
+                'combos' => 'assets/images/products/COMBO-DESAYUNO.jpg',
+                'abarrotes' => 'assets/images/products/ARROZ-DIANA-5KG.jpg',
+                'lacteos' => 'assets/images/products/LECHE-COLANTA-1L.jpg',
+                'bebidas' => 'assets/images/products/COCA-COLA-15L.jpg',
+                'aseo' => 'assets/images/products/DETERGENTE-FAB-2KG.jpg'
             ];
             $image = $image_defaults[$category] ?? $image_defaults['abarrotes'];
         }
@@ -497,7 +497,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
               
               <div class="card-preview-mobile">
                 <div class="preview-img-box">
-                  <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80" id="previewImgTag" class="preview-img" alt="Vista previa">
+                  <img src="assets/images/products/ARROZ-DIANA-5KG.jpg" id="previewImgTag" class="preview-img" alt="Vista previa">
                   <span class="badge badge-success" id="previewStockBadge" style="position: absolute; top: 8px; left: 8px; font-size: 0.65rem;">
                     Disponible (30 un.)
                   </span>
@@ -569,13 +569,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
   </main>
 
   <script>
-    // Presets de imágenes de víveres en alta calidad
+    // Presets de imágenes de productos colombianos reales
     const presets = {
-      arroz: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80',
-      lacteos: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80',
-      bebidas: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=600&q=80',
-      aseo: 'https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=600&q=80',
-      combo: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80'
+      arroz: 'assets/images/products/ARROZ-DIANA-5KG.jpg',
+      lacteos: 'assets/images/products/LECHE-COLANTA-1L.jpg',
+      bebidas: 'assets/images/products/COCA-COLA-15L.jpg',
+      aseo: 'assets/images/products/DETERGENTE-FAB-2KG.jpg',
+      combo: 'assets/images/products/COMBO-DESAYUNO.jpg'
     };
 
     function setPresetImg(key) {

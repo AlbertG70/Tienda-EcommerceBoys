@@ -19,6 +19,19 @@
         "first_purchase_min_order": 25000,
         "points_ratio_cop": 1000
     },
+    "ga4_config": {
+        "enabled": true,
+        "measurement_id": "G-ECOMMERCEBOYS2026",
+        "gtm_id": "",
+        "api_secret": "",
+        "debug_mode": true,
+        "consent_mode_enabled": true,
+        "server_side_mp_enabled": true,
+        "anonymize_ip": true,
+        "track_internal_traffic": false,
+        "currency": "COP",
+        "funnel_view_mode": "hybrid"
+    },
     "couriers": [
         {
             "id": "courier-1",
@@ -106,6 +119,11 @@
             "id": "aseo",
             "name": "Aseo & Limpieza",
             "badge": "Hogar"
+        },
+        {
+            "id": "farmacia",
+            "name": "Farmacia & Botiquín 💊",
+            "badge": "Salud & Cuidado"
         }
     ],
     "products": [
@@ -123,7 +141,7 @@
             "weight_volume": "250g neto",
             "storage_condition": "Conservar refrigerado una vez abierto.",
             "origin": "Antioquia, Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/AREQUIPE-TRADICIONAL-COLANTA-VASO-250G.jpg",
             "description": "Dulce de leche colombiano espeso y cremoso para untar en galletas, obleas y postres.",
             "stock_status": {
                 "code": "in_stock",
@@ -156,7 +174,7 @@
             "weight_volume": "4.2 kg aprox.",
             "storage_condition": "Mantener lácteos en refrigeración entre 2°C y 6°C.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/COMBO-DESAYUNO.jpg",
             "description": "Todo lo indispensable para los desayunos de la semana con un ahorro garantizado de $4.700 COP frente a compras individuales.",
             "stock_status": {
                 "code": "in_stock",
@@ -190,7 +208,7 @@
             "weight_volume": "8.3 kg aprox.",
             "storage_condition": "Conservar en lugar fresco, seco y protegido de la luz solar.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/COMBO-ALMUERZO.jpg",
             "description": "Base completa de almuerzos para 4 personas con víveres seleccionados de primera calidad y $6.100 COP de ahorro.",
             "stock_status": {
                 "code": "in_stock",
@@ -224,7 +242,7 @@
             "weight_volume": "4.5 kg aprox.",
             "storage_condition": "Mantener cerrado en lugar ventilado fuera del alcance de niños.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/COMBO-ASEO.jpg",
             "description": "Kit de limpieza quincenal para mantener tu hogar desinfectado y perfumado al mejor precio barrial.",
             "stock_status": {
                 "code": "in_stock",
@@ -258,7 +276,7 @@
             "weight_volume": "5.0 kg aprox.",
             "storage_condition": "Mantener bebidas frías antes del consumo.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/COMBO-PARRILLERO.jpg",
             "description": "El combo ideal para disfrutar el fin de semana con amigos o en familia, con snacks, queso fresco y bebidas heladas.",
             "stock_status": {
                 "code": "in_stock",
@@ -291,7 +309,7 @@
             "weight_volume": "3.6 kg aprox.",
             "storage_condition": "Conservar lácteos bajo refrigeración constante.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1577401239170-897942555fb3?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/COMBO-LONCHERA.jpg",
             "description": "Snacks nutritivos y meriendas escolares para toda la semana escolar de los niños sin gastar de más.",
             "stock_status": {
                 "code": "in_stock",
@@ -314,7 +332,7 @@
             "weight_volume": "5000g neto",
             "storage_condition": "Almacenar en lugar seco, fresco y libre de humedad.",
             "origin": "Tolima \/ Huila, Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/ARROZ-DIANA-5KG.jpg",
             "description": "Arroz blanco de grano largo seleccionado, rendidor, blanco y no se pega en la cocción. Alimento básico enriquecido con vitaminas.",
             "stock_status": {
                 "code": "in_stock",
@@ -337,7 +355,7 @@
             "weight_volume": "1000ml neto",
             "storage_condition": "Conservar a temperatura ambiente protegido de la luz directa.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/ACEITE-GOURMET-1L.jpg",
             "description": "Aceite vegetal premium 100% puro con cero grasas trans, ideal para freír crocante, saltear y aderezar ensaladas.",
             "stock_status": {
                 "code": "in_stock",
@@ -360,7 +378,7 @@
             "weight_volume": "600g (aprox. 22 rebanadas)",
             "storage_condition": "Mantener la bolsa sellada en lugar fresco y seco.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/PAN-TAJADO-BIMBO.jpg",
             "description": "Pan tajado fresco, suave y nutritivo, fortificado con hierro, calcio y vitaminas del complejo B. Perfecto para sándwiches y tostadas.",
             "stock_status": {
                 "code": "in_stock",
@@ -383,7 +401,7 @@
             "weight_volume": "250g molido",
             "storage_condition": "Una vez abierto, guardar en recipiente hermético en lugar oscuro.",
             "origin": "Eje Cafetero, Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/CAFE-SELLO-ROJO-250G.png",
             "description": "Café molido colombiano 100% puro de tostión y molienda media, con aroma penetrante y cuerpo balanceado para despertar con energía.",
             "stock_status": {
                 "code": "in_stock",
@@ -406,7 +424,7 @@
             "weight_volume": "2500g neto",
             "storage_condition": "Mantener en sitio seco y cerrado.",
             "origin": "Valle del Cauca, Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/AZUCAR-MANUELITA-25KG.jpg",
             "description": "Azúcar blanca refinada de alta pureza obtenida de la caña de azúcar colombiana, ideal para endulzar jugos, café y repostería.",
             "stock_status": {
                 "code": "in_stock",
@@ -429,7 +447,7 @@
             "weight_volume": "1000g",
             "storage_condition": "Conservar en ambiente seco.",
             "origin": "Manaure \/ Zipaquirá, Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1518110903417-64010377e8a9?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/SAL-REFISAL-1KG.jpg",
             "description": "Sal marina de flujo libre enriquecida con yodo y flúor, esencial para sazonar todas las comidas caseras.",
             "stock_status": {
                 "code": "in_stock",
@@ -452,7 +470,7 @@
             "weight_volume": "500g neto",
             "storage_condition": "Guardar en alacena seca.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1543339308-43e59d6b73a6?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/LENTEJAS-DIANA-500G.jpg",
             "description": "Lentejas seleccionadas de grano parejo y cocción rápida, ricas en hierro vegetal, fibra y proteína para un almuerzo rendidor.",
             "stock_status": {
                 "code": "in_stock",
@@ -475,7 +493,7 @@
             "weight_volume": "500g neto",
             "storage_condition": "Mantener fresco y en bolsa cerrada.",
             "origin": "Antioquia, Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1551462147-37885acc36f1?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/FRIJOL-CARGAMANTO-500G.jpg",
             "description": "Auténtico fríjol cargamanto rojo de grano grueso y caldo espeso, indispensable para bandejas paisas y sopas caseras.",
             "stock_status": {
                 "code": "in_stock",
@@ -498,7 +516,7 @@
             "weight_volume": "1000g neto",
             "storage_condition": "Almacenar en lugar seco y limpio.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/HARINA-PAN-1KG.jpg",
             "description": "Harina de maíz blanco precocida 100% pura, líder tradicional para hacer las arepas más suaves, crujientes y deliciosas.",
             "stock_status": {
                 "code": "in_stock",
@@ -521,7 +539,7 @@
             "weight_volume": "500g",
             "storage_condition": "Mantener en alacena a temperatura ambiente.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1612927601601-6638404737ce?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/PASTAS-DORIA-500G.jpg",
             "description": "Pasta de sémola de trigo fortificada con vitaminas Nutrivit, no se pasa de punto y acompaña perfectamente salsas y carnes.",
             "stock_status": {
                 "code": "in_stock",
@@ -544,7 +562,7 @@
             "weight_volume": "160g masa drenada 120g",
             "storage_condition": "Mantener cerrado a temperatura ambiente. Una vez abierto refrigerar.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1544943910-4c1dc44aab44?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/ATUN-VAN-CAMPS-160G.jpg",
             "description": "Lomitos compactos de atún aleta amarilla en aceite vegetal con alto contenido de omega 3 y proteína natural lista para servir.",
             "stock_status": {
                 "code": "in_stock",
@@ -567,7 +585,7 @@
             "weight_volume": "400g",
             "storage_condition": "Refrigerar después de abrir.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/SALSA-FRUCO-400G.jpg",
             "description": "Auténtica salsa de tomate elaborada con tomates madurados al sol, textura espesa e inconfundible sabor para perros, hamburguesas y papas.",
             "stock_status": {
                 "code": "in_stock",
@@ -590,7 +608,7 @@
             "weight_volume": "380g",
             "storage_condition": "Una vez abierto conservar en la nevera.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/MAYONESA-FRUCO-380G.jpg",
             "description": "Cremosa mayonesa tradicional preparada con huevos pasteurizados y un toque justo de limón para realzar ensaladas y sándwiches.",
             "stock_status": {
                 "code": "in_stock",
@@ -613,7 +631,7 @@
             "weight_volume": "1000g",
             "storage_condition": "Guardar en sitio seco y fresco.",
             "origin": "Santander, Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/PANELA-TREBOL-1KG.jpg",
             "description": "Panela natural de trapiche artesanal sin químicos añadidos, perfecta para preparar aguapanela fría con limón o caliente con queso.",
             "stock_status": {
                 "code": "in_stock",
@@ -636,7 +654,7 @@
             "weight_volume": "500g neto",
             "storage_condition": "Mantener en lugar fresco alejado de fuentes de calor.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/CHOCOLATE-CORONA-500G.jpg",
             "description": "El clásico chocolate espumoso colombiano para preparar en chocolotera y batir con molinillo para el desayuno o la cena.",
             "stock_status": {
                 "code": "in_stock",
@@ -659,7 +677,7 @@
             "weight_volume": "1800g aprox.",
             "storage_condition": "Conservar en lugar fresco o en bandeja de refrigerador.",
             "origin": "Valle \/ Santander, Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/HUEVOS-AA-30.jpg",
             "description": "Huevos rojos frescos tamaño AA garantizados, yema amarilla firme y alto aporte de proteína para desayunos nutritivos.",
             "stock_status": {
                 "code": "in_stock",
@@ -682,7 +700,7 @@
             "weight_volume": "1000ml",
             "storage_condition": "Mantener refrigerada entre 2°C y 4°C.",
             "origin": "Antioquia, Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/LECHE-COLANTA-1L.jpg",
             "description": "Leche entera 100% de vaca pasteurizada, con toda la crema, calcio y vitaminas A y D para la alimentación de la familia.",
             "stock_status": {
                 "code": "in_stock",
@@ -705,7 +723,7 @@
             "weight_volume": "500g neto",
             "storage_condition": "Refrigerar inmediatamente entre 2°C y 6°C.",
             "origin": "Córdoba \/ Cesar, Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/QUESO-COSTENO-500G.jpg",
             "description": "Auténtico queso costeño fresco con el punto exacto de sal y consistencia firme, perfecto para rallar sobre arepas, patacones y bollos.",
             "stock_status": {
                 "code": "in_stock",
@@ -728,7 +746,7 @@
             "weight_volume": "250g",
             "storage_condition": "Refrigerar entre 2°C y 6°C.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/MANTEQUILLA-COLANTA-250G.jpg",
             "description": "Mantequilla pura de crema de leche fresca con un toque de sal marina, textura untable y sabor suave y natural.",
             "stock_status": {
                 "code": "in_stock",
@@ -751,7 +769,7 @@
             "weight_volume": "1000g neto",
             "storage_condition": "Consérvese refrigerado.",
             "origin": "Cundinamarca, Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/YOGUR-ALPINA-1000G.jpg",
             "description": "Yogur cremoso enriquecido con probióticos y trozos de fresa natural, ideal para desayunos y loncheras saludables.",
             "stock_status": {
                 "code": "in_stock",
@@ -774,7 +792,7 @@
             "weight_volume": "200g",
             "storage_condition": "Una vez abierto consumir en el menor tiempo y refrigerar.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/CREMA-ALQUERIA-200G.jpg",
             "description": "Crema de leche ultrapasteurizada de consistencia espesa, óptima para batir chantilly, pastas y postres caseros.",
             "stock_status": {
                 "code": "in_stock",
@@ -797,7 +815,7 @@
             "weight_volume": "400g",
             "storage_condition": "Mantener refrigerado entre 2°C y 4°C.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1624806992066-5ffcf7ca186b?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/QUESITO-COLANTA-400G.jpg",
             "description": "Queso fresco bajo en sal, suave y cremoso para untar en arepas calientes o consumir directamente como pasabocas.",
             "stock_status": {
                 "code": "in_stock",
@@ -820,7 +838,7 @@
             "weight_volume": "5000ml",
             "storage_condition": "Almacenar en lugar limpio y fresco protegido de olores fuertes.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1548839140-29a749e1bc4e?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/AGUA-BRISA-5L.jpg",
             "description": "Agua tratada de manantial 100% pura y ligera, con mineralización equilibrada para la hidratación diaria del hogar.",
             "stock_status": {
                 "code": "in_stock",
@@ -843,7 +861,7 @@
             "weight_volume": "1500ml",
             "storage_condition": "Servir fría para una mejor experiencia.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/COCA-COLA-15L.jpg",
             "description": "La gaseosa favorita del mundo con su sabor original inconfundible y burbujas refrescantes para acompañar cualquier comida.",
             "stock_status": {
                 "code": "in_stock",
@@ -866,7 +884,7 @@
             "weight_volume": "1500ml",
             "storage_condition": "Mantener refrigerada o con hielo.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/COLOMBIANA-15L.jpg",
             "description": "Gaseosa típica sabor a nuez de cola y chicle, tradicional para acompañar empanadas, asados y almuerzos familiares.",
             "stock_status": {
                 "code": "in_stock",
@@ -889,7 +907,7 @@
             "weight_volume": "1500ml",
             "storage_condition": "Agitar antes de consumir. Refrigerar una vez abierto.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1621506289937-a8e4df240d0b?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/HIT-MORA-15L.jpg",
             "description": "Bebida refrescante con pulpa de mora natural pasteurizada y fortificada con vitaminas C y E.",
             "stock_status": {
                 "code": "in_stock",
@@ -912,7 +930,7 @@
             "weight_volume": "115g",
             "storage_condition": "Conservar la bolsa cerrada para preservar la textura crocante.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/PAPAS-MARGARITA-FAMILIAR.jpg",
             "description": "Papas 100% cultivadas por campesinos colombianos, fritas al punto exacto con el sazón legendario a pollo asado.",
             "stock_status": {
                 "code": "in_stock",
@@ -935,7 +953,7 @@
             "weight_volume": "110g",
             "storage_condition": "Mantener en lugar seco y fresco.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/TROCISCOS-110G.jpg",
             "description": "Crocantes rollitos de maíz horneados con intenso sabor a queso picante para compartir en cualquier momento.",
             "stock_status": {
                 "code": "in_stock",
@@ -958,7 +976,7 @@
             "weight_volume": "1980ml (4.0% Alc. Vol.)",
             "storage_condition": "Consumir bien fría.",
             "origin": "Barranquilla, Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1608270116668-5e8869c3a372?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/CERVEZA-AGUILA-6X.png",
             "description": "La cerveza consentida de Barranquilla, suave, dorada y refrescante para combatir el calor costeño. Prohibido el expendio a menores de edad.",
             "stock_status": {
                 "code": "in_stock",
@@ -981,7 +999,7 @@
             "weight_volume": "2000g",
             "storage_condition": "Mantener cerrado en lugar ventilado.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/DETERGENTE-FAB-2KG.jpg",
             "description": "Poder activo con partículas de bicarbonato para remover grasa y manchas rebeldes dejando un aroma floral duradero.",
             "stock_status": {
                 "code": "in_stock",
@@ -1004,7 +1022,7 @@
             "weight_volume": "1000ml",
             "storage_condition": "Mantener vertical en lugar fresco y fuera del alcance de niños.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1584813470613-5b1c1cad3d69?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/LIMPIDO-CLOROX-1L.jpg",
             "description": "Elimina el 99.9% de bacterias, hongos y virus en baños, pisos y superficies de cocina, desmanchando ropa blanca.",
             "stock_status": {
                 "code": "in_stock",
@@ -1027,7 +1045,7 @@
             "weight_volume": "850ml",
             "storage_condition": "Guardar a temperatura ambiente.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/SUAVITEL-850ML.jpg",
             "description": "Protección de fibras, planchado más rápido y fragancia que dura semanas con cápsulas de liberación prolongada.",
             "stock_status": {
                 "code": "in_stock",
@@ -1050,7 +1068,7 @@
             "weight_volume": "450ml",
             "storage_condition": "Mantener cerrado cerca del fregadero.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/JABON-AXION-450ML.jpg",
             "description": "Arrancagrasa instantáneo 100% efectivo incluso en agua fría con espuma rendidora y aroma fresco a limón.",
             "stock_status": {
                 "code": "in_stock",
@@ -1073,7 +1091,7 @@
             "weight_volume": "4 rollos triple hoja",
             "storage_condition": "Guardar en lugar seco.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1584556812952-905ffd0c611a?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/PAPEL-FAMILIA-4X.jpg",
             "description": "Triple hoja acolchada extra suave y resistente que rinde más y cuida la piel de toda la familia.",
             "stock_status": {
                 "code": "in_stock",
@@ -1096,13 +1114,643 @@
             "weight_volume": "330g total",
             "storage_condition": "Conservar seco en jabonera.",
             "origin": "Colombia",
-            "image": "https:\/\/images.unsplash.com\/photo-1600857544200-b2f666a9a2ec?auto=format&fit=crop&w=600&q=80",
+            "image": "assets\/images\/products\/JABON-PROTEX-3X.png",
             "description": "Protección antibacterial natural contra el 99.9% de bacterias con extracto de avena para humectar la piel.",
             "stock_status": {
                 "code": "in_stock",
                 "label": "Disponible",
                 "badge_class": "badge-success",
                 "purchasable": true
+            }
+        },
+        {
+            "id": "ACETAMINOFEN-GENFAR-500MG-10TAB",
+            "name": "Acetaminofén 500mg Genfar Blíster x10 Tabletas",
+            "category": "farmacia",
+            "brand": "Genfar",
+            "price": 2500,
+            "counter_price": 2500,
+            "unit": "Blíster x10 tab",
+            "barcode": "7706001001011",
+            "sku": "FAR-101",
+            "stock": 60,
+            "package_weight_volume": "10 tabletas 500mg",
+            "storage_condition": "Temperatura ambiente menor a 30°C",
+            "origin": "Colombia (Laboratorios Genfar)",
+            "image": "assets\/images\/products\/ACETAMINOFEN-GENFAR-500MG-10TAB.jpg",
+            "description": "Analgésico y antipirético para el alivio del dolor de cabeza, dolor muscular y fiebre.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "IBUPROFENO-MK-400MG-10CAP",
+            "name": "Ibuprofeno 400mg MK Blíster x10 Cápsulas Blandas",
+            "category": "farmacia",
+            "brand": "MK",
+            "price": 5800,
+            "counter_price": 5800,
+            "unit": "Blíster x10 cap",
+            "barcode": "7706001001028",
+            "sku": "FAR-102",
+            "stock": 50,
+            "package_weight_volume": "10 cápsulas líquidas 400mg",
+            "storage_condition": "Lugar fresco y protegido de la luz",
+            "origin": "Colombia (Tecnoquímicas MK)",
+            "image": "assets\/images\/products\/IBUPROFENO-MK-400MG-10CAP.jpg",
+            "description": "Antiinflamatorio no esteroideo para dolores musculares, articulares, dentales y de espalda.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "DOLEX-GRIPA-6TAB",
+            "name": "Dolex Gripa Alivio Rápido Sobre x6 Tabletas",
+            "category": "farmacia",
+            "brand": "Dolex",
+            "price": 7200,
+            "counter_price": 7200,
+            "unit": "Sobre x6 tab",
+            "barcode": "7706001001035",
+            "sku": "FAR-103",
+            "stock": 45,
+            "package_weight_volume": "6 tabletas recubiertas",
+            "storage_condition": "Lugar seco a menos de 30°C",
+            "origin": "Colombia (GSK)",
+            "image": "assets\/images\/products\/DOLEX-GRIPA-6TAB.jpg",
+            "description": "Fórmula multisíntomas para congestión nasal, dolor corporal, estornudos y fiebre por resfriado.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "SAL-DE-FRUTAS-LUA-SOBRE",
+            "name": "Sal de Frutas Lúa Alivio de la Pesadez Sobre x5g",
+            "category": "farmacia",
+            "brand": "Lúa",
+            "price": 1800,
+            "counter_price": 1800,
+            "unit": "Sobre x5g",
+            "barcode": "7706001001042",
+            "sku": "FAR-104",
+            "stock": 80,
+            "package_weight_volume": "5g polvo efervescente",
+            "storage_condition": "Lugar seco a temperatura ambiente",
+            "origin": "Colombia (Tecnoquímicas)",
+            "image": "assets\/images\/products\/SAL-DE-FRUTAS-LUA-SOBRE.jpg",
+            "description": "Antiácido efervescente tradicional de rápido alivio contra agruras, acidez estomacal y llenura.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "ALKA-SELTZER-12TAB",
+            "name": "Alka-Seltzer Antiácido Efervescente Caja x12 Tabletas",
+            "category": "farmacia",
+            "brand": "Bayer",
+            "price": 9500,
+            "counter_price": 9500,
+            "unit": "Caja x12 tab",
+            "barcode": "7706001001059",
+            "sku": "FAR-105",
+            "stock": 40,
+            "package_weight_volume": "12 tabletas efervescentes",
+            "storage_condition": "Protéjase de la humedad",
+            "origin": "Colombia (Bayer)",
+            "image": "assets\/images\/products\/ALKA-SELTZER-12TAB.jpg",
+            "description": "Alivio rápido contra indigestión ácida, malestar estomacal y dolor de cabeza asociado.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "BONFIEST-PLUS-SOBRE",
+            "name": "Bonfiest Plus Efervescente Alivio Guayabo Sobre Individual",
+            "category": "farmacia",
+            "brand": "Bonfiest",
+            "price": 2200,
+            "counter_price": 2200,
+            "unit": "Sobre 7g",
+            "barcode": "7706001001066",
+            "sku": "FAR-106",
+            "stock": 70,
+            "package_weight_volume": "7g polvo efervescente",
+            "storage_condition": "Lugar fresco y seco",
+            "origin": "Colombia (Tecnoquímicas)",
+            "image": "assets\/images\/products\/BONFIEST-PLUS-SOBRE.jpg",
+            "description": "Alivio eficaz contra el dolor de cabeza, pesadez estomacal y deshidratación post-celebración.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "VICK-VAPORUB-12G",
+            "name": "Ungüento Vick VapoRub Frasco Pequeño 12g",
+            "category": "farmacia",
+            "brand": "Vick",
+            "price": 4500,
+            "counter_price": 4500,
+            "unit": "Frasco 12g",
+            "barcode": "7706001001073",
+            "sku": "FAR-107",
+            "stock": 35,
+            "package_weight_volume": "12g ungüento tópico",
+            "storage_condition": "Conservar bien tapado a menos de 30°C",
+            "origin": "Colombia (Procter & Gamble)",
+            "image": "assets\/images\/products\/VICK-VAPORUB-12G.jpg",
+            "description": "Ungüento con mentol, alcanfor y aceite de eucalipto para descongestionar vías respiratorias.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "CURITAS-CURITY-10UND",
+            "name": "Curitas Adhesivas Curity Clásicas Caja x10 Unidades",
+            "category": "farmacia",
+            "brand": "Curity",
+            "price": 3200,
+            "counter_price": 3200,
+            "unit": "Caja x10 und",
+            "barcode": "7706001001080",
+            "sku": "FAR-108",
+            "stock": 55,
+            "package_weight_volume": "10 apósitos adhesivos",
+            "storage_condition": "Lugar limpio y seco",
+            "origin": "Colombia (Covidien\/Cardinal Health)",
+            "image": "assets\/images\/products\/CURITAS-CURITY-10UND.jpg",
+            "description": "Bandas adhesivas protectoras de heridas leves, raspaduras y cortes menores.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "ALCOHOL-ANTISEPTICO-70-300ML",
+            "name": "Alcohol Antiséptico 70% JGB Frasco 300ml",
+            "category": "farmacia",
+            "brand": "JGB",
+            "price": 4800,
+            "counter_price": 4800,
+            "unit": "Frasco 300ml",
+            "barcode": "7706001001097",
+            "sku": "FAR-109",
+            "stock": 40,
+            "package_weight_volume": "300ml solución tópica",
+            "storage_condition": "Inflamable, mantener cerrado lejos de chispas",
+            "origin": "Colombia (Laboratorios JGB)",
+            "image": "assets\/images\/products\/ALCOHOL-ANTISEPTICO-70-300ML.jpg",
+            "description": "Desinfectante antiséptico de uso externo para higiene de la piel y primeros auxilios.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "NOXPIRIN-24H-4CAP",
+            "name": "Noxpirin Total Antigripal Cápsulas Caja x4 Unidades",
+            "category": "farmacia",
+            "brand": "Noxpirin",
+            "price": 4200,
+            "counter_price": 4200,
+            "unit": "Caja x4 cap",
+            "barcode": "7706001001103",
+            "sku": "FAR-110",
+            "stock": 50,
+            "package_weight_volume": "4 cápsulas de gelatina",
+            "storage_condition": "Lugar seco protegido del calor",
+            "origin": "Colombia (Sanofi \/ Genfar)",
+            "image": "assets\/images\/products\/NOXPIRIN-24H-4CAP.jpg",
+            "description": "Cápsulas antigripales de acción completa para aliviar malestar general, dolor de cabeza y secreción nasal.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "ARROZ-DIANA-1KG",
+            "name": "Arroz Diana Blanco Grano Largo 1kg",
+            "category": "abarrotes",
+            "brand": "Diana",
+            "price": 4600,
+            "counter_price": 4600,
+            "unit": "Bolsa 1000g",
+            "barcode": "7702001001169",
+            "sku": "ABA-116",
+            "stock": 75,
+            "package_weight_volume": "1000g peso neto",
+            "storage_condition": "Lugar fresco, limpio y seco",
+            "origin": "Espinal, Tolima, Colombia",
+            "image": "assets\/images\/products\/ARROZ-DIANA-1KG.jpg",
+            "description": "Arroz blanco seleccionado grano largo en presentación individual de 1kg, rendimiento perfecto.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "ARROZ-DIANA-25KG",
+            "name": "Arroz Diana Blanco Grano Largo 2.5kg",
+            "category": "abarrotes",
+            "brand": "Diana",
+            "price": 11200,
+            "counter_price": 11200,
+            "unit": "Bolsa 2500g",
+            "barcode": "7702001001176",
+            "sku": "ABA-117",
+            "stock": 50,
+            "package_weight_volume": "2500g (5 libras)",
+            "storage_condition": "Lugar seco sin exposición directa al sol",
+            "origin": "Tolima \/ Huila, Colombia",
+            "image": "assets\/images\/products\/ARROZ-DIANA-25KG.jpg",
+            "description": "Presentación mediana de 2.5 kilos de Arroz Diana, rinde 25 porciones para la semana.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "ACEITE-GOURMET-500ML",
+            "name": "Aceite Vegetal Gourmet Familiar 500ml",
+            "category": "abarrotes",
+            "brand": "Gourmet",
+            "price": 6800,
+            "counter_price": 6800,
+            "unit": "Botella 500ml",
+            "barcode": "7702001001183",
+            "sku": "ABA-118",
+            "stock": 45,
+            "package_weight_volume": "500ml \/ 460g",
+            "storage_condition": "Mantener cerrado en lugar fresco",
+            "origin": "Buga, Valle del Cauca, Colombia",
+            "image": "assets\/images\/products\/ACEITE-GOURMET-500ML.jpg",
+            "description": "Aceite vegetal comestible mezcla de soya y girasol en botella compacta de 500ml, cero colesterol.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "ACEITE-PREMIER-1L",
+            "name": "Aceite de Girasol Premier 1000ml",
+            "category": "abarrotes",
+            "brand": "Premier",
+            "price": 10900,
+            "counter_price": 10900,
+            "unit": "Botella 1000ml",
+            "barcode": "7702001001190",
+            "sku": "ABA-119",
+            "stock": 40,
+            "package_weight_volume": "1000ml neto",
+            "storage_condition": "Lugar fresco protegido de la luz",
+            "origin": "Colombia (Team Foods)",
+            "image": "assets\/images\/products\/ACEITE-PREMIER-1L.jpg",
+            "description": "Aceite puro 100% girasol con vitamina E natural, ideal para freír y preparar ensaladas.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "CAFE-AGUILA-ROJA-250G",
+            "name": "Café Águila Roja Tradicional Molido 250g",
+            "category": "abarrotes",
+            "brand": "Águila Roja",
+            "price": 7800,
+            "counter_price": 7800,
+            "unit": "Paquete 250g",
+            "barcode": "7702001001206",
+            "sku": "ABA-120",
+            "stock": 60,
+            "package_weight_volume": "250g molido",
+            "storage_condition": "Conservar hermético después de abrir",
+            "origin": "Valle del Cauca, Colombia",
+            "image": "assets\/images\/products\/CAFE-AGUILA-ROJA-250G.jpg",
+            "description": "Café 100% colombiano de tostión media oscura y sabor tradicional con aroma inconfundible.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "CAFE-AGUILA-ROJA-125G",
+            "name": "Café Águila Roja Tradicional Molido 125g",
+            "category": "abarrotes",
+            "brand": "Águila Roja",
+            "price": 4100,
+            "counter_price": 4100,
+            "unit": "Paquete 125g",
+            "barcode": "7702001001213",
+            "sku": "ABA-121",
+            "stock": 65,
+            "package_weight_volume": "125g peso neto",
+            "storage_condition": "Lugar seco y fresco",
+            "origin": "Cali, Colombia",
+            "image": "assets\/images\/products\/CAFE-AGUILA-ROJA-125G.jpg",
+            "description": "Presentación económica de 125 gramos de Café Águila Roja, ideal para consumo de pocos días.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "AZUCAR-MORENA-INCAUCA-1KG",
+            "name": "Azúcar Morena Natural Incauca 1000g",
+            "category": "abarrotes",
+            "brand": "Incauca",
+            "price": 4900,
+            "counter_price": 4900,
+            "unit": "Bolsa 1000g",
+            "barcode": "7702001001220",
+            "sku": "ABA-122",
+            "stock": 55,
+            "package_weight_volume": "1000g \/ 1 kilo",
+            "storage_condition": "Conservar en recipiente hermético",
+            "origin": "Miranda, Cauca, Colombia",
+            "image": "assets\/images\/products\/AZUCAR-MORENA-INCAUCA-1KG.jpg",
+            "description": "Azúcar morena no refinada obtenida de caña pura, conserva su melaza natural y sabor acaramelado.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "PASTAS-DORIA-CONCHAS-250G",
+            "name": "Pastas Doria Conchas de Trigo 250g",
+            "category": "abarrotes",
+            "brand": "Doria",
+            "price": 2400,
+            "counter_price": 2400,
+            "unit": "Bolsa 250g",
+            "barcode": "7702001001237",
+            "sku": "ABA-123",
+            "stock": 70,
+            "package_weight_volume": "250g sémola de trigo",
+            "storage_condition": "Lugar fresco y ventilado",
+            "origin": "Mosquera, Cundinamarca, Colombia",
+            "image": "assets\/images\/products\/PASTAS-DORIA-CONCHAS-250G.jpg",
+            "description": "Pasta corta tipo concha fortificada con hierro y ácido fólico, perfecta para sopas y ensaladas.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "GALLETAS-SALTIN-NOEL-3TACOS",
+            "name": "Galletas Saltín Noel Tradicional Paquete x3 Tacos 400g",
+            "category": "abarrotes",
+            "brand": "Noel",
+            "price": 6300,
+            "counter_price": 6300,
+            "unit": "Paquete x3 tacos (400g)",
+            "barcode": "7702001001244",
+            "sku": "ABA-124",
+            "stock": 50,
+            "package_weight_volume": "400g (3 tacos individuales)",
+            "storage_condition": "Lugar fresco y seco",
+            "origin": "Medellín, Antioquia, Colombia",
+            "image": "assets\/images\/products\/GALLETAS-SALTIN-NOEL-3TACOS.jpg",
+            "description": "Galletas de sal crocantes clásicas colombianas, enriquecidas con vitamina B1, B2 y hierro.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "GALLETAS-FESTIVAL-CHOCOLATE-4X",
+            "name": "Galletas Rellenas Festival Chocolate Pack x4 Paquetes",
+            "category": "bebidas",
+            "brand": "Noel",
+            "price": 4800,
+            "counter_price": 4800,
+            "unit": "Pack x4 paquetes",
+            "barcode": "7704001001082",
+            "sku": "SNA-108",
+            "stock": 60,
+            "package_weight_volume": "160g (4x40g)",
+            "storage_condition": "Conservar a temperatura ambiente",
+            "origin": "Medellín, Colombia",
+            "image": "assets\/images\/products\/GALLETAS-FESTIVAL-CHOCOLATE-4X.png",
+            "description": "Galletas de vainilla rellenas de deliciosa crema sabor a chocolate para la merienda o lonchera.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "CHOCOLATINA-JET-12X",
+            "name": "Chocolatina Jet Tradicional Paquete x12 Unidades de 12g",
+            "category": "bebidas",
+            "brand": "Jet",
+            "price": 8400,
+            "counter_price": 8400,
+            "unit": "Paquete x12 barras",
+            "barcode": "7704001001099",
+            "sku": "SNA-109",
+            "stock": 50,
+            "package_weight_volume": "144g (12x12g)",
+            "storage_condition": "Mantener en lugar fresco a menos de 22°C",
+            "origin": "Rionegro, Antioquia, Colombia",
+            "image": "assets\/images\/products\/CHOCOLATINA-JET-12X.png",
+            "description": "La chocolatina favorita de Colombia de chocolate con leche, incluye láminas del álbum coleccionable.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "AVENA-QUAKER-HOJUELAS-500G",
+            "name": "Avena en Hojuelas Quaker Tradicional Bolsa 500g",
+            "category": "abarrotes",
+            "brand": "Quaker",
+            "price": 5500,
+            "counter_price": 5500,
+            "unit": "Bolsa 500g",
+            "barcode": "7702001001251",
+            "sku": "ABA-125",
+            "stock": 45,
+            "package_weight_volume": "500g hojuelas de grano entero",
+            "storage_condition": "Mantener cerrado en lugar fresco y seco",
+            "origin": "Colombia (PepsiCo Alimentos)",
+            "image": "assets\/images\/products\/AVENA-QUAKER-HOJUELAS-500G.jpg",
+            "description": "Avena 100% en hojuelas de grano entero con fibra soluble beta-glucano que cuida el corazón.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "MAIZENA-FECULA-200G",
+            "name": "Fécula de Maíz Maizena Tradicional Caja 200g",
+            "category": "abarrotes",
+            "brand": "Maizena",
+            "price": 3900,
+            "counter_price": 3900,
+            "unit": "Caja 200g",
+            "barcode": "7702001001268",
+            "sku": "ABA-126",
+            "stock": 55,
+            "package_weight_volume": "200g almidón de maíz",
+            "storage_condition": "Lugar fresco y seco",
+            "origin": "Colombia (Unilever)",
+            "image": "assets\/images\/products\/MAIZENA-FECULA-200G.jpg",
+            "description": "Fécula de maíz pura para preparar coladas, espesar salsas, repostería y tradicionales buñuelos.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "LECHE-CONDENSADA-LECHERA-395G",
+            "name": "Leche Condensada La Lechera Lata 395g",
+            "category": "lacteos",
+            "brand": "Nestlé La Lechera",
+            "price": 7900,
+            "counter_price": 7900,
+            "unit": "Lata 395g",
+            "barcode": "7703001001083",
+            "sku": "LAC-108",
+            "stock": 45,
+            "package_weight_volume": "395g neto",
+            "storage_condition": "Refrigerar después de abrir",
+            "origin": "Bugalagrande, Valle del Cauca, Colombia",
+            "image": "assets\/images\/products\/LECHE-CONDENSADA-LECHERA-395G.jpg",
+            "description": "Auténtica leche condensada con leche 100% de vaca, textura cremosa para postres y ensaladas de frutas.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "LECHE-DESLACTOSADA-COLANTA-1L",
+            "name": "Leche Deslactosada Colanta Pasteurizada 1L",
+            "category": "lacteos",
+            "brand": "Colanta",
+            "price": 5200,
+            "counter_price": 5200,
+            "unit": "Bolsa 1000ml",
+            "barcode": "7703001001090",
+            "sku": "LAC-109",
+            "stock": 70,
+            "package_weight_volume": "1000ml UHT",
+            "storage_condition": "Refrigerar entre 2°C y 4°C después de abierto",
+            "origin": "Medellín, Antioquia, Colombia",
+            "image": "assets\/images\/products\/LECHE-DESLACTOSADA-COLANTA-1L.jpg",
+            "description": "Leche entera deslactosada de fácil digestión que conserva todo el sabor y nutrientes de la leche pura.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "SUERO-COSTENO-COLANTA-400G",
+            "name": "Suero Costeño con Sal Colanta Vaso 400g",
+            "category": "lacteos",
+            "brand": "Colanta",
+            "price": 6400,
+            "counter_price": 6400,
+            "unit": "Vaso 400g",
+            "barcode": "7703001001106",
+            "sku": "LAC-110",
+            "stock": 40,
+            "package_weight_volume": "400g cremoso",
+            "storage_condition": "Refrigeración obligatoria de 2°C a 4°C",
+            "origin": "Planeta Rica, Córdoba, Colombia",
+            "image": "assets\/images\/products\/SUERO-COSTENO-COLANTA-400G.jpg",
+            "description": "Suero tradicional de la Costa Caribe colombiana, cremoso y con el punto exacto de sal para yuca o patacón.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "SALCHICHON-CERVECERO-ZENU-500G",
+            "name": "Salchichón Cervecero Zenú Tradicional 500g",
+            "category": "abarrotes",
+            "brand": "Zenú",
+            "price": 9800,
+            "counter_price": 9800,
+            "unit": "Pieza 500g",
+            "barcode": "7702001001275",
+            "sku": "ABA-127",
+            "stock": 40,
+            "package_weight_volume": "500g embutido cocido",
+            "storage_condition": "Mantener refrigerado",
+            "origin": "Medellín, Colombia (Zenú)",
+            "image": "assets\/images\/products\/SALCHICHON-CERVECERO-ZENU-500G.jpg",
+            "description": "Salchichón cervecero clásico con trocitos de carne y especias, infaltable para picadas y medias tardes.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "SALCHICHAS-VIENA-ZENU-LATA",
+            "name": "Salchichas Tipo Viena Zenú en Lata Abre Fácil 150g",
+            "category": "abarrotes",
+            "brand": "Zenú",
+            "price": 5100,
+            "counter_price": 5100,
+            "unit": "Lata 150g",
+            "barcode": "7702001001282",
+            "sku": "ABA-128",
+            "stock": 60,
+            "package_weight_volume": "150g peso escurrido 100g",
+            "storage_condition": "Lugar fresco, consumir al abrir",
+            "origin": "Colombia (Alimentos Zenú)",
+            "image": "assets\/images\/products\/SALCHICHAS-VIENA-ZENU-LATA.png",
+            "description": "Salchichas viena listas para consumir, enlatadas con sistema abre fácil para desayunos o pasabocas.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "GASEOSA-MANZANA-POSTOBON-15L",
+            "name": "Gaseosa Manzana Postobón Botella PET 1.5L",
+            "category": "bebidas",
+            "brand": "Postobón",
+            "price": 4800,
+            "counter_price": 4800,
+            "unit": "Botella 1.5 Litros",
+            "barcode": "7704001001105",
+            "sku": "BEB-110",
+            "stock": 50,
+            "package_weight_volume": "1500ml bebida carbonatada",
+            "storage_condition": "Conservar bien fría",
+            "origin": "Barranquilla \/ Medellín, Colombia",
+            "image": "assets\/images\/products\/GASEOSA-MANZANA-POSTOBON-15L.jpg",
+            "description": "Gaseosa sabor a manzana tradicional colombiana de color rosa vibrante y burbujas refrescantes.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
+            }
+        },
+        {
+            "id": "PAPAS-MARGARITA-LIMON-110G",
+            "name": "Papas Fritas Onduladas Margarita Sabor a Limón 110g",
+            "category": "bebidas",
+            "brand": "Margarita",
+            "price": 5500,
+            "counter_price": 5500,
+            "unit": "Bolsa 110g",
+            "barcode": "7704001001112",
+            "sku": "SNA-111",
+            "stock": 55,
+            "package_weight_volume": "110g papas fritas",
+            "storage_condition": "Lugar seco, consumir pronto tras abrir",
+            "origin": "Funza, Cundinamarca, Colombia",
+            "image": "assets\/images\/products\/PAPAS-MARGARITA-LIMON-110G.jpg",
+            "description": "Papas 100% naturales colombianas corte ondulado con el auténtico toque ácido a limón.",
+            "stock_status": {
+                "code": "in_stock",
+                "label": "Disponible"
             }
         }
     ],

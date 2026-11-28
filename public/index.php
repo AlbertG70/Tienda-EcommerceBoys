@@ -21,6 +21,10 @@
  * - [Pilar 6] Cumplimiento Legal: Habeas Data (Ley 1581/2012) y Ley 1480/2011
  */
 
+if (!class_exists('EcommerceBoys_Store_Plugin')) {
+    require_once dirname(__DIR__) . '/wp-content/plugins/ecommerceboys-store/ecommerceboys-store.php';
+}
+$plugin = EcommerceBoys_Store_Plugin::get_instance();
 $data_file = dirname(__DIR__) . '/data/store_data.json';
 $initial_data = file_exists($data_file) ? json_decode(file_get_contents($data_file), true) : [];
 $store = $initial_data['store'] ?? [];
@@ -43,16 +47,7 @@ $store = $initial_data['store'] ?? [];
 
   <link rel="stylesheet" href="assets/css/catalog.css">
   
-  <!-- [HU20] Google Analytics 4 (GA4) Enhanced Ecommerce -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ECOMMERCEBOYS2026"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-ECOMMERCEBOYS2026', {
-      'currency': 'COP'
-    });
-  </script>
+<?php echo $plugin->ga4->render_head_snippet('store'); ?>
 
   <!-- [HU15] Meta Pixel Code (1.5 km Geo-Targeted Campaigns) -->
   <script>
@@ -397,9 +392,37 @@ $store = $initial_data['store'] ?? [];
     </div>
   </div>
 
+  <!-- [HU20] Modal de Detalle de Producto / Combo (Dispara view_item GA4) -->
+  <div class="modal-overlay" id="productDetailModal">
+    <div class="modal-drawer">
+      <div class="modal-header">
+        <div class="modal-title" id="detailModalCategory">Detalle del Producto</div>
+        <button class="btn-close-modal" id="btnCloseDetailModal">&times;</button>
+      </div>
+      <div class="modal-body" id="productDetailBody">
+        <!-- Contenido dinámico inyectado por catalog.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- [HU20 & Ley 1581] Aviso de Consentimiento Google Analytics 4 -->
+  <div id="ga4ConsentBanner" class="ga4-consent-banner" style="display: none;" role="dialog" aria-label="Preferencias de analítica">
+    <div class="ga4-consent-text">
+      📊 Usamos <strong>Google Analytics 4</strong> para mejorar nuestro catálogo y entregas (Ley 1581/2012).
+    </div>
+    <div class="ga4-consent-actions">
+      <button type="button" id="btnConsentReject" class="btn-consent-reject">Solo esenciales</button>
+      <button type="button" id="btnConsentAccept" class="btn-consent-accept">Aceptar</button>
+    </div>
+  </div>
+
   <!-- Inyección de Datos Iniciales para el Catálogo -->
   <script>
-    window.STORE_INITIAL_DATA = <?php echo json_encode($initial_data, JSON_UNESCAPED_UNICODE); ?>;
+    <?php
+      $public_initial_data = $initial_data;
+      unset($public_initial_data['ga4_config']);
+    ?>
+    window.STORE_INITIAL_DATA = <?php echo json_encode($public_initial_data, JSON_UNESCAPED_UNICODE); ?>;
   </script>
   <script src="assets/js/catalog.js"></script>
 

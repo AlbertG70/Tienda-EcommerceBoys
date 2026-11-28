@@ -24,6 +24,7 @@ require_once __DIR__ . '/includes/class-courier-dispatch.php';
 require_once __DIR__ . '/includes/class-marketing-coupons.php';
 require_once __DIR__ . '/includes/class-meta-ads-qr.php';
 require_once __DIR__ . '/includes/class-order-reconciliation.php';
+require_once __DIR__ . '/includes/class-ga4-analytics.php';
 require_once __DIR__ . '/includes/class-kpi-analytics.php';
 
 class EcommerceBoys_Store_Plugin {
@@ -38,6 +39,7 @@ class EcommerceBoys_Store_Plugin {
     public $coupons;
     public $marketing;
     public $reconciliation;
+    public $ga4;
     public $analytics;
 
     public static function get_instance() {
@@ -57,6 +59,7 @@ class EcommerceBoys_Store_Plugin {
         $this->coupons = new EcommerceBoys_Marketing_Coupons();
         $this->marketing = new EcommerceBoys_Meta_Ads_QR();
         $this->reconciliation = new EcommerceBoys_Order_Reconciliation();
+        $this->ga4 = new EcommerceBoys_GA4_Analytics();
         $this->analytics = new EcommerceBoys_KPI_Analytics();
 
         if (function_exists('add_action')) {

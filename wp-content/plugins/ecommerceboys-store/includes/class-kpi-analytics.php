@@ -17,9 +17,13 @@ if (!defined('ABSPATH') && !defined('ECOMMERCEBOYS_STANDALONE')) {
 class EcommerceBoys_KPI_Analytics {
 
     private $data_file;
+    private $ga4;
 
     public function __construct() {
         $this->data_file = dirname(__DIR__, 4) . '/data/store_data.json';
+        if (class_exists('EcommerceBoys_GA4_Analytics')) {
+            $this->ga4 = new EcommerceBoys_GA4_Analytics($this->data_file);
+        }
     }
 
     /**
@@ -33,16 +37,45 @@ class EcommerceBoys_KPI_Analytics {
 
     /**
      * [HU20] Análisis del Embudo de Conversión (GA4 Enhanced Ecommerce)
+     * Soporta modo 'live' (eventos reales capturados), 'baseline' (mensual) o 'auto'.
      */
-    public function get_conversion_funnel_metrics() {
-        // Métricas simuladas basadas en tráfico real de tienda barrial mensual
+    public function get_conversion_funnel_metrics($mode = 'auto') {
+        $ga4 = $this->get_ga4_instance();
+        $report = $ga4 ? $ga4->get_dashboard_report() : null;
+        $live_funnel = $report['funnel_live'] ?? null;
+
+        if ($mode === 'live' && $live_funnel) {
+            return $live_funnel;
+        }
+
+        if ($mode === 'auto' && $live_funnel && !empty($live_funnel['has_data'])) {
+            $cfg_mode = $report['config']['funnel_view_mode'] ?? 'hybrid';
+            if ($cfg_mode === 'live') {
+                return $live_funnel;
+            }
+        }
+
+        // Línea base mensual basada en operación de tienda barrial (392 pedidos)
         $catalog_views = 3450;
         $product_views = 2180;
         $cart_adds = 960;
         $checkout_starts = 520;
         $whatsapp_orders = 392;
 
+        if ($ga4) {
+            return $ga4->build_funnel_from_counts(
+                $catalog_views,
+                $product_views,
+                $cart_adds,
+                $checkout_starts,
+                $whatsapp_orders,
+                false
+            );
+        }
+
         return [
+            'mode' => 'baseline',
+            'has_data' => true,
             'steps' => [
                 [
                     'name' => '1. Visita al Catálogo',
@@ -88,6 +121,26 @@ class EcommerceBoys_KPI_Analytics {
                 'El 38% del tráfico llega de enlaces con UTM de volantes QR barriales y pauta geolocalizada.'
             ]
         ];
+    }
+
+    /**
+     * [HU20] Retorna el reporte completo de telemetría GA4 en vivo.
+     */
+    public function get_live_ga4_report() {
+        $ga4 = $this->get_ga4_instance();
+        return $ga4 ? $ga4->get_dashboard_report() : [];
+    }
+
+    private function get_ga4_instance() {
+        if ($this->ga4) {
+            return $this->ga4;
+        }
+        $ga4_file = __DIR__ . '/class-ga4-analytics.php';
+        if (file_exists($ga4_file)) {
+            require_once $ga4_file;
+            $this->ga4 = new EcommerceBoys_GA4_Analytics($this->data_file);
+        }
+        return $this->ga4;
     }
 
     /**

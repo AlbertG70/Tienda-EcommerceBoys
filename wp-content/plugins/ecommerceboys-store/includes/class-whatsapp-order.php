@@ -137,6 +137,36 @@ class EcommerceBoys_WhatsApp_Order {
 
         file_put_contents($this->data_file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
+        // [HU20] Registrar evento de compra server-side en GA4 (Measurement Protocol + telemetría local)
+        require_once __DIR__ . '/class-ga4-analytics.php';
+        $ga4 = new EcommerceBoys_GA4_Analytics($this->data_file);
+        $ga4_items = array_map(function ($it) {
+            return [
+                'item_id' => $it['id'] ?? '',
+                'item_name' => $it['name'] ?? '',
+                'price' => (float)($it['price'] ?? 0),
+                'quantity' => (int)($it['qty'] ?? 1)
+            ];
+        }, $order_payload['items'] ?? []);
+        $ga4->record_event([
+            'event_name' => 'purchase',
+            'client_id' => 'wa_srv.' . preg_replace('/\D/', '', (string)($order_payload['customer_phone'] ?? '0')),
+            'session_id' => 'srv_' . date('YmdH'),
+            'page_path' => '/api/whatsapp-order',
+            'params' => [
+                'transaction_id' => $order_id,
+                'value' => (float)($order_payload['total'] ?? 0),
+                'shipping' => (float)($order_payload['shipping_fee'] ?? 0),
+                'discount' => (float)($order_payload['discount'] ?? 0),
+                'coupon' => $order_payload['coupon_applied'] ?? null,
+                'currency' => 'COP',
+                'payment_type' => $order_payload['payment_method'] ?? 'efectivo',
+                'shipping_tier' => $order_payload['zone'] ?? 'primary',
+                'source_channel' => 'whatsapp_server',
+                'items' => $ga4_items
+            ]
+        ], true);
+
         $checkout_res = $this->create_whatsapp_checkout_url($order_payload);
         return [
             'success' => true,

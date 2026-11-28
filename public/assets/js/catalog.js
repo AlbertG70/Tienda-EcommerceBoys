@@ -33,7 +33,11 @@
   const STORAGE_KEYS = {
     cart: 'ecommerceboys_cart_v1',
     lastOrder: 'ecommerceboys_last_order_v1',
-    customer: 'ecommerceboys_customer_v1'
+    customer: 'ecommerceboys_customer_v1',
+    gaClientId: 'ecommerceboys_ga_cid_v1',
+    gaSessionId: 'ecommerceboys_ga_sid_v1',
+    gaConsent: 'ecommerceboys_ga4_consent_v1',
+    utm: 'ecommerceboys_utm_v1'
   };
 
   // Estado global de la aplicación
@@ -45,11 +49,13 @@
     cart: {}, // { [productId]: quantity }
     activeCategory: 'all',
     searchQuery: '',
+    lastTrackedSearch: '',
     selectedZone: 'primary', // 'primary' | 'secondary'
     selectedPayment: 'efectivo', // 'efectivo' | 'nequi' | 'fiado'
     payingWithAmount: 0,
     appliedCoupon: null, // { code: 'PRIMERACOMPRA5K', discount: 5000 }
     referrerPhone: null,
+    utm: {},
     customer: {
       name: '',
       phone: '',
@@ -99,12 +105,20 @@
     btnClosePointsModal: document.getElementById('btnClosePointsModal'),
     pointsPhoneInput: document.getElementById('pointsPhoneInput'),
     btnQueryPoints: document.getElementById('btnQueryPoints'),
-    pointsResultBox: document.getElementById('pointsResultBox')
+    pointsResultBox: document.getElementById('pointsResultBox'),
+    productDetailModal: document.getElementById('productDetailModal'),
+    btnCloseDetailModal: document.getElementById('btnCloseDetailModal'),
+    detailModalCategory: document.getElementById('detailModalCategory'),
+    productDetailBody: document.getElementById('productDetailBody'),
+    ga4ConsentBanner: document.getElementById('ga4ConsentBanner'),
+    btnConsentAccept: document.getElementById('btnConsentAccept'),
+    btnConsentReject: document.getElementById('btnConsentReject')
   };
 
   // Inicialización de la aplicación
   function init() {
-    loadReferralCode();
+    loadAttributionAndReferral();
+    initConsentBanner();
     loadPersistedCart();
     loadPersistedCustomer();
     checkLastOrderReorder();
@@ -112,17 +126,42 @@
     renderProducts();
     updateCartUI();
     bindEvents();
-    trackGA4Event('view_item_list', { item_list_name: 'Catálogo Principal' });
+
+    // Registrar page_view en telemetría local (gtag('config') ya envía page_view a Google)
+    trackGA4Event('page_view', {
+      page_title: document.title,
+      page_location: window.location.href
+    }, { sendToGtag: false });
+
+    trackViewItemList('all', 'Catálogo Principal', state.products);
   }
 
-  // Cargar código de referido (?ref=3012345678)
-  function loadReferralCode() {
+  // Cargar parámetros UTM (volantes QR, Meta Ads) y referido (?ref=3012345678)
+  function loadAttributionAndReferral() {
     try {
       const params = new URLSearchParams(window.location.search);
       const ref = params.get('ref');
       if (ref) {
         state.referrerPhone = ref.trim();
         console.log('Vecino Embajador detectado:', state.referrerPhone);
+      }
+
+      const incomingUtm = {
+        source: params.get('utm_source') || '',
+        medium: params.get('utm_medium') || '',
+        campaign: params.get('utm_campaign') || '',
+        content: params.get('utm_content') || '',
+        ref: ref ? ref.trim() : ''
+      };
+
+      if (incomingUtm.source || incomingUtm.medium || incomingUtm.campaign || incomingUtm.ref) {
+        state.utm = incomingUtm;
+        sessionStorage.setItem(STORAGE_KEYS.utm, JSON.stringify(incomingUtm));
+      } else {
+        const savedUtm = sessionStorage.getItem(STORAGE_KEYS.utm);
+        if (savedUtm) {
+          state.utm = JSON.parse(savedUtm) || {};
+        }
       }
     } catch (e) {}
   }
@@ -202,16 +241,32 @@
       const lastOrder = JSON.parse(saved);
       if (!lastOrder || !Array.isArray(lastOrder.items)) return;
 
+      const addedItems = [];
+      let addedValue = 0;
+
       lastOrder.items.forEach(it => {
         const prod = state.products.find(p => p.id === it.id);
         if (prod && prod.stock > 0) {
-          state.cart[it.id] = Math.min(it.qty || 1, prod.stock);
+          const qty = Math.min(it.qty || 1, prod.stock);
+          state.cart[it.id] = qty;
+          addedItems.push(buildGA4Item(prod, qty));
+          addedValue += Number(prod.price) * qty;
         }
       });
 
       savePersistedCart();
       updateCartUI();
       dom.cartModal?.classList.add('active');
+
+      if (addedItems.length > 0) {
+        trackGA4Event('add_to_cart', {
+          currency: 'COP',
+          value: addedValue,
+          source_surface: 'one_click_reorder',
+          items: addedItems
+        });
+        trackCartOpenEvents();
+      }
     } catch (e) {
       console.warn('Error al cargar último pedido:', e);
     }
@@ -227,16 +282,23 @@
     dom.categoryScroll.innerHTML = html;
   }
 
+  function getFilteredProducts() {
+    const q = state.searchQuery.toLowerCase();
+    return state.products.filter(p => {
+      const matchCat = (state.activeCategory === 'all') || (p.category === state.activeCategory);
+      const matchSearch = !q ||
+        (p.name || '').toLowerCase().includes(q) ||
+        (p.description || '').toLowerCase().includes(q) ||
+        (p.brand || '').toLowerCase().includes(q);
+      return matchCat && matchSearch;
+    });
+  }
+
   // [HU02, HU03, HU04, HU05] Renderizar Tarjetas de Productos
   function renderProducts() {
     if (!dom.productsGrid) return;
 
-    const filtered = state.products.filter(p => {
-      const matchCat = (state.activeCategory === 'all') || (p.category === state.activeCategory);
-      const matchSearch = p.name.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
-                          p.description.toLowerCase().includes(state.searchQuery.toLowerCase());
-      return matchCat && matchSearch;
-    });
+    const filtered = getFilteredProducts();
 
     if (filtered.length === 0) {
       dom.productsGrid.innerHTML = `
@@ -250,7 +312,7 @@
     }
 
     let html = '';
-    filtered.forEach(p => {
+    filtered.forEach((p, idx) => {
       const isCombo = !!p.is_combo;
       const isOutOfStock = p.stock <= 0;
       const isLowStock = p.stock > 0 && p.stock <= 3;
@@ -280,16 +342,16 @@
       const inCartQty = state.cart[p.id] || 0;
 
       html += `
-        <div class="product-card ${isCombo ? 'is-combo' : ''}" data-id="${p.id}">
+        <div class="product-card ${isCombo ? 'is-combo' : ''}" data-id="${escapeHtml(p.id)}" data-index="${idx}">
           <div class="product-img-box">
-            <img src="${p.image}" alt="${p.name}" class="product-img" loading="lazy">
+            <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="product-img" loading="lazy">
             <span class="badge-stock ${stockBadgeClass}">${stockBadgeText}</span>
             ${comboBadge}
           </div>
           <div class="product-content">
-            <span class="product-category-label">${p.category} ${p.brand ? '· ' + p.brand : ''}</span>
-            <h3 class="product-title">${p.name}</h3>
-            <span class="product-unit">${p.unit} · <strong style="color: #10b981;">Stock: ${p.stock} un.</strong></span>
+            <span class="product-category-label">${escapeHtml(p.category)} ${p.brand ? '· ' + escapeHtml(p.brand) : ''}</span>
+            <h3 class="product-title">${escapeHtml(p.name)}</h3>
+            <span class="product-unit">${escapeHtml(p.unit)} · <strong style="color: #10b981;">Stock: ${p.stock} un.</strong></span>
             ${comboPreview}
             <div class="product-price-row">
               <div class="price-container">
@@ -313,46 +375,60 @@
   }
 
   // [HU02] Manejo del Carrito
-  function addToCart(productId) {
+  function addToCart(productId, qtyToAdd = 1, sourceSurface = 'catalog_card') {
     const product = state.products.find(p => p.id === productId);
-    if (!product || product.stock <= 0) return;
+    if (!product || product.stock <= 0) return false;
 
     const currentQty = state.cart[productId] || 0;
-    if (currentQty >= product.stock) {
+    const requestedQty = Math.max(1, parseInt(qtyToAdd, 10) || 1);
+    if (currentQty + requestedQty > product.stock) {
       alert(`Lo sentimos, solo tenemos ${product.stock} unidades disponibles en inventario.`);
-      return;
+      return false;
     }
 
-    state.cart[productId] = currentQty + 1;
+    state.cart[productId] = currentQty + requestedQty;
     savePersistedCart();
     updateCartUI();
 
-    // Eventos GA4 y Meta Pixel
+    // Eventos GA4 (Enhanced Ecommerce) y Meta Pixel
     trackGA4Event('add_to_cart', {
-      item_id: product.id,
-      item_name: product.name,
-      price: product.price,
-      quantity: 1
+      currency: 'COP',
+      value: Number(product.price) * requestedQty,
+      source_surface: sourceSurface,
+      items: [buildGA4Item(product, requestedQty)]
     });
     if (window.fbq) {
       window.fbq('track', 'AddToCart', {
         content_name: product.name,
         content_ids: [product.id],
-        value: product.price,
+        value: Number(product.price) * requestedQty,
         currency: 'COP'
       });
     }
+    return true;
   }
 
   function removeFromCart(productId, removeAll = false) {
     if (!state.cart[productId]) return;
-    if (removeAll || state.cart[productId] <= 1) {
+    const product = state.products.find(p => p.id === productId);
+    const prevQty = state.cart[productId];
+    const removedQty = (removeAll || prevQty <= 1) ? prevQty : 1;
+
+    if (removeAll || prevQty <= 1) {
       delete state.cart[productId];
     } else {
       state.cart[productId] -= 1;
     }
     savePersistedCart();
     updateCartUI();
+
+    if (product) {
+      trackGA4Event('remove_from_cart', {
+        currency: 'COP',
+        value: Number(product.price) * removedQty,
+        items: [buildGA4Item(product, removedQty)]
+      });
+    }
   }
 
   // Actualizar totales y barra flotante
@@ -508,6 +584,7 @@
         }
 
         updateCartUI();
+        trackShippingInfo(true, Number(distanceKm.toFixed(2)));
       },
       error => {
         let msg = 'No pudimos obtener tu ubicación por GPS.';
@@ -562,6 +639,7 @@
         dom.searchInput.value = transcript;
         state.searchQuery = transcript.trim();
         renderProducts();
+        trackSearchEvent(state.searchQuery, 'voice');
       }
     };
 
@@ -660,13 +738,37 @@
     const waText = buildOrderWhatsAppText(orderPayload);
     const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`;
 
-    // [HU15, HU20] Rastrear eventos de compra/lead
+    // [HU15, HU20] Rastrear eventos de compra/lead y consentimiento Habeas Data
+    if (dom.habeasDataCheckbox?.checked && getSavedConsent() !== 'denied') {
+      setAnalyticsConsent('granted', false);
+    }
+
+    if (isSubscription) {
+      trackGA4Event('sign_up', {
+        method: 'canasta_quincenal',
+        value: total,
+        currency: 'COP'
+      }, { useBeacon: true });
+    }
+
     trackGA4Event('purchase', {
       transaction_id: orderId,
+      affiliation: state.store.name || 'Tienda EcommerceBoys',
       value: total,
+      shipping: shippingFee,
+      discount: discount,
+      coupon: state.appliedCoupon ? state.appliedCoupon.code : undefined,
       currency: 'COP',
-      items: items.map(i => ({ item_id: i.id, item_name: i.name, price: i.price, quantity: i.qty }))
-    });
+      payment_type: state.selectedPayment,
+      shipping_tier: state.selectedZone,
+      is_subscription: isSubscription ? 1 : 0,
+      referrer_phone: state.referrerPhone || undefined,
+      items: items.map((i, idx) => {
+        const prod = state.products.find(p => p.id === i.id) || i;
+        return buildGA4Item(prod, i.qty, idx, 'Checkout WhatsApp');
+      })
+    }, { useBeacon: true });
+
     if (window.fbq) {
       window.fbq('track', 'Purchase', {
         value: total,
@@ -777,6 +879,7 @@
     const points = (seed % 140) + 20;
 
     dom.pointsResultBox.style.display = 'block';
+    trackGA4Event('view_loyalty_points', { points_balance: points });
     dom.pointsResultBox.innerHTML = `
       <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px; text-align: center; margin-top: 12px;">
         <div style="font-size: 0.8rem; color: #166534; font-weight: 700;">SALDO DE PUNTOS VINCULADO AL NÚMERO</div>
@@ -794,15 +897,325 @@
     `;
   }
 
-  // [HU20] GA4 Tracking Helper
-  function trackGA4Event(eventName, params = {}) {
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', eventName, params);
+  // =========================================================
+  // [HU20] Google Analytics 4 Enhanced Ecommerce & Consent
+  // =========================================================
+
+  function getCategoryLabel(catId) {
+    if (!catId || catId === 'all') return 'Catálogo Principal';
+    const found = state.categories.find(c => c.id === catId);
+    return found ? found.name : catId;
+  }
+
+  function buildGA4Item(product, quantity = 1, index = null, listName = null) {
+    const item = {
+      item_id: product.id,
+      item_name: product.name,
+      affiliation: state.store.name || 'Tienda EcommerceBoys',
+      item_brand: product.brand || 'Genérico',
+      item_category: product.category || 'general',
+      item_variant: product.unit || undefined,
+      item_list_id: state.activeCategory || 'all',
+      item_list_name: listName || getCategoryLabel(state.activeCategory),
+      price: Number(product.price || 0),
+      quantity: Number(quantity || 1)
+    };
+    if (typeof index === 'number') item.index = index;
+    if (product.savings_amount) item.discount = Number(product.savings_amount);
+    if (state.appliedCoupon?.code) item.coupon = state.appliedCoupon.code;
+    return item;
+  }
+
+  function getCartSummary() {
+    const items = Object.entries(state.cart)
+      .map(([id, qty]) => {
+        const prod = state.products.find(p => p.id === id);
+        return prod ? { ...prod, qty } : null;
+      })
+      .filter(Boolean);
+    const subtotal = items.reduce((sum, item) => sum + (Number(item.price) * item.qty), 0);
+    const shippingFee = (state.selectedZone === 'secondary') ? 3000 : 0;
+    const discount = state.appliedCoupon ? Number(state.appliedCoupon.discount || 0) : 0;
+    const total = Math.max(0, subtotal + shippingFee - discount);
+    return { items, subtotal, shippingFee, discount, total };
+  }
+
+  function buildCartGA4Items(listName = 'Canasta de Compras') {
+    return getCartSummary().items.map((item, idx) => buildGA4Item(item, item.qty, idx, listName));
+  }
+
+  function trackViewItemList(listId, listName, productsList) {
+    const items = (productsList || []).slice(0, 20).map((p, idx) => buildGA4Item(p, 1, idx, listName));
+    trackGA4Event('view_item_list', {
+      item_list_id: listId || 'all',
+      item_list_name: listName || 'Catálogo Principal',
+      items
+    });
+  }
+
+  function trackSearchEvent(term, method = 'text') {
+    const clean = (term || '').trim();
+    if (clean.length < 2) return;
+    if (method === 'text' && clean === state.lastTrackedSearch) return;
+    state.lastTrackedSearch = clean;
+    const resultsCount = getFilteredProducts().length;
+    trackGA4Event('search', {
+      search_term: clean,
+      search_method: method,
+      results_count: resultsCount
+    });
+  }
+
+  function trackCartOpenEvents() {
+    const summary = getCartSummary();
+    if (summary.items.length === 0) return;
+    const gaItems = summary.items.map((it, idx) => buildGA4Item(it, it.qty, idx, 'Canasta de Compras'));
+    const basePayload = {
+      currency: 'COP',
+      value: summary.total,
+      coupon: state.appliedCoupon?.code || undefined,
+      items: gaItems
+    };
+    trackGA4Event('view_cart', basePayload);
+    trackGA4Event('begin_checkout', basePayload);
+  }
+
+  function trackShippingInfo(gpsDetected = false, distanceKm = null) {
+    const summary = getCartSummary();
+    if (summary.items.length === 0) return;
+    const payload = {
+      currency: 'COP',
+      value: summary.total,
+      shipping_tier: state.selectedZone,
+      gps_detected: gpsDetected ? 1 : 0,
+      items: buildCartGA4Items('Checkout Envío')
+    };
+    if (typeof distanceKm === 'number') payload.distance_km = distanceKm;
+    trackGA4Event('add_shipping_info', payload);
+  }
+
+  function trackPaymentInfo() {
+    const summary = getCartSummary();
+    if (summary.items.length === 0) return;
+    trackGA4Event('add_payment_info', {
+      currency: 'COP',
+      value: summary.total,
+      payment_type: state.selectedPayment,
+      items: buildCartGA4Items('Checkout Pago')
+    });
+  }
+
+  function getGA4ClientId() {
+    try {
+      const gaCookie = document.cookie.split('; ').find(r => r.startsWith('_ga='));
+      if (gaCookie) {
+        const parts = gaCookie.split('=')[1].split('.');
+        if (parts.length >= 4) return `${parts[2]}.${parts[3]}`;
+      }
+      let cid = localStorage.getItem(STORAGE_KEYS.gaClientId);
+      if (!cid) {
+        cid = `${Math.floor(100000000 + Math.random() * 900000000)}.${Math.floor(Date.now() / 1000)}`;
+        localStorage.setItem(STORAGE_KEYS.gaClientId, cid);
+      }
+      return cid;
+    } catch (e) {
+      return `web.${Math.floor(Date.now() / 1000)}`;
     }
+  }
+
+  function getGA4SessionId() {
+    try {
+      let sid = sessionStorage.getItem(STORAGE_KEYS.gaSessionId);
+      if (!sid) {
+        sid = String(Math.floor(Date.now() / 1000));
+        sessionStorage.setItem(STORAGE_KEYS.gaSessionId, sid);
+      }
+      return sid;
+    } catch (e) {
+      return String(Math.floor(Date.now() / 1000));
+    }
+  }
+
+  function getSavedConsent() {
+    try {
+      return localStorage.getItem(STORAGE_KEYS.gaConsent);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setAnalyticsConsent(status, hideBanner = true) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.gaConsent, status);
+    } catch (e) {}
+    if (typeof window.gtag === 'function') {
+      window.gtag('consent', 'update', {
+        analytics_storage: status === 'granted' ? 'granted' : 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      });
+    }
+    if (hideBanner && dom.ga4ConsentBanner) {
+      dom.ga4ConsentBanner.style.display = 'none';
+    }
+  }
+
+  function initConsentBanner() {
+    const cfg = window.ECOMMERCEBOYS_GA4_CONFIG || {};
+    if (!cfg.enabled || !cfg.consent_mode_enabled || !dom.ga4ConsentBanner) return;
+    if (!getSavedConsent()) {
+      dom.ga4ConsentBanner.style.display = 'flex';
+    }
+  }
+
+  function trackGA4Event(eventName, params = {}, options = {}) {
+    const cfg = window.ECOMMERCEBOYS_GA4_CONFIG || {};
+    if (cfg.enabled === false) return;
+    if (getSavedConsent() === 'denied') return;
+
+    const cleanParams = { ...params };
+    Object.keys(cleanParams).forEach(k => {
+      if (cleanParams[k] === undefined) delete cleanParams[k];
+    });
+    if (cfg.debug_mode) {
+      cleanParams.debug_mode = true;
+    }
+
+    if (options.sendToGtag !== false && typeof window.gtag === 'function') {
+      window.gtag('event', eventName, cleanParams);
+    }
+
+    const endpoint = cfg.endpoint || '/api/analytics.php';
+    const body = JSON.stringify({
+      action: 'track',
+      event_name: eventName,
+      client_id: getGA4ClientId(),
+      session_id: getGA4SessionId(),
+      page_path: window.location.pathname || '/',
+      device_type: window.innerWidth <= 768 ? 'mobile' : 'desktop',
+      utm: state.utm || {},
+      params: cleanParams
+    });
+
+    try {
+      if (options.useBeacon && typeof navigator.sendBeacon === 'function') {
+        const blob = new Blob([body], { type: 'application/json' });
+        if (navigator.sendBeacon(endpoint, blob)) return;
+      }
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
+  // [HU20] Modal de Detalle de Producto (select_item + view_item)
+  function openProductDetailModal(productId, index = 0) {
+    const product = state.products.find(p => p.id === productId);
+    if (!product || !dom.productDetailModal || !dom.productDetailBody) return;
+
+    const listName = getCategoryLabel(state.activeCategory);
+    const gaItem = buildGA4Item(product, 1, index, listName);
+    const viewPayload = {
+      currency: 'COP',
+      value: Number(product.price || 0),
+      item_list_id: state.activeCategory || 'all',
+      item_list_name: listName,
+      items: [gaItem]
+    };
+    trackGA4Event('select_item', viewPayload);
+    trackGA4Event('view_item', viewPayload);
+
+    if (window.fbq) {
+      window.fbq('track', 'ViewContent', {
+        content_name: product.name,
+        content_ids: [product.id],
+        content_type: 'product',
+        value: Number(product.price || 0),
+        currency: 'COP'
+      });
+    }
+
+    if (dom.detailModalCategory) {
+      dom.detailModalCategory.textContent = getCategoryLabel(product.category);
+    }
+
+    const isOut = product.stock <= 0;
+    const comboListHtml = (product.is_combo && Array.isArray(product.combo_items))
+      ? `<div class="detail-spec-box"><strong>✨ Este combo incluye:</strong><ul style="margin:4px 0 0 18px;">${product.combo_items.map(ci => `<li>${escapeHtml(ci)}</li>`).join('')}</ul></div>`
+      : '';
+
+    let detailQty = 1;
+    dom.productDetailBody.innerHTML = `
+      <div class="detail-hero">
+        <div class="detail-img-wrap">
+          <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}">
+        </div>
+        <div>
+          <div style="font-size:0.74rem; color:#64748b; font-weight:700; text-transform:uppercase;">${escapeHtml(product.brand || 'Tienda EcommerceBoys')}</div>
+          <h3 style="font-size:1.08rem; font-weight:800; color:#0f172a; margin:2px 0 6px;">${escapeHtml(product.name)}</h3>
+          <div style="display:flex; align-items:baseline; gap:8px;">
+            ${product.original_price && product.original_price > product.price ? `<span class="original-price">$${formatNumber(product.original_price)}</span>` : ''}
+            <span style="font-size:1.3rem; font-weight:900; color:#059669;">$${formatNumber(product.price)} COP</span>
+          </div>
+          <div class="parity-check" style="margin-top:2px;">✓ Precio igual al mostrador (Loyverse POS)</div>
+        </div>
+      </div>
+
+      <p style="font-size:0.86rem; color:#334155; margin-bottom:10px;">${escapeHtml(product.description || 'Producto fresco disponible para despacho express.')}</p>
+
+      <div class="detail-meta-pills">
+        <span class="detail-meta-pill">📦 ${escapeHtml(product.unit || 'Unidad')}</span>
+        <span class="detail-meta-pill">📊 Stock: ${product.stock} un.</span>
+        ${product.sku ? `<span class="detail-meta-pill">🏷️ SKU: ${escapeHtml(product.sku)}</span>` : ''}
+        ${product.origin ? `<span class="detail-meta-pill">📍 ${escapeHtml(product.origin)}</span>` : ''}
+      </div>
+
+      ${comboListHtml}
+
+      ${product.storage_condition ? `<div class="detail-spec-box"><strong>Conservación:</strong> ${escapeHtml(product.storage_condition)}</div>` : ''}
+
+      <div class="detail-cta-row">
+        <div class="detail-qty-box">
+          <button type="button" class="qty-btn" id="detailQtyMinus">−</button>
+          <span class="qty-val" id="detailQtyVal">1</span>
+          <button type="button" class="qty-btn" id="detailQtyPlus">+</button>
+        </div>
+        <button type="button" class="btn-detail-add" id="btnDetailAddToCart" ${isOut ? 'disabled' : ''}>
+          ${isOut ? 'Producto Agotado' : '➕ Añadir a la Canasta'}
+        </button>
+      </div>
+    `;
+
+    const qtyEl = document.getElementById('detailQtyVal');
+    document.getElementById('detailQtyMinus')?.addEventListener('click', () => {
+      if (detailQty > 1) {
+        detailQty--;
+        if (qtyEl) qtyEl.textContent = String(detailQty);
+      }
+    });
+    document.getElementById('detailQtyPlus')?.addEventListener('click', () => {
+      if (detailQty < product.stock) {
+        detailQty++;
+        if (qtyEl) qtyEl.textContent = String(detailQty);
+      }
+    });
+    document.getElementById('btnDetailAddToCart')?.addEventListener('click', () => {
+      if (addToCart(product.id, detailQty, 'product_detail_modal')) {
+        dom.productDetailModal.classList.remove('active');
+      }
+    });
+
+    dom.productDetailModal.classList.add('active');
   }
 
   // Enlazar Eventos
   function bindEvents() {
+    let searchDebounceTimer = null;
+
     // Filtro por categoría
     dom.categoryScroll?.addEventListener('click', e => {
       const btn = e.target.closest('.cat-pill');
@@ -811,12 +1224,17 @@
       btn.classList.add('active');
       state.activeCategory = btn.dataset.cat;
       renderProducts();
+      trackViewItemList(state.activeCategory, getCategoryLabel(state.activeCategory), getFilteredProducts());
     });
 
-    // Búsqueda en tiempo real
+    // Búsqueda en tiempo real con evento GA4 search (debounced)
     dom.searchInput?.addEventListener('input', e => {
       state.searchQuery = e.target.value.trim();
       renderProducts();
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        trackSearchEvent(state.searchQuery, 'text');
+      }, 700);
     });
 
     // [Pilar 1] Búsqueda por Voz
@@ -828,18 +1246,39 @@
     // [Pilar 1] Autodetección GPS
     dom.btnDetectGps?.addEventListener('click', detectGpsZone);
 
-    // Delegación para botones de añadir al carrito
+    // Delegación para botones de añadir al carrito o abrir detalle de producto (view_item)
     dom.productsGrid?.addEventListener('click', e => {
-      const btn = e.target.closest('.btn-add-cart');
-      if (btn && !btn.classList.contains('disabled')) {
-        addToCart(btn.dataset.id);
+      const addBtn = e.target.closest('.btn-add-cart');
+      if (addBtn) {
+        if (!addBtn.classList.contains('disabled')) {
+          addToCart(addBtn.dataset.id, 1, 'catalog_card');
+        }
+        return;
       }
+      const card = e.target.closest('.product-card');
+      if (card && card.dataset.id) {
+        const idx = parseInt(card.dataset.index || '0', 10);
+        openProductDetailModal(card.dataset.id, idx);
+      }
+    });
+
+    dom.btnCloseDetailModal?.addEventListener('click', () => {
+      dom.productDetailModal?.classList.remove('active');
+    });
+
+    // Consent Mode v2 Banner
+    dom.btnConsentAccept?.addEventListener('click', () => {
+      setAnalyticsConsent('granted', true);
+      trackGA4Event('consent_update', { consent_status: 'granted' });
+    });
+    dom.btnConsentReject?.addEventListener('click', () => {
+      setAnalyticsConsent('denied', true);
     });
 
     // Abrir/cerrar modal de carrito
     dom.btnOpenCart?.addEventListener('click', () => {
       dom.cartModal?.classList.add('active');
-      trackGA4Event('begin_checkout', { value: dom.totalAmount?.textContent });
+      trackCartOpenEvents();
     });
     dom.btnCloseModal?.addEventListener('click', () => {
       dom.cartModal?.classList.remove('active');
@@ -851,7 +1290,7 @@
       if (!btn) return;
       const id = btn.dataset.id;
       const action = btn.dataset.action;
-      if (action === 'increase') addToCart(id);
+      if (action === 'increase') addToCart(id, 1, 'checkout_drawer');
       if (action === 'decrease') removeFromCart(id);
     });
 
@@ -862,6 +1301,7 @@
         document.querySelectorAll('.zone-card-label').forEach(l => l.classList.remove('selected'));
         e.target.closest('.zone-card-label')?.classList.add('selected');
         updateCartUI();
+        trackShippingInfo(false, null);
       });
     });
 
@@ -890,6 +1330,7 @@
           if (fiadoDetails) fiadoDetails.style.display = 'block';
         }
         updateCartUI();
+        trackPaymentInfo();
       });
     });
 
@@ -903,17 +1344,21 @@
       const code = dom.couponInput?.value.trim().toUpperCase();
       if (!code) return;
 
-      const items = Object.entries(state.cart).map(([id, qty]) => {
-        const prod = state.products.find(p => p.id === id);
-        return { ...prod, qty };
-      });
-      const subtotal = items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const summary = getCartSummary();
 
       if (code === 'PRIMERACOMPRA5K' || code === 'BIENVENIDA5K') {
-        if (subtotal >= (state.store.first_purchase_min_order || 25000)) {
+        if (summary.subtotal >= (state.store.first_purchase_min_order || 25000)) {
           state.appliedCoupon = { code, discount: 5000 };
           dom.couponMessage.textContent = '✓ ¡Cupón de $5.000 COP aplicado correctamente!';
           dom.couponMessage.style.color = '#10b981';
+          trackGA4Event('select_promotion', {
+            promotion_id: code,
+            promotion_name: 'Primera Compra $5.000',
+            creative_slot: 'checkout_coupon',
+            coupon: code,
+            value: 5000,
+            currency: 'COP'
+          });
         } else {
           dom.couponMessage.textContent = 'Este cupón requiere una compra mínima de $25.000 COP.';
           dom.couponMessage.style.color = '#ef4444';
@@ -941,6 +1386,15 @@
       dom.pointsLookupModal?.classList.remove('active');
     });
     dom.btnQueryPoints?.addEventListener('click', queryCustomerPoints);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function formatNumber(num) {
