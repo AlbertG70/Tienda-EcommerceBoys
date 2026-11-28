@@ -3,7 +3,7 @@
  * Estrategia de caché: Stale-While-Revalidate para navegación y Cache-First para recursos estáticos.
  */
 
-const CACHE_NAME = 'ecommerceboys-cache-v1.3';
+const CACHE_NAME = 'ecommerceboys-cache-v1.4';
 const STATIC_ASSETS = [
   '/',
   '/public/assets/css/catalog.css',
@@ -34,6 +34,16 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+
+  // Nunca interceptar rutas administrativas, de repartidor, APIs ni orígenes externos
+  if (
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/admin') ||
+    url.pathname.startsWith('/courier') ||
+    url.pathname.startsWith('/api')
+  ) {
+    return;
+  }
 
   // Para peticiones estáticas (css, js, imágenes) usar Cache First con Network Fallback
   if (url.pathname.match(/\.(css|js|png|jpg|jpeg|svg|webp|woff2)$/)) {

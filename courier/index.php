@@ -91,7 +91,7 @@ foreach ($orders as $ord) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Portal Repartidor — Tienda EcommerceBoys</title>
-  <link rel="stylesheet" href="assets/courier.css">
+  <link rel="stylesheet" href="assets/courier.css?v=1.4">
 </head>
 <body>
 

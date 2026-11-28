@@ -87,7 +87,7 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Centro de Control Operativo — Tienda EcommerceBoys</title>
-  <link rel="stylesheet" href="assets/admin.css">
+  <link rel="stylesheet" href="assets/admin.css?v=1.4">
 </head>
 <body>
 
@@ -1168,7 +1168,7 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
         'activeFunnelMode' => $funnel['mode'] ?? 'baseline'
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
   </script>
-  <script src="assets/admin.js"></script>
+  <script src="assets/admin.js?v=1.4"></script>
 
 </body>
 </html>
