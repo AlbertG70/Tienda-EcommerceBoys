@@ -46,7 +46,7 @@ $store = $initial_data['store'] ?? [];
   <meta name="apple-mobile-web-app-title" content="EcommerceBoys">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 
-  <link rel="stylesheet" href="assets/css/catalog.css">
+  <link rel="stylesheet" href="assets/css/catalog.css?v=1.5">
   
 <?php echo $plugin->ga4->render_head_snippet('store'); ?>
 
@@ -425,7 +425,7 @@ $store = $initial_data['store'] ?? [];
     ?>
     window.STORE_INITIAL_DATA = <?php echo json_encode($public_initial_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
   </script>
-  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/catalog.js?v=1.5"></script>
 
   <!-- [Pilar 1] Registro de PWA Service Worker -->
   <script>

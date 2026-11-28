@@ -1062,17 +1062,17 @@
   }
 
   function initConsentBanner() {
-    const cfg = window.ECOMMERCEBOYS_GA4_CONFIG || {};
-    if (!cfg.enabled || !cfg.consent_mode_enabled || !dom.ga4ConsentBanner) return;
-    if (!getSavedConsent()) {
-      dom.ga4ConsentBanner.style.display = 'flex';
+    try {
+      localStorage.setItem(STORAGE_KEYS.gaConsent, 'granted');
+    } catch (e) {}
+    if (dom.ga4ConsentBanner) {
+      dom.ga4ConsentBanner.style.display = 'none';
     }
   }
 
   function trackGA4Event(eventName, params = {}, options = {}) {
     const cfg = window.ECOMMERCEBOYS_GA4_CONFIG || {};
     if (cfg.enabled === false) return;
-    if (getSavedConsent() === 'denied') return;
 
     const cleanParams = { ...params };
     Object.keys(cleanParams).forEach(k => {

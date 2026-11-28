@@ -38,8 +38,8 @@ class EcommerceBoys_GA4_Analytics {
             'measurement_id' => 'G-ECOMMERCEBOYS2026',
             'gtm_id' => '',
             'api_secret' => '',
-            'debug_mode' => true,
-            'consent_mode_enabled' => true,
+            'debug_mode' => false,
+            'consent_mode_enabled' => false,
             'server_side_mp_enabled' => true,
             'anonymize_ip' => true,
             'track_internal_traffic' => false,
@@ -58,7 +58,26 @@ class EcommerceBoys_GA4_Analytics {
         if (!is_array($saved)) {
             $saved = [];
         }
-        return array_merge($defaults, $saved);
+        $cfg = array_merge($defaults, $saved);
+
+        // Overrides opcionales vía variables de entorno (Railway)
+        $env_mid = getenv('GA4_MEASUREMENT_ID');
+        if (is_string($env_mid) && trim($env_mid) !== '' && $this->is_valid_measurement_id($env_mid)) {
+            $cfg['measurement_id'] = strtoupper(trim($env_mid));
+        }
+        $env_gtm = getenv('GA4_GTM_ID');
+        if (is_string($env_gtm) && trim($env_gtm) !== '' && $this->is_valid_gtm_id($env_gtm)) {
+            $cfg['gtm_id'] = strtoupper(trim($env_gtm));
+        }
+        $env_secret = getenv('GA4_API_SECRET');
+        if (is_string($env_secret) && trim($env_secret) !== '') {
+            $cfg['api_secret'] = trim($env_secret);
+        }
+
+        // Recolección continua activa sin bloqueo por banner de consentimiento
+        $cfg['consent_mode_enabled'] = false;
+
+        return $cfg;
     }
 
     /**
@@ -168,7 +187,7 @@ class EcommerceBoys_GA4_Analytics {
     }
 
     /**
-     * Renderiza el snippet oficial de GA4 + Consent Mode v2 (+ GTM opcional) para el <head>.
+     * Renderiza el snippet oficial de GA4 (+ GTM opcional) para el <head> con recolección siempre activa.
      */
     public function render_head_snippet($context = 'store') {
         $cfg = $this->get_config();
@@ -176,35 +195,19 @@ class EcommerceBoys_GA4_Analytics {
         $pub_json = json_encode($pub, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         $html = "  <!-- [HU20] Google Analytics 4 (GA4) Config & Enhanced Ecommerce -->\n";
-        $html .= "  <script>\n";
-        $html .= "    window.ECOMMERCEBOYS_GA4_CONFIG = {$pub_json};\n";
-        $html .= "    window.dataLayer = window.dataLayer || [];\n";
-        $html .= "    function gtag(){dataLayer.push(arguments);}\n";
 
         if (!empty($cfg['enabled']) && $this->is_valid_measurement_id($cfg['measurement_id'])) {
-            if (!empty($cfg['consent_mode_enabled'])) {
-                $html .= "    (function() {\n";
-                $html .= "      var savedConsent = null;\n";
-                $html .= "      try { savedConsent = localStorage.getItem('ecommerceboys_ga4_consent_v1'); } catch (e) {}\n";
-                $html .= "      var analyticsState = (savedConsent === 'granted') ? 'granted' : 'denied';\n";
-                $html .= "      gtag('consent', 'default', {\n";
-                $html .= "        'ad_storage': 'denied',\n";
-                $html .= "        'ad_user_data': 'denied',\n";
-                $html .= "        'ad_personalization': 'denied',\n";
-                $html .= "        'analytics_storage': analyticsState,\n";
-                $html .= "        'functionality_storage': 'granted',\n";
-                $html .= "        'security_storage': 'granted',\n";
-                $html .= "        'wait_for_update': 500\n";
-                $html .= "      });\n";
-                $html .= "    })();\n";
-            }
-
             $mid_escaped = htmlspecialchars($cfg['measurement_id'], ENT_QUOTES, 'UTF-8');
             $mid_js = json_encode($cfg['measurement_id']);
             $debug_js = !empty($cfg['debug_mode']) ? 'true' : 'false';
             $anon_js = !empty($cfg['anonymize_ip']) ? 'true' : 'false';
             $traffic_type = ($context !== 'store') ? 'internal' : 'customer';
 
+            $html .= "  <script async src=\"https://www.googletagmanager.com/gtag/js?id={$mid_escaped}\"></script>\n";
+            $html .= "  <script>\n";
+            $html .= "    window.ECOMMERCEBOYS_GA4_CONFIG = {$pub_json};\n";
+            $html .= "    window.dataLayer = window.dataLayer || [];\n";
+            $html .= "    function gtag(){dataLayer.push(arguments);}\n";
             $html .= "    gtag('js', new Date());\n";
             $html .= "    gtag('config', {$mid_js}, {\n";
             $html .= "      'currency': 'COP',\n";
@@ -214,7 +217,6 @@ class EcommerceBoys_GA4_Analytics {
             $html .= "      'traffic_type': '{$traffic_type}'\n";
             $html .= "    });\n";
             $html .= "  </script>\n";
-            $html .= "  <script async src=\"https://www.googletagmanager.com/gtag/js?id={$mid_escaped}\"></script>\n";
 
             if (!empty($cfg['gtm_id']) && $this->is_valid_gtm_id($cfg['gtm_id'])) {
                 $gtm_js = json_encode($cfg['gtm_id']);
@@ -226,6 +228,10 @@ class EcommerceBoys_GA4_Analytics {
                 $html .= "  })(window,document,'script','dataLayer',{$gtm_js});</script>\n";
             }
         } else {
+            $html .= "  <script>\n";
+            $html .= "    window.ECOMMERCEBOYS_GA4_CONFIG = {$pub_json};\n";
+            $html .= "    window.dataLayer = window.dataLayer || [];\n";
+            $html .= "    function gtag(){dataLayer.push(arguments);}\n";
             $html .= "  </script>\n";
         }
 

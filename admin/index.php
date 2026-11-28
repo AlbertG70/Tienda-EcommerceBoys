@@ -617,7 +617,7 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
             <div class="ga4-toggles-row">
               <label><input type="checkbox" id="ga4Enabled" <?php echo !empty($ga4_config['enabled']) ? 'checked' : ''; ?>> Habilitar GA4 en catálogo</label>
               <label><input type="checkbox" id="ga4DebugMode" <?php echo !empty($ga4_config['debug_mode']) ? 'checked' : ''; ?>> Modo Depuración (DebugView)</label>
-              <label><input type="checkbox" id="ga4ConsentMode" <?php echo !empty($ga4_config['consent_mode_enabled']) ? 'checked' : ''; ?>> Consent Mode v2 (Ley 1581)</label>
+              <label><input type="checkbox" id="ga4ConsentMode" <?php echo !empty($ga4_config['consent_mode_enabled']) ? 'checked' : ''; ?> disabled> Recolección continua activa (sin bloqueo por consentimiento)</label>
               <label><input type="checkbox" id="ga4ServerSideMp" <?php echo !empty($ga4_config['server_side_mp_enabled']) ? 'checked' : ''; ?>> Measurement Protocol Server-Side</label>
               <?php if (!empty($ga4_config['has_api_secret'])): ?>
                 <label style="color: #b91c1c;"><input type="checkbox" id="ga4ClearSecret"> Eliminar API Secret guardado</label>

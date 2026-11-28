@@ -3,7 +3,7 @@
  * Estrategia de caché: Stale-While-Revalidate para navegación y Cache-First para recursos estáticos.
  */
 
-const CACHE_NAME = 'ecommerceboys-cache-v1.4';
+const CACHE_NAME = 'ecommerceboys-cache-v1.5';
 const STATIC_ASSETS = [
   '/',
   '/public/assets/css/catalog.css',
