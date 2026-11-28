@@ -30,6 +30,8 @@ class EcommerceBoys_Order_Reconciliation {
 
         $total_cash = 0;
         $total_nequi = 0;
+        $total_wompi = 0;
+        $total_fiado = 0;
         $total_reconciled = 0;
         $total_pending_reconciliation = 0;
         $courier_breakdown = [];
@@ -42,6 +44,10 @@ class EcommerceBoys_Order_Reconciliation {
 
             if ($method === 'efectivo') {
                 $total_cash += $amt;
+            } elseif ($method === 'wompi') {
+                $total_wompi += $amt;
+            } elseif ($method === 'fiado') {
+                $total_fiado += $amt;
             } else {
                 $total_nequi += $amt;
             }
@@ -58,6 +64,7 @@ class EcommerceBoys_Order_Reconciliation {
                     'orders_count' => 0,
                     'cash_collected' => 0,
                     'nequi_collected' => 0,
+                    'wompi_prepaid' => 0,
                     'total' => 0
                 ];
             }
@@ -65,16 +72,20 @@ class EcommerceBoys_Order_Reconciliation {
             $courier_breakdown[$courier]['orders_count']++;
             if ($method === 'efectivo') {
                 $courier_breakdown[$courier]['cash_collected'] += $amt;
-            } else {
+            } elseif ($method === 'wompi') {
+                $courier_breakdown[$courier]['wompi_prepaid'] += $amt;
+            } elseif ($method === 'nequi') {
                 $courier_breakdown[$courier]['nequi_collected'] += $amt;
             }
             $courier_breakdown[$courier]['total'] += $amt;
         }
 
         return [
-            'total_sales' => $total_cash + $total_nequi,
+            'total_sales' => $total_cash + $total_nequi + $total_wompi + $total_fiado,
             'total_cash_expected' => $total_cash,
             'total_nequi_transferred' => $total_nequi,
+            'total_wompi_prepaid' => $total_wompi,
+            'total_fiado' => $total_fiado,
             'total_reconciled' => $total_reconciled,
             'total_pending_reconciliation' => $total_pending_reconciliation,
             'courier_breakdown' => array_values($courier_breakdown),

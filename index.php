@@ -1,6 +1,6 @@
 <?php
 /**
- * Root Router & Entrypoint — Tienda EcommerceBoys
+ * Root Router & Entrypoint — Tienda Los Duques
  * Permite ejecutar el proyecto inmediatamente con:
  *   php -S 127.0.0.1:8000
  * O dentro de contenedores Docker / Nginx / Apache.
@@ -80,7 +80,7 @@ if (!function_exists('ecommerceboys_serve_static')) {
     }
 }
 
-// 1. PWA & Service Worker endpoints en la raíz
+// 1. PWA, Service Worker y SEO técnico en la raíz
 if ($decoded_uri === '/manifest.json') {
     header('X-Content-Type-Options: nosniff');
     header('Content-Type: application/manifest+json; charset=utf-8');
@@ -92,6 +92,68 @@ if ($decoded_uri === '/sw.js') {
     header('X-Content-Type-Options: nosniff');
     header('Content-Type: application/javascript; charset=utf-8');
     readfile(__DIR__ . '/public/sw.js');
+    exit;
+}
+
+if ($decoded_uri === '/robots.txt') {
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost:8000';
+    $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') ? 'https' : 'http';
+    header('X-Content-Type-Options: nosniff');
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "User-agent: *\n";
+    echo "Allow: /\n";
+    echo "Allow: /terminos\n";
+    echo "Allow: /privacidad\n";
+    echo "Allow: /retracto\n";
+    echo "Allow: /pqrs\n";
+    echo "Disallow: /admin/\n";
+    echo "Disallow: /courier/\n";
+    echo "Disallow: /api/\n";
+    echo "Disallow: /data/\n";
+    echo "Disallow: /scratch/\n";
+    echo "Sitemap: {$proto}://{$host}/sitemap.xml\n";
+    exit;
+}
+
+if ($decoded_uri === '/sitemap.xml') {
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost:8000';
+    $proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') ? 'https' : 'http';
+    $base = "{$proto}://{$host}";
+    $data = json_decode((string)@file_get_contents(__DIR__ . '/data/store_data.json'), true) ?: [];
+    $today = date('Y-m-d');
+
+    header('X-Content-Type-Options: nosniff');
+    header('Content-Type: application/xml; charset=utf-8');
+    echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+    echo "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
+    $static_urls = ['/', '/terminos', '/privacidad', '/retracto', '/pqrs'];
+    foreach ($static_urls as $u) {
+        $prio = ($u === '/') ? '1.0' : '0.5';
+        echo "  <url><loc>" . htmlspecialchars($base . $u, ENT_XML1) . "</loc><lastmod>{$today}</lastmod><priority>{$prio}</priority></url>\n";
+    }
+    foreach (($data['categories'] ?? []) as $cat) {
+        $cid = urlencode((string)($cat['id'] ?? ''));
+        if ($cid !== '') {
+            echo "  <url><loc>" . htmlspecialchars("{$base}/?cat={$cid}", ENT_XML1) . "</loc><lastmod>{$today}</lastmod><priority>0.8</priority></url>\n";
+        }
+    }
+    foreach (($data['products'] ?? []) as $prod) {
+        $pid = urlencode((string)($prod['id'] ?? ''));
+        if ($pid !== '') {
+            echo "  <url><loc>" . htmlspecialchars("{$base}/?producto={$pid}", ENT_XML1) . "</loc><lastmod>{$today}</lastmod><priority>0.7</priority></url>\n";
+        }
+    }
+    echo "</urlset>\n";
+    exit;
+}
+
+// 1b. Centro Legal CE Colombia (/terminos, /privacidad, /retracto, /pqrs, /legal)
+if (in_array($decoded_uri, ['/terminos', '/privacidad', '/retracto', '/pqrs', '/legal'], true)) {
+    $legal_section = ltrim($decoded_uri, '/');
+    if ($legal_section === 'legal') {
+        $legal_section = 'terminos';
+    }
+    require_once __DIR__ . '/public/legal.php';
     exit;
 }
 

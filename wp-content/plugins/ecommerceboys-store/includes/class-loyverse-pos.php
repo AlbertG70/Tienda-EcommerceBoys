@@ -30,7 +30,7 @@ class EcommerceBoys_Loyverse_POS {
         if (file_exists($this->data_file)) {
             $data = json_decode(file_get_contents($this->data_file), true);
             $this->api_token = $data['store']['loyverse_api_token'] ?? 'demo_loyverse_token';
-            $this->store_id = $data['store']['loyverse_store_id'] ?? 'STORE-BARRANQUILLA-01';
+            $this->store_id = $data['store']['loyverse_store_id'] ?? 'STORE-CARTAGENA-01';
         }
     }
 

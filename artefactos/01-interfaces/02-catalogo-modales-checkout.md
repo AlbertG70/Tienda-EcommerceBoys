@@ -34,7 +34,7 @@ Se abre desde `#btnOpenCart` (`Ver Canasta 👉`) o tras pulsar `#btnLoadLastOrd
 3. **Submenú Selector de Zona de Despacho (`.zone-selector-grid` + GPS):**
    * `Zona Primaria` (`#zoneCardPrimary`): Envío GRATIS, $\le 45\text{ min}$ (Radio 1.5 km).
    * `Zona Secundaria` (`#zoneCardSecondary`): \$3.000 COP, 45–60 min (Radio 2.5 km).
-   * Botón **`📍 Detectar mi zona automáticamente por GPS` (`#btnDetectGps`):** Usa `navigator.geolocation` y fórmula de Haversine contra `10.9878, -74.7889`, actualizando `#gpsStatusBox` y disparando `add_shipping_info`.
+   * Botón **`📍 Detectar mi zona automáticamente por GPS` (`#btnDetectGps`):** Usa `navigator.geolocation` y fórmula de Haversine contra `10.4197, -75.5356` (Pie de la Popa, Cartagena), actualizando `#gpsStatusBox` y disparando `add_shipping_info`.
 4. **Suscripción Canasta Básica Quincenal (`#subscribeQuincenalCheckbox`):** Programa repetición automática los días **15 y 30** de cada mes.
 5. **Formulario Datos de Entrega:** Nombre (`#customerName` *), WhatsApp (`#customerPhone` *), Barrio (`#customerNeighborhood`), Dirección (`#customerAddress` *) y Notas (`#customerNotes`).
 6. **Submenú Método de Pago al Recibir (`.payment-selector-grid` — 3 sub-paneles):**

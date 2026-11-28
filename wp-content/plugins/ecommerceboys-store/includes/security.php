@@ -301,6 +301,21 @@ function ecommerceboys_redirect_self(): void {
 }
 
 /**
+ * Verifica un PIN ingresado contra pin_hash (si existe) o pin en texto plano.
+ */
+function ecommerceboys_verify_pin(array $record, string $input_pin): bool {
+    if ($input_pin === '') {
+        return false;
+    }
+    $pin_hash = (string)($record['pin_hash'] ?? '');
+    if ($pin_hash !== '' && password_verify($input_pin, $pin_hash)) {
+        return true;
+    }
+    $plain_pin = (string)($record['pin'] ?? '');
+    return $plain_pin !== '' && hash_equals($plain_pin, $input_pin);
+}
+
+/**
  * Exige autenticación en el panel administrativo (admin/index.php y admin/nuevo-producto.php).
  * Maneja login, logout, rate limiting y verificación de rol.
  */
@@ -335,8 +350,7 @@ function ecommerceboys_require_admin_auth(array $data, ?string $required_role = 
 
                 foreach ($users as $u) {
                     $u_name = (string)($u['username'] ?? '');
-                    $u_pin = (string)($u['pin'] ?? '');
-                    if ($username === $u_name && $u_pin !== '' && hash_equals($u_pin, $pin)) {
+                    if ($username === $u_name && ecommerceboys_verify_pin($u, $pin)) {
                         $matched = $u;
                         break;
                     }
@@ -420,8 +434,7 @@ function ecommerceboys_require_courier_auth(array $data): array {
 
                 foreach ($couriers as $c) {
                     $c_id = (string)($c['id'] ?? '');
-                    $c_pin = (string)($c['pin'] ?? '');
-                    if ($courier_id === $c_id && $c_pin !== '' && hash_equals($c_pin, $pin)) {
+                    if ($courier_id === $c_id && ecommerceboys_verify_pin($c, $pin)) {
                         $matched = $c;
                         break;
                     }
@@ -516,7 +529,7 @@ function ecommerceboys_render_admin_login(array $users, string $error_message = 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acceso Administrativo — Tienda EcommerceBoys</title>
+  <title>Acceso Administrativo — Tienda Los Duques</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -548,7 +561,7 @@ function ecommerceboys_render_admin_login(array $users, string $error_message = 
 <body>
   <div class="login-card">
     <div class="login-brand">
-      <div class="login-kicker">Tienda EcommerceBoys</div>
+      <div class="login-kicker">Tienda Los Duques</div>
       <h1>Acceso al panel operativo</h1>
       <p>Autenticación por PIN con protección CSRF y límite de 5 intentos por 300 segundos.</p>
     </div>
@@ -589,7 +602,7 @@ function ecommerceboys_render_courier_login(array $couriers, string $error_messa
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acceso Repartidor — Tienda EcommerceBoys</title>
+  <title>Acceso Repartidor — Tienda Los Duques</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -638,7 +651,7 @@ function ecommerceboys_render_courier_login(array $couriers, string $error_messa
     </div>
     <div class="login-card">
       <h1>Iniciar turno</h1>
-      <p class="sub">Acceso exclusivo para mensajeros aliados de Tienda EcommerceBoys.</p>
+      <p class="sub">Acceso exclusivo para mensajeros aliados de Tienda Los Duques.</p>
       <?php if ($error_message !== ''): ?>
         <div class="alert-err"><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></div>
       <?php endif; ?>

@@ -1,7 +1,7 @@
 {
-  "name": "Tienda EcommerceBoys — Tu Tienda de Barrio",
-  "short_name": "EcommerceBoys",
-  "description": "Tu tienda de barrio digital en Barranquilla con pedidos por WhatsApp y entrega express en menos de 45 minutos.",
+  "name": "Tienda Los Duques — Tu Tienda de Barrio",
+  "short_name": "Los Duques",
+  "description": "Tu tienda de barrio digital en Cartagena con pedidos por WhatsApp y entrega express en menos de 45 minutos.",
   "start_url": "/?source=pwa",
   "display": "standalone",
   "orientation": "portrait",

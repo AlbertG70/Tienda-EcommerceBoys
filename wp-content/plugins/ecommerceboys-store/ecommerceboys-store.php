@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Tienda EcommerceBoys Core — E-commerce Barrial & WhatsApp Express
+ * Plugin Name: Tienda Los Duques Core — E-commerce Barrial & WhatsApp Express
  * Plugin URI:  https://github.com/AlbertG70/Tienda-EcommerceBoys
  * Description: Solución integral de comercio electrónico para tiendas de barrio: Sincronización POS Loyverse, Catálogo Mobile-First, Combos Familiares, Pedidos y Checkout por WhatsApp, Pagos contra entrega (Efectivo y Nequi), Despacho zonificado (≤45 min y tarifa $3.000), Red de mensajería aliada, Empaques estandarizados ($800), Cupones, Fidelización, Pauta Meta Ads 1.5km, Volantes QR, Tablero de KPIs y Criterios de Expansión.
  * Version:     1.0.0
@@ -20,6 +20,7 @@ require_once __DIR__ . '/includes/class-loyverse-pos.php';
 require_once __DIR__ . '/includes/class-family-combos.php';
 require_once __DIR__ . '/includes/class-whatsapp-order.php';
 require_once __DIR__ . '/includes/class-payment-cod-nequi.php';
+require_once __DIR__ . '/includes/class-payment-wompi.php';
 require_once __DIR__ . '/includes/class-shipping-zones.php';
 require_once __DIR__ . '/includes/class-courier-dispatch.php';
 require_once __DIR__ . '/includes/class-marketing-coupons.php';
@@ -35,6 +36,7 @@ class EcommerceBoys_Store_Plugin {
     public $combos;
     public $whatsapp;
     public $payment;
+    public $wompi;
     public $shipping;
     public $couriers;
     public $coupons;
@@ -55,6 +57,7 @@ class EcommerceBoys_Store_Plugin {
         $this->combos = new EcommerceBoys_Family_Combos();
         $this->whatsapp = new EcommerceBoys_WhatsApp_Order();
         $this->payment = new EcommerceBoys_Payment_COD_Nequi();
+        $this->wompi = new EcommerceBoys_Payment_Wompi();
         $this->shipping = new EcommerceBoys_Shipping_Zones();
         $this->couriers = new EcommerceBoys_Courier_Dispatch();
         $this->coupons = new EcommerceBoys_Marketing_Coupons();
@@ -73,8 +76,8 @@ class EcommerceBoys_Store_Plugin {
     public function register_admin_menus() {
         if (function_exists('add_menu_page')) {
             add_menu_page(
-                'EcommerceBoys',
-                'EcommerceBoys',
+                'Tienda Los Duques',
+                'Tienda Los Duques',
                 'manage_options',
                 'ecommerceboys-dashboard',
                 [$this, 'render_admin_dashboard'],
@@ -86,7 +89,7 @@ class EcommerceBoys_Store_Plugin {
 
     public function render_admin_dashboard() {
         echo '<div class="wrap">';
-        echo '<h1>Tienda EcommerceBoys — Centro de Control Operativo</h1>';
+        echo '<h1>Tienda Los Duques — Centro de Control Operativo</h1>';
         echo '<p>Accede al panel integral de operaciones, conciliación, KPIs y mensajería en: <a href="' . site_url('/admin/') . '" target="_blank" class="button button-primary">Abrir Centro Operativo Completo</a></p>';
         echo '</div>';
     }

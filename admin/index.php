@@ -1,6 +1,6 @@
 <?php
 /**
- * Tienda EcommerceBoys — Centro de Control Operativo y Administrativo
+ * Tienda Los Duques — Centro de Control Operativo y Administrativo
  * 
  * Implementa:
  * - [HU01] POS Loyverse e inventario digital
@@ -76,6 +76,8 @@ if (!function_exists('ecommerceboys_resolve_base_url')) {
 
 $flyer_data = $plugin->marketing->get_flyer_qr_payload(ecommerceboys_resolve_base_url());
 $geo_specs = $plugin->marketing->get_geo_campaign_specs();
+$sem_specs = $plugin->marketing->get_sem_campaign_specs();
+$pqrs_requests = $data['pqrs_requests'] ?? [];
 $expansion_initial = $plugin->analytics->evaluate_expansion_readiness();
 $rfm_segments = $data['rfm_segments'] ?? [];
 $fiado_digital = $data['fiado_digital'] ?? [];
@@ -86,7 +88,7 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Centro de Control Operativo — Tienda EcommerceBoys</title>
+  <title>Centro de Control Operativo — Tienda Los Duques</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -101,9 +103,9 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
       <div class="admin-brand">
         <div class="admin-mark">EB</div>
         <div>
-          <h1>Centro de Control Operativo — <?php echo htmlspecialchars((string)($store['name'] ?? 'Tienda EcommerceBoys'), ENT_QUOTES, 'UTF-8'); ?></h1>
+          <h1>Centro de Control Operativo — <?php echo htmlspecialchars((string)($store['name'] ?? 'Tienda Los Duques'), ENT_QUOTES, 'UTF-8'); ?></h1>
           <div class="admin-sub">
-            Barranquilla, Colombia · Radio 1.5 km · Loyverse POS activo
+            <?php echo htmlspecialchars((string)($store['city'] ?? 'Cartagena, Colombia'), ENT_QUOTES, 'UTF-8'); ?> · Radio 1.5 km · Loyverse POS activo
           </div>
         </div>
         <span class="badge-env">
@@ -376,16 +378,20 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
                     <td><strong><?php echo htmlspecialchars($ord['id']); ?></strong></td>
                     <td><?php echo htmlspecialchars($ord['customer_name']); ?></td>
                     <td>
-                      <span class="badge <?php echo $ord['payment_method'] === 'nequi' ? 'badge-purple' : 'badge-info'; ?>">
+                      <span class="badge <?php echo $ord['payment_method'] === 'nequi' ? 'badge-purple' : ($ord['payment_method'] === 'wompi' ? 'badge-success' : 'badge-info'); ?>">
                         <i></i><?php echo strtoupper(htmlspecialchars($ord['payment_method'])); ?>
                       </span>
                     </td>
                     <td><strong>$<?php echo number_format($ord['total']); ?> COP</strong></td>
                     <td>
                       <?php if ($ord['payment_method'] === 'efectivo'): ?>
-                        Pagó con $<?php echo number_format($ord['payment_details']['paying_with']); ?> (Cambio: $<?php echo number_format($ord['payment_details']['change_due']); ?>)
+                        Pagó con $<?php echo number_format($ord['payment_details']['paying_with'] ?? $ord['total']); ?> (Cambio: $<?php echo number_format($ord['payment_details']['change_due'] ?? 0); ?>)
+                      <?php elseif ($ord['payment_method'] === 'wompi'): ?>
+                        Wompi <?php echo htmlspecialchars($ord['payment_status'] ?? 'PENDING'); ?> <?php echo !empty($ord['payment_details']['wompi_tx_id']) ? '· ' . htmlspecialchars($ord['payment_details']['wompi_tx_id']) : ''; ?>
+                      <?php elseif ($ord['payment_method'] === 'fiado'): ?>
+                        Cargado a Cuenta Vecino (Corte 15/30)
                       <?php else: ?>
-                        Comprobante Nequi verificado
+                        Comprobante Nequi <?php echo !empty($ord['payment_details']['voucher_ref']) ? htmlspecialchars($ord['payment_details']['voucher_ref']) : 'verificado'; ?>
                       <?php endif; ?>
                     </td>
                     <td><?php echo htmlspecialchars($ord['courier_name'] ?? 'Pendiente'); ?></td>
@@ -412,7 +418,7 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
         <div class="grid-cards-4" style="grid-template-columns: repeat(3, 1fr);">
           <div class="kpi-card">
             <div class="kpi-title">Tienda Loyverse vinculada</div>
-            <div class="kpi-value" style="font-size: 18px;"><?php echo htmlspecialchars($store['loyverse_store_id'] ?? 'STORE-BARRANQUILLA-01'); ?></div>
+            <div class="kpi-value" style="font-size: 18px;"><?php echo htmlspecialchars($store['loyverse_store_id'] ?? 'STORE-CARTAGENA-01'); ?></div>
             <div class="kpi-sub">Conexión API Token activa</div>
           </div>
           <div class="kpi-card">
@@ -572,6 +578,14 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
                   <input type="text" id="ga4GtmId" value="<?php echo htmlspecialchars($ga4_config['gtm_id'] ?? ''); ?>" placeholder="GTM-XXXXXXX">
                 </div>
                 <div class="ga4-field">
+                  <label for="ga4GoogleAdsId">ID Google Ads SEM (opcional)</label>
+                  <input type="text" id="ga4GoogleAdsId" value="<?php echo htmlspecialchars($ga4_config['google_ads_id'] ?? ''); ?>" placeholder="AW-XXXXXXXXXX">
+                </div>
+                <div class="ga4-field">
+                  <label for="ga4GoogleAdsLabel">Etiqueta Conversión Google Ads</label>
+                  <input type="text" id="ga4GoogleAdsLabel" value="<?php echo htmlspecialchars($ga4_config['google_ads_conversion_label'] ?? ''); ?>" placeholder="AbCdEfGhIjKl">
+                </div>
+                <div class="ga4-field">
                   <label for="ga4ApiSecret">Measurement Protocol API Secret</label>
                   <input type="password" id="ga4ApiSecret" value="" placeholder="<?php echo !empty($ga4_config['has_api_secret']) ? 'Configurado (dejar vacío para conservar)' : 'Pegar API Secret de GA4 Admin'; ?>">
                 </div>
@@ -588,7 +602,7 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
               <div class="ga4-toggles-row">
                 <label><input type="checkbox" id="ga4Enabled" <?php echo !empty($ga4_config['enabled']) ? 'checked' : ''; ?>> Habilitar GA4 en catálogo</label>
                 <label><input type="checkbox" id="ga4DebugMode" <?php echo !empty($ga4_config['debug_mode']) ? 'checked' : ''; ?>> Modo depuración (DebugView)</label>
-                <label><input type="checkbox" id="ga4ConsentMode" <?php echo !empty($ga4_config['consent_mode_enabled']) ? 'checked' : ''; ?> disabled> Recolección continua sin bloqueo</label>
+                <label><input type="checkbox" id="ga4ConsentMode" <?php echo !empty($ga4_config['consent_mode_enabled']) ? 'checked' : ''; ?>> Consent Mode v2 (Ley 1581)</label>
                 <label><input type="checkbox" id="ga4ServerSideMp" <?php echo !empty($ga4_config['server_side_mp_enabled']) ? 'checked' : ''; ?>> Measurement Protocol server-side</label>
                 <?php if (!empty($ga4_config['has_api_secret'])): ?>
                   <label style="color: var(--bad);"><input type="checkbox" id="ga4ClearSecret"> Eliminar API Secret guardado</label>
@@ -852,14 +866,14 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
             <div class="card-body">
               <div class="flyer-preview">
                 <div>
-                  <h3 style="font-size: 16px; font-weight: 700; letter-spacing: -0.3px; color: var(--ink);"><?php echo htmlspecialchars((string)($store['name'] ?? 'Tienda EcommerceBoys'), ENT_QUOTES, 'UTF-8'); ?></h3>
+                  <h3 style="font-size: 16px; font-weight: 700; letter-spacing: -0.3px; color: var(--ink);"><?php echo htmlspecialchars((string)($store['name'] ?? 'Tienda Los Duques'), ENT_QUOTES, 'UTF-8'); ?></h3>
                   <div style="font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5;">
                     Tu tienda de barrio ahora a un clic. Escanea el QR con tu celular y pide en menos de 45 min.
                   </div>
                   <div class="flyer-cupon">CUPÓN $5.000 · PRIMERACOMPRA5K</div>
                   <div style="font-size: 11.5px; color: var(--muted); margin-top: 10px; line-height: 1.55;">
                     WhatsApp: <strong><?php echo htmlspecialchars((string)($store['whatsapp_display'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></strong><br>
-                    Barrios: Los Andes, Boston, El Recreo, Modelo
+                    Barrios: Pie de la Popa, Manga, Getsemaní, Torices
                   </div>
                 </div>
                 <div class="flyer-qr-box">
@@ -888,6 +902,44 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
                     <?php echo htmlspecialchars((string)$ad_text); ?>
                   </div>
                 <?php endforeach; ?>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- [SEM & SEO] Estrategia Google Ads Búsqueda Local y SEO Técnico -->
+        <div class="card" style="margin-top: 20px;">
+          <div class="card-header">
+            <div class="card-title">Estrategia SEM (Google Ads) y SEO Técnico</div>
+            <span class="badge badge-success"><i></i>Sitemap · JSON-LD · Google Ads</span>
+          </div>
+          <div class="card-body" style="font-size: 12.5px; line-height: 1.7; color: var(--muted);">
+            <div class="row-split-equal">
+              <div>
+                <p><strong style="color: var(--ink);">Campaña SEM:</strong> <code><?php echo htmlspecialchars((string)($sem_specs['campaign_name'] ?? '')); ?></code></p>
+                <p><strong style="color: var(--ink);">Red y Puja:</strong> <?php echo htmlspecialchars((string)($sem_specs['network'] ?? '')); ?> · <?php echo htmlspecialchars((string)($sem_specs['bidding_strategy'] ?? '')); ?></p>
+                <p><strong style="color: var(--ink);">Cobertura SEM:</strong> <?php echo htmlspecialchars((string)($sem_specs['location_targeting'] ?? '')); ?></p>
+                <p><strong style="color: var(--ink);">Palabras clave objetivo:</strong></p>
+                <ul style="margin-left: 18px; margin-top: 4px;">
+                  <?php foreach (($sem_specs['keywords'] ?? []) as $kw): ?>
+                    <li><code><?php echo htmlspecialchars((string)$kw); ?></code></li>
+                  <?php endforeach; ?>
+                </ul>
+              </div>
+              <div>
+                <p><strong style="color: var(--ink);">Endpoints SEO activos:</strong></p>
+                <ul style="margin-left: 18px; margin-top: 4px;">
+                  <li><a href="../robots.txt" target="_blank" class="link-action">/robots.txt</a> (directivas de rastreo)</li>
+                  <li><a href="../sitemap.xml" target="_blank" class="link-action">/sitemap.xml</a> (categorías, productos y páginas legales)</li>
+                  <li>Metadatos dinámicos Open Graph + Twitter Card + JSON-LD <code>GroceryStore</code> / <code>Product</code></li>
+                </ul>
+                <p style="margin-top: 10px;"><strong style="color: var(--ink);">Centro Legal y PQRS (<?php echo count($pqrs_requests); ?> radicados):</strong></p>
+                <p>
+                  <a href="../terminos" target="_blank" class="link-action">/terminos</a> ·
+                  <a href="../privacidad" target="_blank" class="link-action">/privacidad</a> ·
+                  <a href="../retracto" target="_blank" class="link-action">/retracto</a> ·
+                  <a href="../pqrs" target="_blank" class="link-action">/pqrs</a>
+                </p>
               </div>
             </div>
           </div>
@@ -945,7 +997,7 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
                     <strong style="color: var(--deep);">Acción:</strong> <?php echo htmlspecialchars($seg['action']); ?>
                   </div>
                 </div>
-                <a href="https://wa.me/?text=<?php echo urlencode('¡Hola vecino! En Tienda EcommerceBoys tenemos un beneficio exclusivo hoy para ti...'); ?>" target="_blank" class="btn btn-primary btn-sm" style="justify-content: center;">
+                <a href="https://wa.me/?text=<?php echo urlencode('¡Hola vecino! En Tienda Los Duques tenemos un beneficio exclusivo hoy para ti...'); ?>" target="_blank" class="btn btn-primary btn-sm" style="justify-content: center;">
                   Campaña WhatsApp
                 </a>
               </div>
@@ -1031,7 +1083,7 @@ $subscriptions = $data['subscriptions_canasta'] ?? [];
                     <td><span class="badge badge-warning"><i></i><?php echo htmlspecialchars($cl['next_cutoff_date']); ?></span></td>
                     <td>
                       <?php if ($cl['current_balance_cop'] > 0): ?>
-                        <a href="https://wa.me/<?php echo urlencode((string)$cl['phone']); ?>?text=<?php echo urlencode('¡Hola ' . $cl['name'] . '! Te saludamos de Tienda EcommerceBoys para recordarte tu estado de cuenta quincenal con saldo pendiente de $' . number_format($cl['current_balance_cop']) . ' COP con corte el ' . $cl['next_cutoff_date'] . '. Puedes pagar en efectivo o por Nequi al 3001234567. ¡Muchas gracias!'); ?>" target="_blank" class="btn btn-primary btn-sm">
+                        <a href="https://wa.me/<?php echo urlencode((string)$cl['phone']); ?>?text=<?php echo urlencode('¡Hola ' . $cl['name'] . '! Te saludamos de Tienda Los Duques para recordarte tu estado de cuenta quincenal con saldo pendiente de $' . number_format($cl['current_balance_cop']) . ' COP con corte el ' . $cl['next_cutoff_date'] . '. Puedes pagar en efectivo o por Nequi al 3001234567. ¡Muchas gracias!'); ?>" target="_blank" class="btn btn-primary btn-sm">
                           Enviar estado
                         </a>
                       <?php else: ?>

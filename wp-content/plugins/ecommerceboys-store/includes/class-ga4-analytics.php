@@ -37,9 +37,11 @@ class EcommerceBoys_GA4_Analytics {
             'enabled' => true,
             'measurement_id' => 'G-ECOMMERCEBOYS2026',
             'gtm_id' => '',
+            'google_ads_id' => '',
+            'google_ads_conversion_label' => '',
             'api_secret' => '',
             'debug_mode' => false,
-            'consent_mode_enabled' => false,
+            'consent_mode_enabled' => true,
             'server_side_mp_enabled' => true,
             'anonymize_ip' => true,
             'track_internal_traffic' => false,
@@ -73,9 +75,14 @@ class EcommerceBoys_GA4_Analytics {
         if (is_string($env_secret) && trim($env_secret) !== '') {
             $cfg['api_secret'] = trim($env_secret);
         }
-
-        // Recolección continua activa sin bloqueo por banner de consentimiento
-        $cfg['consent_mode_enabled'] = false;
+        $env_ads = getenv('GOOGLE_ADS_ID');
+        if (is_string($env_ads) && trim($env_ads) !== '' && $this->is_valid_google_ads_id($env_ads)) {
+            $cfg['google_ads_id'] = strtoupper(trim($env_ads));
+        }
+        $env_ads_label = getenv('GOOGLE_ADS_CONVERSION_LABEL');
+        if (is_string($env_ads_label) && trim($env_ads_label) !== '') {
+            $cfg['google_ads_conversion_label'] = trim($env_ads_label);
+        }
 
         return $cfg;
     }
@@ -89,6 +96,8 @@ class EcommerceBoys_GA4_Analytics {
             'enabled' => !empty($cfg['enabled']),
             'measurement_id' => (string)$cfg['measurement_id'],
             'gtm_id' => (string)$cfg['gtm_id'],
+            'google_ads_id' => (string)($cfg['google_ads_id'] ?? ''),
+            'google_ads_conversion_label' => (string)($cfg['google_ads_conversion_label'] ?? ''),
             'debug_mode' => !empty($cfg['debug_mode']),
             'consent_mode_enabled' => !empty($cfg['consent_mode_enabled']),
             'server_side_mp_enabled' => !empty($cfg['server_side_mp_enabled']),
@@ -110,6 +119,11 @@ class EcommerceBoys_GA4_Analytics {
         return $clean === '' || preg_match('/^GTM-[A-Z0-9]{5,12}$/i', $clean) === 1;
     }
 
+    public function is_valid_google_ads_id($id) {
+        $clean = trim((string)$id);
+        return $clean === '' || preg_match('/^AW-[0-9]{6,15}$/i', $clean) === 1;
+    }
+
     public function is_demo_measurement_id($id) {
         $upper = strtoupper(trim((string)$id));
         return $upper === '' || in_array($upper, ['G-ECOMMERCEBOYS2026', 'G-XXXXXXXXXX', 'G-DEMO123456'], true);
@@ -127,6 +141,8 @@ class EcommerceBoys_GA4_Analytics {
         $enabled = !empty($input['enabled']);
         $measurement_id = strtoupper(trim((string)($input['measurement_id'] ?? $current['measurement_id'])));
         $gtm_id = strtoupper(trim((string)($input['gtm_id'] ?? $current['gtm_id'])));
+        $google_ads_id = strtoupper(trim((string)($input['google_ads_id'] ?? ($current['google_ads_id'] ?? ''))));
+        $google_ads_label = trim((string)($input['google_ads_conversion_label'] ?? ($current['google_ads_conversion_label'] ?? '')));
 
         if ($enabled && !$this->is_valid_measurement_id($measurement_id)) {
             return [
@@ -139,6 +155,13 @@ class EcommerceBoys_GA4_Analytics {
             return [
                 'success' => false,
                 'message' => 'El ID de Google Tag Manager debe tener formato GTM-XXXXXXX o quedar vacío.'
+            ];
+        }
+
+        if (!$this->is_valid_google_ads_id($google_ads_id)) {
+            return [
+                'success' => false,
+                'message' => 'El ID de Google Ads (SEM) debe tener formato AW-XXXXXXXXXX o quedar vacío.'
             ];
         }
 
@@ -159,6 +182,8 @@ class EcommerceBoys_GA4_Analytics {
             'enabled' => $enabled,
             'measurement_id' => $measurement_id,
             'gtm_id' => $gtm_id,
+            'google_ads_id' => $google_ads_id,
+            'google_ads_conversion_label' => $google_ads_label,
             'api_secret' => $api_secret,
             'debug_mode' => !empty($input['debug_mode']),
             'consent_mode_enabled' => !empty($input['consent_mode_enabled']),
@@ -208,6 +233,15 @@ class EcommerceBoys_GA4_Analytics {
             $html .= "    window.ECOMMERCEBOYS_GA4_CONFIG = {$pub_json};\n";
             $html .= "    window.dataLayer = window.dataLayer || [];\n";
             $html .= "    function gtag(){dataLayer.push(arguments);}\n";
+            if (!empty($cfg['consent_mode_enabled']) && $context === 'store') {
+                $html .= "    gtag('consent', 'default', {\n";
+                $html .= "      'analytics_storage': 'denied',\n";
+                $html .= "      'ad_storage': 'denied',\n";
+                $html .= "      'ad_user_data': 'denied',\n";
+                $html .= "      'ad_personalization': 'denied',\n";
+                $html .= "      'wait_for_update': 500\n";
+                $html .= "    });\n";
+            }
             $html .= "    gtag('js', new Date());\n";
             $html .= "    gtag('config', {$mid_js}, {\n";
             $html .= "      'currency': 'COP',\n";
@@ -216,6 +250,10 @@ class EcommerceBoys_GA4_Analytics {
             $html .= "      'debug_mode': {$debug_js},\n";
             $html .= "      'traffic_type': '{$traffic_type}'\n";
             $html .= "    });\n";
+            if (!empty($cfg['google_ads_id']) && $this->is_valid_google_ads_id($cfg['google_ads_id'])) {
+                $ads_js = json_encode($cfg['google_ads_id']);
+                $html .= "    gtag('config', {$ads_js});\n";
+            }
             $html .= "  </script>\n";
 
             if (!empty($cfg['gtm_id']) && $this->is_valid_gtm_id($cfg['gtm_id'])) {
@@ -435,7 +473,7 @@ class EcommerceBoys_GA4_Analytics {
             'currency' => 'COP',
             'value' => 1000,
             'diagnostic_source' => 'admin_panel',
-            'store_name' => 'Tienda EcommerceBoys'
+            'store_name' => 'Tienda Los Duques'
         ];
 
         $local = $this->record_event([

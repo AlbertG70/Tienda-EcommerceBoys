@@ -1,36 +1,61 @@
 {
     "store": {
-        "name": "Tienda EcommerceBoys",
+        "name": "Tienda Los Duques",
         "slogan": "Tu tienda de barrio digital — Domicilios en menos de 45 min",
         "whatsapp_phone": "573001234567",
         "whatsapp_display": "+57 300 123 4567",
         "nequi_phone": "3001234567",
         "nequi_qr_url": "assets\/img\/nequi_qr_tienda.png",
-        "address": "Calle 64 # 43 - 28, Barrio Los Andes",
-        "city": "Barranquilla, Colombia",
-        "geo_lat": 10.9878,
-        "geo_lng": -74.7889,
+        "address": "Calle 29D # 21 - 45, Barrio Pie de la Popa",
+        "city": "Cartagena, Colombia",
+        "geo_lat": 10.4197,
+        "geo_lng": -75.5356,
         "primary_radius_km": 1.5,
         "secondary_radius_km": 2.5,
         "loyverse_api_token": "loy_token_live_ecomboys_2026",
-        "loyverse_store_id": "STORE-BARRANQUILLA-01",
+        "loyverse_store_id": "STORE-CARTAGENA-01",
         "packaging_cost_unit": 800,
         "first_purchase_discount": 5000,
         "first_purchase_min_order": 25000,
-        "points_ratio_cop": 1000
+        "points_ratio_cop": 1000,
+        "legal": {
+            "business_name": "Tienda Los Duques S.A.S.",
+            "nit": "901.845.320-4",
+            "legal_rep": "Alberto Galvis",
+            "contact_email": "contacto@tiendalosduques.co",
+            "pqrs_email": "pqrs@tiendalosduques.co",
+            "support_hours": "Lunes a Domingo de 7:00 a.m. a 9:00 p.m.",
+            "sic_url": "https:\/\/www.sic.gov.co",
+            "policy_version": "v1.0-2026"
+        }
     },
     "ga4_config": {
         "enabled": true,
         "measurement_id": "G-ECOMMERCEBOYS2026",
         "gtm_id": "",
+        "google_ads_id": "",
+        "google_ads_conversion_label": "",
         "api_secret": "",
         "debug_mode": false,
-        "consent_mode_enabled": false,
+        "consent_mode_enabled": true,
         "server_side_mp_enabled": true,
         "anonymize_ip": true,
         "track_internal_traffic": false,
         "currency": "COP",
         "funnel_view_mode": "hybrid"
+    },
+    "meta_config": {
+        "pixel_id": "1234567890123456",
+        "capi_access_token": "",
+        "capi_enabled": true
+    },
+    "wompi_config": {
+        "enabled": true,
+        "sandbox": true,
+        "public_key": "pub_test_EcommerceBoysSandbox2026",
+        "integrity_secret": "test_integrity_EcommerceBoys2026",
+        "event_secret": "test_events_EcommerceBoys2026",
+        "currency": "COP"
     },
     "couriers": [
         {
@@ -71,12 +96,12 @@
             "cost": 0,
             "description": "Entrega express garantizada en 45 min o menos. ¡Envío GRATIS!",
             "neighborhoods": [
-                "Los Andes",
-                "Boston",
-                "El Recreo",
-                "Modelo",
-                "Concepción",
-                "Montecristo"
+                "Pie de la Popa",
+                "Manga",
+                "Getsemaní",
+                "Torices",
+                "Lo Amador",
+                "El Espinal"
             ]
         },
         "secondary": {
@@ -85,12 +110,12 @@
             "cost": 3000,
             "description": "Tarifa plana de $3.000 COP. Tiempo estimado 45 a 60 min.",
             "neighborhoods": [
-                "El Prado",
-                "Bellavista",
-                "San Francisco",
-                "Lucero",
-                "Rebolo",
-                "Alto Prado"
+                "Centro Histórico",
+                "El Cabrero",
+                "Marbella",
+                "Bocagrande",
+                "El Bosque",
+                "Chambacú"
             ]
         }
     },
@@ -1761,8 +1786,8 @@
             "customer_name": "Mariana Gómez",
             "customer_phone": "573012345678",
             "zone": "primary",
-            "neighborhood": "Los Andes",
-            "address": "Carrera 27 # 61 - 15, Apto 302",
+            "neighborhood": "Pie de la Popa",
+            "address": "Carrera 21 # 29B - 15, Apto 302",
             "notes": "Timbre no sirve, favor golpear reja blanca",
             "items": [
                 {
@@ -1802,8 +1827,8 @@
             "customer_name": "Jorge Luis Restrepo",
             "customer_phone": "573159876543",
             "zone": "secondary",
-            "neighborhood": "El Prado",
-            "address": "Calle 58 # 54 - 30",
+            "neighborhood": "Bocagrande",
+            "address": "Avenida San Martín # 8 - 30",
             "notes": "Dejar en portería con el celador Juan",
             "items": [
                 {
@@ -1843,8 +1868,8 @@
             "customer_name": "Claudia Mendoza",
             "customer_phone": "573187654321",
             "zone": "primary",
-            "neighborhood": "Boston",
-            "address": "Carrera 44 # 55 - 12",
+            "neighborhood": "Manga",
+            "address": "Callejón Méndez # 24 - 12",
             "notes": "Casa esquina de reja negra",
             "items": [
                 {
@@ -1913,7 +1938,7 @@
             {
                 "phone": "573012345678",
                 "name": "Mariana Gómez",
-                "neighborhood": "Los Andes",
+                "neighborhood": "Pie de la Popa",
                 "credit_limit_cop": 120000,
                 "current_balance_cop": 37400,
                 "available_credit_cop": 82600,
@@ -1924,7 +1949,7 @@
             {
                 "phone": "573159876543",
                 "name": "Jorge Luis Restrepo",
-                "neighborhood": "El Prado",
+                "neighborhood": "Bocagrande",
                 "credit_limit_cop": 80000,
                 "current_balance_cop": 0,
                 "available_credit_cop": 80000,
@@ -1935,7 +1960,7 @@
             {
                 "phone": "573187654321",
                 "name": "Claudia Mendoza",
-                "neighborhood": "Boston",
+                "neighborhood": "Manga",
                 "credit_limit_cop": 100000,
                 "current_balance_cop": 38700,
                 "available_credit_cop": 61300,
@@ -1950,7 +1975,7 @@
             "id": "SUB-001",
             "customer_name": "Mariana Gómez",
             "customer_phone": "573012345678",
-            "address": "Carrera 27 # 61 - 15, Apto 302 (Los Andes)",
+            "address": "Carrera 21 # 29B - 15, Apto 302 (Pie de la Popa)",
             "frequency": "Quincenal (Día 15 y Día 30)",
             "preferred_time": "17:00 - 18:00",
             "items": [
@@ -1978,7 +2003,7 @@
             "id": "SUB-002",
             "customer_name": "Carlos Benavides",
             "customer_phone": "573004445566",
-            "address": "Calle 63 # 41 - 09 (El Recreo)",
+            "address": "Calle 25 # 17 - 09 (Torices)",
             "frequency": "Quincenal (Día 15 y Día 30)",
             "preferred_time": "10:00 - 11:00",
             "items": [
@@ -2054,5 +2079,28 @@
                 "packaging"
             ]
         }
-    ]
+    ],
+    "loyalty_accounts": {
+        "573012345678": {
+            "phone": "573012345678",
+            "name": "Mariana Gómez",
+            "points": 85,
+            "updated_at": "2026-11-28T10:00:00-05:00"
+        },
+        "573159876543": {
+            "phone": "573159876543",
+            "name": "Jorge Luis Restrepo",
+            "points": 40,
+            "updated_at": "2026-11-28T10:00:00-05:00"
+        },
+        "573187654321": {
+            "phone": "573187654321",
+            "name": "Claudia Mendoza",
+            "points": 110,
+            "updated_at": "2026-11-28T10:00:00-05:00"
+        }
+    },
+    "redeemed_coupons": {},
+    "pqrs_requests": [],
+    "wompi_transactions": []
 }

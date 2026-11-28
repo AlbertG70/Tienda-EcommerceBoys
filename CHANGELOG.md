@@ -10,7 +10,7 @@ Todas las modificaciones notables de este proyecto están documentadas en este a
 
 - **Pilar 1: UX & Conversión Móvil Hiperlocal:**
   - **PWA (Progressive Web App):** Creación de [`public/manifest.json`](public/manifest.json) y [`public/sw.js`](public/sw.js) con soporte offline, modo standalone, iconos adaptativos y Service Worker con caché inteligente (Cache-First para assets estáticos y Network-First para catálogo y precios).
-  - **Autodetección Satelital GPS de Cobertura:** Integración de la API de Geolocalización del navegador y cálculo de distancia geodésica mediante la fórmula de Haversine con respecto a la tienda física en Los Andes (Lat `10.9878`, Lng `-74.7889`). Selección automática de Zona Primaria (≤ 1.5 km, Envío GRATIS) o Zona Secundaria ($3.000 COP).
+  - **Autodetección Satelital GPS de Cobertura:** Integración de la API de Geolocalización del navegador y cálculo de distancia geodésica mediante la fórmula de Haversine con respecto a la tienda física en Pie de la Popa, Cartagena (Lat `10.4197`, Lng `-75.5356`). Selección automática de Zona Primaria (≤ 1.5 km, Envío GRATIS) o Zona Secundaria ($3.000 COP).
   - **Búsqueda por Voz (Web Speech API):** Botón con micrófono en la barra de búsqueda para dictado por voz en español colombiano (`es-CO`) y filtrado en tiempo real sin digitar.
   - **1-Click Reorder ("Repetir mi pedido anterior"):** Banner inteligente condicional en el catálogo que lee el último pedido almacenado en `localStorage` y permite cargarlo en la canasta con un solo toque.
   - **Canasta Persistente en `localStorage`:** Almacenamiento local automático de los artículos del carrito para no perder selecciones si el usuario cierra el navegador o cambia de aplicación.
@@ -75,7 +75,7 @@ Todas las modificaciones notables de este proyecto están documentadas en este a
 - **[HU12] Despacho Zona Secundaria ($3.000 COP):** Módulo de tarifación plana de $3.000 COP para barrios contiguos (El Prado, Bellavista, San Francisco, Lucero, Rebolo) en radio de 1.5 a 2.5 km con tiempo estimado de 45 a 60 min.
 - **[HU13] Red de 3 Mensajeros Aliados Independientes:** Gestión de flota para Carlos Morales (Moto Yamaha YBR), Andrés Rodríguez (Moto Boxer CT 100) y Luisa Pérez (Bicicleta Eléctrica), con asignación de pedidos en un clic y generación de hojas de ruta enviadas directamente a sus celulares por WhatsApp.
 - **[HU14] Empaques Estandarizados ($800/pedido):** Registro contable automático del costo de empaque unitario ($800 COP) por pedido sin sobrecargo al cliente y checklist operativo obligatorio de embalaje (separación alimentos/aseo, protección de frágiles y sellado).
-- **[HU15] Meta Ads Geolocalizado (Radio 1.5 km):** Snippet del Pixel de Meta integrado en el catálogo con eventos estándar (`PageView`, `AddToCart`, `Purchase`) y especificación técnica de campañas geocercadas en radio de 1.5 km alrededor de la tienda física en Los Andes, Barranquilla.
+- **[HU15] Meta Ads Geolocalizado (Radio 1.5 km):** Snippet del Pixel de Meta integrado en el catálogo con eventos estándar (`PageView`, `AddToCart`, `Purchase`) y especificación técnica de campañas geocercadas en radio de 1.5 km alrededor de la tienda física en Pie de la Popa, Cartagena.
 - **[HU16] Volantes con Código QR en el Barrio:** Generador de volantes físicos tamaño media carta listos para imprimir con código QR de alta resolución, parámetros de trazabilidad UTM (`utm_source=volante&utm_medium=offline_qr&utm_campaign=barrio_los_andes`) y promoción destacada.
 - **[HU17] Incentivo de $5.000 en Primera Compra:** Motor de cupones con el código `PRIMERACOMPRA5K` (o `BIENVENIDA5K`), aplicando -$5.000 COP de descuento en compras mínimas de $25.000 COP con validación en tiempo real en la canasta.
 
@@ -88,7 +88,7 @@ Todas las modificaciones notables de este proyecto están documentadas en este a
 - **[HU07] Confirmación del Pedido:** Pantalla y modal de confirmación con código de seguimiento único alfanumérico (formato `#EB-YYMM-XXX`) y estado operativo del pedido.
 - **[HU08] Pasarelas Contra Entrega (Efectivo & Nequi):** Selector de método de pago al recibir. Incluye calculadora interactiva de cambio para pagos en efectivo ("¿Con cuánto vas a pagar?") y despliegue de datos de transferencia Nequi (número oficial de la tienda 300 123 4567 y verificación de comprobante al entregar).
 - **[HU09] 5 Plantillas de Respuesta Automática WhatsApp Business:** Biblioteca de mensajes rápidos para las 5 etapas del pedido (T1: Recibido y en preparación, T2: Mensajero asignado, T3: En camino, T4: En puerta con cambio listo, T5: Completado y calificación).
-- **[HU11] Despacho Zona Primaria ≤ 45 min:** Regla de despacho gratuito para barrios en radio ≤ 1.5 km (Los Andes, Boston, El Recreo, Modelo, Concepción) y monitor de tiempo con barra de progreso SLA de 45 minutos.
+- **[HU11] Despacho Zona Primaria ≤ 45 min:** Regla de despacho gratuito para barrios en radio ≤ 1.5 km (Pie de la Popa, Manga, Getsemaní, Torices, Lo Amador, El Espinal) y monitor de tiempo con barra de progreso SLA de 45 minutos.
 
 ---
 

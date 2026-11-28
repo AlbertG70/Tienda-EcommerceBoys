@@ -6,12 +6,12 @@
 
 ## 1. Categorías de Zonas de Despacho y Semáforos SLA
 
-La cobertura parte desde la sede física en **Barrio Los Andes (`Lat 10.9878, Lng -74.7889`)** y calcula distancia geodésica mediante la **fórmula de Haversine** en `catalog.js`.
+La cobertura parte desde la sede física en **Barrio Pie de la Popa, Cartagena (`Lat 10.4197, Lng -75.5356`)** y calcula distancia geodésica mediante la **fórmula de Haversine** en `catalog.js`.
 
 | Zona | ID | Radio | Costo de Envío | Promesa SLA | Barrios Cubiertos |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **Zona Primaria** | `primary` | $\le 1.5\text{ km}$ | **GRATIS (\$0 COP)** | $\le 45\text{ min}$ | Los Andes, Boston, El Recreo, Modelo, Concepción, Montecristo |
-| **Zona Secundaria** | `secondary` | $1.5 - 2.5\text{ km}$ *(GPS hasta 3.5 km)* | **\$3.000 COP** | $45 - 60\text{ min}$ | El Prado, Bellavista, San Francisco, Lucero, Rebolo, Alto Prado |
+| **Zona Primaria** | `primary` | $\le 1.5\text{ km}$ | **GRATIS (\$0 COP)** | $\le 45\text{ min}$ | Pie de la Popa, Manga, Getsemaní, Torices, Lo Amador, El Espinal |
+| **Zona Secundaria** | `secondary` | $1.5 - 2.5\text{ km}$ *(GPS hasta 3.5 km)* | **\$3.000 COP** | $45 - 60\text{ min}$ | Centro Histórico, El Cabrero, Marbella, Bocagrande, El Bosque, Chambacú |
 
 ### Semáforo de Monitoreo SLA (`verify_sla_status`)
 
@@ -36,9 +36,9 @@ La cobertura parte desde la sede física en **Barrio Los Andes (`Lat 10.9878, Ln
 
 | Cliente | Barrio | Cupo Máximo | Saldo Consumido | Cupo Disponible | Próximo Corte |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| Mariana Gómez | Los Andes | \$120.000 | \$37.400 | \$82.600 | 2026-11-15 |
-| Jorge Luis Restrepo | El Prado | \$80.000 | \$0 | \$80.000 | 2026-11-15 |
-| Claudia Mendoza | Boston | \$100.000 | \$38.700 | \$61.300 | 2026-11-15 |
+| Mariana Gómez | Pie de la Popa | \$120.000 | \$37.400 | \$82.600 | 2026-11-15 |
+| Jorge Luis Restrepo | Bocagrande | \$80.000 | \$0 | \$80.000 | 2026-11-15 |
+| Claudia Mendoza | Manga | \$100.000 | \$38.700 | \$61.300 | 2026-11-15 |
 
 ---
 

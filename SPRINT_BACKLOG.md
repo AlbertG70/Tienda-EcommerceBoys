@@ -84,7 +84,7 @@ gantt
 | **HU07** | Confirmación del pedido | 5 | Must | Keynner Canchila / Sebastian Salom | 1. Generador de código único correlativo `#EB-YYMM-XXX`.<br>2. Modal interactivo de confirmación con estado de orden.<br>3. Botón de reintento de apertura de WhatsApp. | [`class-whatsapp-order.php`](wp-content/plugins/ecommerceboys-store/includes/class-whatsapp-order.php), [`public/index.php`](public/index.php) | ✅ DONE |
 | **HU08** | Pago contra entrega (efectivo / Nequi) | 5 | Must | Anthony García / Alberto Galvis | 1. Selector de método de pago en checkout.<br>2. Calculadora de cambio para efectivo ("Pagas con:").<br>3. Despliegue de número Nequi e instrucciones de transferencia. | [`class-payment-cod-nequi.php`](wp-content/plugins/ecommerceboys-store/includes/class-payment-cod-nequi.php), [`catalog.js`](public/assets/js/catalog.js) | ✅ DONE |
 | **HU09** | Plantillas de respuesta automática | 3 | Should | Camilo Buelvas / Jeronimo Duque | 1. Redacción de 5 plantillas para WhatsApp Business.<br>2. Módulo de renderizado dinámico con variables del cliente.<br>3. Botón de copia al portapapeles y enlace wa.me directo. | [`class-whatsapp-order.php`](wp-content/plugins/ecommerceboys-store/includes/class-whatsapp-order.php), [`admin/index.php`](admin/index.php) | ✅ DONE |
-| **HU11** | Despacho zona primaria ≤ 45 min | 8 | Must | Jeronimo Duque / Jairo Jimenez | 1. Mapeo de barrios zona primaria (Los Andes, Boston, Recreo, etc.).<br>2. Tarifa $0 (Envío gratis garantizado).<br>3. Barra de monitoreo regresivo de 45 min en panel administrativo. | [`class-shipping-zones.php`](wp-content/plugins/ecommerceboys-store/includes/class-shipping-zones.php), [`admin/index.php`](admin/index.php) | ✅ DONE |
+| **HU11** | Despacho zona primaria ≤ 45 min | 8 | Must | Jeronimo Duque / Jairo Jimenez | 1. Mapeo de barrios zona primaria (Pie de la Popa, Manga, Getsemaní, Torices, etc.).<br>2. Tarifa $0 (Envío gratis garantizado).<br>3. Barra de monitoreo regresivo de 45 min en panel administrativo. | [`class-shipping-zones.php`](wp-content/plugins/ecommerceboys-store/includes/class-shipping-zones.php), [`admin/index.php`](admin/index.php) | ✅ DONE |
 
 ---
 
@@ -119,11 +119,24 @@ gantt
 
 ---
 
+### Iteración de Cierre: Cumplimiento Legal CE, Seguridad de Pagos (Wompi) y SEO/SEM
+- **Fecha:** 28 de Noviembre de 2026
+- **Capacidad:** 16 Puntos de Historia (SP) | **Completados:** 16 SP (100%)
+- **Meta de Cierre:** Cumplimiento integral de normatividad CE Colombia (Ley 1480, Ley 1581, Ley 527, SIC), seguridad de checkout server-side + Wompi Sandbox y SEO/SEM.
+
+| ID | Historia de Usuario | SP | Prioridad | Responsable Principal | Tareas Técnicas Principales | Archivos Implementados | Estado |
+| :---: | :--- | :---: | :---: | :--- | :--- | :--- | :---: |
+| **HU22** | Centro legal CE Colombia y Habeas Data | 5 | Must | Equipo EcommerceBoys | 1. Apartado legal (`/terminos`, `/privacidad`, `/retracto`, `/pqrs`).<br>2. Radicador PQRS/ARCO y enlace SIC.<br>3. Consent Mode v2 y checkbox sin pre-marcar. | [`public/legal.php`](public/legal.php), [`api/pqrs.php`](api/pqrs.php), [`public/index.php`](public/index.php) | ✅ DONE |
+| **HU23** | Seguridad checkout y Wompi Sandbox | 8 | Must | Equipo EcommerceBoys | 1. Endpoint `POST /api/orders.php` con cálculo y cupón en servidor.<br>2. Pasarela Wompi Sandbox in-page con firma SHA-256 y webhook.<br>3. Puntos persistentes por teléfono y `pin_hash`. | [`api/orders.php`](api/orders.php), [`class-payment-wompi.php`](wp-content/plugins/ecommerceboys-store/includes/class-payment-wompi.php), [`api/wompi-webhook.php`](api/wompi-webhook.php) | ✅ DONE |
+| **HU24** | SEO técnico y SEM (Google Ads) | 3 | Should | Equipo EcommerceBoys | 1. `/robots.txt`, `/sitemap.xml`, canonical y Open Graph.<br>2. JSON-LD `GroceryStore` y `Product`.<br>3. Google Ads `AW-` + Meta CAPI HTTP real. | [`index.php`](index.php), [`class-ga4-analytics.php`](wp-content/plugins/ecommerceboys-store/includes/class-ga4-analytics.php), [`class-meta-ads-qr.php`](wp-content/plugins/ecommerceboys-store/includes/class-meta-ads-qr.php) | ✅ DONE |
+
+---
+
 ## 3. Resumen de Velocidad y Cumplimiento
 
 ```
-Puntos Planificados: 116 SP  ──────►  116 SP Implementados (100.0%)
-Historias Totales:   21 HUs  ──────►   21 HUs Finalizadas  (100.0%)
-Tiempo de Ciclo:     4 Sprints ────►    4 Sprints Completados
+Puntos Planificados: 132 SP  ──────►  132 SP Implementados (100.0%)
+Historias Totales:   24 HUs  ──────►   24 HUs Finalizadas  (100.0%)
+Tiempo de Ciclo:     4 Sprints + Cierre ────► 100% Completado
 Definición de Hecho: 100% de criterios de aceptación verificados y suite de pruebas superada.
 ```

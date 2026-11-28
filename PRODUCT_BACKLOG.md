@@ -4,7 +4,7 @@
 > **Metodología de Estimación y Priorización:** MoSCoW & Escala Fibonacci (1, 2, 3, 5, 8, 13)  
 > **Sprint Planning:** 4 Sprints × 5 Días Hábiles (20 días hábiles en total)  
 > **Capacidad del Equipo:** 29 Puntos por Sprint  
-> **Alcance Total:** 21 Historias de Usuario | 116 Puntos de Historia (SP)  
+> **Alcance Total:** 24 Historias de Usuario | 132 Puntos de Historia (SP)  
 > **Fecha de Entrega Final:** 1 de Diciembre (1DIC)
 
 ---
@@ -13,10 +13,10 @@
 
 | Métrica Clave | Valor Planificado | Descripción |
 | :--- | :--- | :--- |
-| **Historias de Usuario** | **21** | Total de requerimientos funcionales y operacionales |
-| **Puntos de Historia Totales** | **116 pts** | Estimación total mediante secuencia Fibonacci |
-| **Velocidad / Capacidad** | **29 pts / sprint** | Ritmo de desarrollo uniforme en 4 sprints |
-| **Estructura Temporal** | **4 × 5 sprints** | 4 sprints de 5 días hábiles cada uno |
+| **Historias de Usuario** | **24** | Total de requerimientos funcionales, legales, de seguridad y SEO/SEM |
+| **Puntos de Historia Totales** | **132 pts** | Estimación total mediante secuencia Fibonacci |
+| **Velocidad / Capacidad** | **29 pts / sprint (+16 pts cierre)** | Ritmo de desarrollo en 4 sprints + iteración de cumplimiento |
+| **Estructura Temporal** | **4 × 5 sprints + cierre** | 4 sprints de 5 días hábiles + cierre integral |
 | **Hito de Entrega Final** | **1DIC** | Puesta en producción y entrega final del sistema |
 
 ---
@@ -65,6 +65,9 @@ La siguiente tabla refleja fielmente el backlog ordenado por prioridad según la
 | **19** | **HU20** | Optimización del embudo de conversión | E5 | **Should** | 5 | **S4** |
 | **20** | **HU18** | Programa de puntos por WhatsApp | E4 | **Could** | 8 | **S4** |
 | **21** | **HU21** | Criterios de expansión del radio a 2,0 km | E5 | **Could** | 3 | **S4** |
+| **22** | **HU22** | Centro legal CE Colombia y Política Habeas Data | E2 | **Must** | 5 | **Cierre** |
+| **23** | **HU23** | Seguridad checkout server-side y Wompi Sandbox | E2 | **Must** | 8 | **Cierre** |
+| **24** | **HU24** | SEO técnico (Sitemap/JSON-LD) y SEM Google Ads | E4 | **Should** | 3 | **Cierre** |
 
 ---
 
@@ -351,6 +354,37 @@ gantt
      - Calificación de satisfacción del cliente ≥ 4.7 / 5.
      - Margen operacional positivo tras costo de flete.
   2. Calculador / evaluador interactivo que emite un semáforo de viabilidad (`No Apto`, `En Observación`, `Listo para Expansión`).
+
+---
+
+### ITERACIÓN DE CIERRE: Cumplimiento Legal, Pagos Online y SEO/SEM (16 Pts)
+
+#### [HU22] Centro Legal CE Colombia y Política de Protección de Datos (Habeas Data)
+- **Épica:** E2 · Pedidos y Pagos por WhatsApp
+- **Prioridad:** Must Have | **Estimación:** 5 SP
+- **Descripción:** *Como* consumidor colombiano, *quiero* consultar los Términos y Condiciones, Política de Protección de Datos (Ley 1581/2012), Derecho de Retracto y Reversión de Pago (Ley 1480/2011), Canal PQRS y enlace a la SIC antes de autorizar mi compra, *para* contar con garantías legales plenas.
+- **Criterios de Aceptación:**
+  1. Apartado legal accesible en `/terminos`, `/privacidad`, `/retracto` y `/pqrs` con razón social, NIT, sede Cartagena y derechos ARCO.
+  2. Casilla de aceptación sin pre-marcar en el checkout + banner Consent Mode v2 activo.
+  3. Radicador PQRS con código único persistido en `data/store_data.json`.
+
+#### [HU23] Validación Server-Side de Pedidos y Pasarela Wompi Sandbox
+- **Épica:** E2 · Pedidos y Pagos por WhatsApp
+- **Prioridad:** Must Have | **Estimación:** 8 SP
+- **Descripción:** *Como* administrador y comprador, *quiero* que los totales, cupones, stock y fiado se validen en el servidor y poder simular pagos anticipados mediante Wompi Sandbox dentro de la página, *para* evitar manipulaciones y ofrecer pagos electrónicos seguros.
+- **Criterios de Aceptación:**
+  1. Endpoint `POST /api/orders.php` que recalcula precios/envío/cupones y valida consentimiento Habeas Data en backend.
+  2. Módulo `EcommerceBoys_Payment_Wompi` con firma de integridad SHA-256, modal in-page Wompi Sandbox y webhook `X-Event-Checksum`.
+  3. Saldo de puntos WhatsApp persistido y consultable desde `loyalty_accounts`.
+
+#### [HU24] Estrategia SEO Técnico y SEM (Google Ads)
+- **Épica:** E4 · Adquisición y Fidelización
+- **Prioridad:** Should Have | **Estimación:** 3 SP
+- **Descripción:** *Como* encargado de marketing, *quiero* contar con `robots.txt`, `sitemap.xml`, etiquetas Open Graph, JSON-LD `GroceryStore`/`Product`, Meta CAPI real y configuración Google Ads `AW-`, *para* captar demanda orgánica y de búsqueda local en Cartagena.
+- **Criterios de Aceptación:**
+  1. Rutas `/robots.txt` y `/sitemap.xml` dinámicas desde `index.php`.
+  2. Metadatos dinámicos y canonical por categoría/producto en `public/index.php`.
+  3. Configuración de `google_ads_id` y `google_ads_conversion_label` en `/admin/` + ficha técnica SEM.
 
 ---
 

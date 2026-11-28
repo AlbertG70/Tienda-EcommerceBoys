@@ -62,12 +62,26 @@ class EcommerceBoys_Payment_COD_Nequi {
                 ),
                 'verified' => false
             ];
+        } elseif ($method === 'fiado') {
+            return [
+                'method' => 'fiado',
+                'title' => 'Mi Cuenta Vecino (Fiado Digital)',
+                'instructions' => 'Pago cargado a tu cupo vecino autorizado para corte quincenal (días 15 y 30).',
+                'verified' => false
+            ];
+        } elseif ($method === 'wompi') {
+            return [
+                'method' => 'wompi',
+                'title' => 'Pago en Línea Wompi (Sandbox)',
+                'instructions' => 'Pago anticipado procesado mediante pasarela Wompi (Tarjeta, Nequi o PSE).',
+                'verified' => false
+            ];
         }
 
         return [
             'method' => 'desconocido',
             'title' => 'Método no válido',
-            'error' => 'Seleccione Efectivo o Nequi'
+            'error' => 'Seleccione Efectivo, Nequi, Fiado o Wompi'
         ];
     }
 }

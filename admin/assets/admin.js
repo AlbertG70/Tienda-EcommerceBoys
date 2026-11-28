@@ -1,5 +1,5 @@
 /**
- * Tienda EcommerceBoys — Centro de Control Operativo JS
+ * Tienda Los Duques — Centro de Control Operativo JS
  * 
  * Implementa funcionalidades interactivas para:
  * - [HU01, HU04, HU05] POS Loyverse & Paridad de Precios
@@ -522,6 +522,8 @@
         config: {
           measurement_id: document.getElementById('ga4MeasurementId')?.value.trim(),
           gtm_id: document.getElementById('ga4GtmId')?.value.trim(),
+          google_ads_id: document.getElementById('ga4GoogleAdsId')?.value.trim(),
+          google_ads_conversion_label: document.getElementById('ga4GoogleAdsLabel')?.value.trim(),
           api_secret: document.getElementById('ga4ApiSecret')?.value.trim(),
           clear_api_secret: document.getElementById('ga4ClearSecret')?.checked || false,
           funnel_view_mode: document.getElementById('ga4FunnelMode')?.value || 'hybrid',

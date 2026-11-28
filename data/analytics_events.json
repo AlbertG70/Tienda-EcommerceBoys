@@ -1,8 +1,8 @@
 {
     "schema_version": 1,
-    "updated_at": "2026-11-28T16:12:15+00:00",
+    "updated_at": "2026-11-28T19:14:40+00:00",
     "totals": {
-        "total_events": 2,
+        "total_events": 3,
         "page_view": 1,
         "view_item_list": 1,
         "select_item": 0,
@@ -16,10 +16,10 @@
         "add_shipping_info": 0,
         "add_payment_info": 0,
         "select_promotion": 0,
-        "purchase": 0,
+        "purchase": 1,
         "generate_lead": 0,
         "sign_up": 0,
-        "revenue_cop": 0
+        "revenue_cop": 26500
     },
     "sessions": {
         "1795882335": {
@@ -30,22 +30,41 @@
                 "page_view": true,
                 "view_item_list": true
             }
+        },
+        "srv_2026112819": {
+            "first_seen": "2026-11-28T19:14:40+00:00",
+            "last_seen": "2026-11-28T19:14:40+00:00",
+            "source": "directo",
+            "steps": {
+                "purchase": true
+            }
         }
     },
-    "products": [],
+    "products": {
+        "COMBO-DESAYUNO": {
+            "id": "COMBO-DESAYUNO",
+            "name": "Combo Desayuno Familiar",
+            "category": "general",
+            "views": 0,
+            "add_to_cart": 0,
+            "purchases": 1,
+            "revenue_cop": 28500
+        }
+    },
     "searches": [],
     "traffic_sources": {
         "directo|(none)|-": {
             "source": "directo",
             "medium": "(none)",
             "campaign": "-",
-            "events": 2,
+            "events": 3,
             "sessions": [
-                "1795882335"
+                "1795882335",
+                "srv_2026112819"
             ],
-            "sessions_count": 1,
-            "purchases": 0,
-            "revenue_cop": 0
+            "sessions_count": 2,
+            "purchases": 1,
+            "revenue_cop": 26500
         }
     },
     "payment_methods": {
@@ -55,26 +74,61 @@
     },
     "shipping_zones": {
         "primary": 0,
-        "secondary": 0,
+        "secondary": 1,
         "gps_detected": 0
     },
     "devices": {
         "mobile": 0,
-        "desktop": 2
+        "desktop": 3
     },
-    "coupons": [],
+    "coupons": {
+        "PRIMERACOMPRA5K": 1
+    },
     "daily": {
         "2026-11-28": {
-            "events": 2,
+            "events": 3,
             "view_item_list": 1,
             "view_item": 0,
             "add_to_cart": 0,
             "begin_checkout": 0,
-            "purchase": 0,
-            "revenue_cop": 0
+            "purchase": 1,
+            "revenue_cop": 26500
         }
     },
     "recent_events": [
+        {
+            "id": "ga4_7059765f55",
+            "timestamp": "2026-11-28T19:14:40+00:00",
+            "event_name": "purchase",
+            "client_id": "wa_srv.3009998877",
+            "session_id": "srv_2026112819",
+            "page_path": "\/api\/orders.php",
+            "device": "desktop",
+            "utm_source": "directo",
+            "utm_medium": "(none)",
+            "utm_campaign": "",
+            "params": {
+                "transaction_id": "EB-2611-952",
+                "value": 26500,
+                "shipping": 3000,
+                "discount": 5000,
+                "coupon": "PRIMERACOMPRA5K",
+                "currency": "COP",
+                "payment_type": "wompi",
+                "shipping_tier": "secondary",
+                "source_channel": "server_checkout",
+                "items_count": 1,
+                "items_preview": [
+                    {
+                        "id": "COMBO-DESAYUNO",
+                        "name": "Combo Desayuno Familiar",
+                        "qty": 1,
+                        "price": 28500
+                    }
+                ]
+            },
+            "mp_status": "local_only"
+        },
         {
             "id": "ga4_8ef9938d63",
             "timestamp": "2026-11-28T16:12:15+00:00",

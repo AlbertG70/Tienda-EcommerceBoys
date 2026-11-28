@@ -1,6 +1,6 @@
 <?php
 /**
- * Tienda EcommerceBoys — Catálogo Web Mobile-First & PWA
+ * Tienda Los Duques — Catálogo Web Mobile-First & PWA
  *
  * Implementa:
  * - [HU02] Catálogo web mobile-first
@@ -28,21 +28,122 @@ $plugin = EcommerceBoys_Store_Plugin::get_instance();
 $data_file = dirname(__DIR__) . '/data/store_data.json';
 $initial_data = file_exists($data_file) ? json_decode(file_get_contents($data_file), true) : [];
 $store = $initial_data['store'] ?? [];
+
+// [SEO] Metadatos dinámicos por categoría o producto
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost:8000';
+$proto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') ? 'https' : 'http';
+$base_url = "{$proto}://{$host}";
+
+$seo_title = ($store['name'] ?? 'Tienda Los Duques') . ' — Domicilios en menos de 45 min en Cartagena';
+$seo_desc = 'Tu tienda de barrio digital en Pie de la Popa, Cartagena. Víveres, abarrotes y combos familiares con despacho en menos de 45 min y pago contra entrega (Efectivo, Nequi, Fiado) o Wompi Sandbox.';
+$seo_canonical = $base_url . '/';
+$seo_image = $base_url . '/assets/images/products/COMBO-DESAYUNO.jpg';
+$seo_product = null;
+
+$req_prod = trim((string)($_GET['producto'] ?? ''));
+$req_cat = trim((string)($_GET['cat'] ?? ''));
+if ($req_prod !== '') {
+    foreach (($initial_data['products'] ?? []) as $p) {
+        if (($p['id'] ?? '') === $req_prod) {
+            $seo_product = $p;
+            $seo_title = $p['name'] . ' — $' . number_format((int)$p['price']) . ' COP | ' . ($store['name'] ?? 'Tienda Los Duques');
+            $seo_desc = ($p['description'] ?? $p['name']) . ' · Precio mostrador en Cartagena con entrega ≤ 45 min.';
+            $seo_canonical = $base_url . '/?producto=' . urlencode($p['id']);
+            if (!empty($p['image'])) {
+                $seo_image = $base_url . '/' . ltrim((string)$p['image'], '/');
+            }
+            break;
+        }
+    }
+} elseif ($req_cat !== '') {
+    foreach (($initial_data['categories'] ?? []) as $c) {
+        if (($c['id'] ?? '') === $req_cat) {
+            $cat_clean = trim(preg_replace('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{FE0F}]/u', '', (string)$c['name']));
+            $seo_title = $cat_clean . ' a domicilio en Cartagena | ' . ($store['name'] ?? 'Tienda Los Duques');
+            $seo_desc = 'Compra ' . $cat_clean . ' con paridad de precios de mostrador y domicilio express ≤ 45 min en Cartagena.';
+            $seo_canonical = $base_url . '/?cat=' . urlencode($c['id']);
+            break;
+        }
+    }
+}
+
+$schema_store = [
+    '@context' => 'https://schema.org',
+    '@type' => 'GroceryStore',
+    'name' => $store['name'] ?? 'Tienda Los Duques',
+    'description' => $seo_desc,
+    'url' => $base_url . '/',
+    'telephone' => $store['whatsapp_display'] ?? '+57 300 123 4567',
+    'priceRange' => '$',
+    'address' => [
+        '@type' => 'PostalAddress',
+        'streetAddress' => $store['address'] ?? 'Calle 29D # 21 - 45, Barrio Pie de la Popa',
+        'addressLocality' => 'Cartagena',
+        'addressRegion' => 'Bolívar',
+        'addressCountry' => 'CO',
+    ],
+    'geo' => [
+        '@type' => 'GeoCoordinates',
+        'latitude' => (float)($store['geo_lat'] ?? 10.4197),
+        'longitude' => (float)($store['geo_lng'] ?? -75.5356),
+    ],
+    'openingHours' => 'Mo-Su 07:00-21:00',
+];
+if ($seo_product !== null) {
+    $schema_product = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $seo_product['name'],
+        'description' => $seo_product['description'] ?? $seo_product['name'],
+        'sku' => $seo_product['sku'] ?? $seo_product['id'],
+        'gtin13' => $seo_product['barcode'] ?? null,
+        'image' => $seo_image,
+        'brand' => ['@type' => 'Brand', 'name' => $seo_product['brand'] ?? 'Tienda Los Duques'],
+        'offers' => [
+            '@type' => 'Offer',
+            'priceCurrency' => 'COP',
+            'price' => (int)$seo_product['price'],
+            'availability' => ((int)($seo_product['stock'] ?? 0) > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'url' => $seo_canonical,
+        ],
+    ];
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><?php echo htmlspecialchars($store['name'] ?? 'Tienda EcommerceBoys'); ?> — Domicilios en menos de 45 min</title>
-  <meta name="description" content="Tu tienda de barrio digital en Barranquilla. Víveres, abarrotes y combos familiares con despacho en menos de 45 min y pago contra entrega (Efectivo, Nequi o Fiado Digital).">
+  <title><?php echo htmlspecialchars($seo_title); ?></title>
+  <meta name="description" content="<?php echo htmlspecialchars($seo_desc); ?>">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="<?php echo htmlspecialchars($seo_canonical); ?>">
+
+  <!-- Open Graph & Twitter Card (SEO Social) -->
+  <meta property="og:type" content="<?php echo $seo_product ? 'product' : 'website'; ?>">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="<?php echo htmlspecialchars($store['name'] ?? 'Tienda Los Duques'); ?>">
+  <meta property="og:title" content="<?php echo htmlspecialchars($seo_title); ?>">
+  <meta property="og:description" content="<?php echo htmlspecialchars($seo_desc); ?>">
+  <meta property="og:url" content="<?php echo htmlspecialchars($seo_canonical); ?>">
+  <meta property="og:image" content="<?php echo htmlspecialchars($seo_image); ?>">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<?php echo htmlspecialchars($seo_title); ?>">
+  <meta name="twitter:description" content="<?php echo htmlspecialchars($seo_desc); ?>">
+  <meta name="twitter:image" content="<?php echo htmlspecialchars($seo_image); ?>">
+
+  <!-- Datos Estructurados Schema.org (JSON-LD) -->
+  <script type="application/ld+json"><?php echo json_encode($schema_store, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?></script>
+  <?php if (!empty($schema_product)): ?>
+  <script type="application/ld+json"><?php echo json_encode($schema_product, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?></script>
+  <?php endif; ?>
 
   <!-- PWA Manifest & App Icons -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#7C3AED">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="EcommerceBoys">
+  <meta name="apple-mobile-web-app-title" content="Tienda Los Duques">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,19 +152,7 @@ $store = $initial_data['store'] ?? [];
 
 <?php echo $plugin->ga4->render_head_snippet('store'); ?>
 
-  <!-- [HU15] Meta Pixel Code (1.5 km Geo-Targeted Campaigns) -->
-  <script>
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)}(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '1234567890123456');
-    fbq('track', 'PageView');
-  </script>
+<?php echo $plugin->marketing->render_meta_pixel_script(); ?>
 </head>
 <body>
 
@@ -78,8 +167,8 @@ $store = $initial_data['store'] ?? [];
       <div class="brand-box">
         <div class="brand-icon">EB</div>
         <div>
-          <div class="brand-title">Tienda <span>EcommerceBoys</span></div>
-          <div class="brand-sub"><?php echo htmlspecialchars($store['address'] ?? 'Calle 64 # 43 - 28 · Barrio Los Andes, Barranquilla'); ?></div>
+          <div class="brand-title">Tienda <span>Los Duques</span></div>
+          <div class="brand-sub"><?php echo htmlspecialchars($store['address'] ?? 'Calle 29D # 21 - 45 · Barrio Pie de la Popa, Cartagena'); ?></div>
         </div>
       </div>
       <div class="header-actions">
@@ -246,11 +335,11 @@ $store = $initial_data['store'] ?? [];
             <div class="form-grid-2">
               <div class="form-group">
                 <label class="form-label" for="customerNeighborhood">Barrio</label>
-                <input type="text" id="customerNeighborhood" class="form-control" placeholder="Ej: Los Andes, Boston...">
+                <input type="text" id="customerNeighborhood" class="form-control" placeholder="Ej: Pie de la Popa, Manga...">
               </div>
               <div class="form-group">
                 <label class="form-label" for="customerAddress">Dirección exacta *</label>
-                <input type="text" id="customerAddress" class="form-control" placeholder="Ej: Calle 64 # 43 - 28, Apto 201" required>
+                <input type="text" id="customerAddress" class="form-control" placeholder="Ej: Calle 29D # 21 - 45, Apto 201" required>
               </div>
             </div>
             <div class="form-group">
@@ -276,6 +365,11 @@ $store = $initial_data['store'] ?? [];
                 <strong>Fiado</strong>
                 <span>Cuenta vecino</span>
               </label>
+              <label class="payment-card-label">
+                <input type="radio" name="paymentMethod" value="wompi" style="display: none;">
+                <strong>Wompi</strong>
+                <span>Pago online</span>
+              </label>
             </div>
 
             <!-- Campo Dinámico: Cambio en Efectivo -->
@@ -300,6 +394,14 @@ $store = $initial_data['store'] ?? [];
               <div style="font-weight: 700; color: var(--deep); margin-bottom: 4px;">Cuenta Vecino — Fiado Digital Barrial</div>
               <div style="font-size: 12px; line-height: 1.55;">
                 Disponible para vecinos registrados de confianza. El pedido se despacha inmediatamente y se liquida en tu fecha de corte quincenal acordada (días 15 y 30).
+              </div>
+            </div>
+
+            <!-- [Wompi Sandbox] Campo Dinámico: Pago por adelantado -->
+            <div id="wompiPaymentDetails" class="payment-detail-panel" style="display: none;">
+              <div style="font-weight: 700; color: var(--deep); margin-bottom: 4px;">Wompi Sandbox — Pago Anticipado en Línea</div>
+              <div style="font-size: 12px; line-height: 1.55;">
+                Simula el pago por adelantado dentro de la página con <strong>Tarjeta, Nequi, PSE o Bancolombia</strong> bajo ambiente de pruebas (firma SHA-256). No se realizan cobros reales.
               </div>
             </div>
           </div>
@@ -328,9 +430,9 @@ $store = $initial_data['store'] ?? [];
             <!-- [Pilar 6] Cumplimiento Legal -->
             <div class="habeas-data-box">
               <label>
-                <input type="checkbox" id="habeasDataCheckbox" checked required>
+                <input type="checkbox" id="habeasDataCheckbox" required>
                 <span>
-                  Autorizo el tratamiento de mis datos personales (<strong>Ley 1581 de 2012 — Habeas Data</strong>) y acepto el <strong>Estatuto del Consumidor (Ley 1480 de 2011)</strong>.
+                  Autorizo expresamente el tratamiento de mis datos personales según la <a href="/privacidad" target="_blank" style="color:var(--primary);font-weight:600;">Política de Habeas Data (Ley 1581 de 2012)</a> y acepto los <a href="/terminos" target="_blank" style="color:var(--primary);font-weight:600;">Términos y Condiciones</a> y el <a href="/retracto" target="_blank" style="color:var(--primary);font-weight:600;">Derecho de Retracto y Reversión (Ley 1480 de 2011)</a>.
                 </span>
               </label>
             </div>
@@ -344,6 +446,50 @@ $store = $initial_data['store'] ?? [];
               Al enviar se compila el mensaje estructurado y se abre la conversación de WhatsApp con la tienda.
             </p>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- [Wompi Sandbox] Modal de Simulación de Pago Online -->
+  <div class="modal-overlay" id="wompiSandboxModal">
+    <div class="modal-drawer modal-narrow">
+      <div class="modal-header">
+        <div class="modal-title">Pasarela de Pago Wompi — Sandbox</div>
+        <button class="btn-close-modal" id="btnCloseWompiModal" type="button">Cancelar</button>
+      </div>
+      <div class="modal-body">
+        <div class="wompi-header-bar">
+          <div>
+            <div style="font-size:11px;color:var(--muted);">Pedido <strong id="wompiOrderId">#EB-000</strong> · Ref <code id="wompiRefCode">WMP-...</code></div>
+            <div style="font-size:20px;font-weight:700;color:var(--ink);" id="wompiAmountLabel">$0 COP</div>
+          </div>
+          <span class="wompi-env-pill">Sandbox Test</span>
+        </div>
+
+        <div class="form-section-title" style="margin-top:0;">Elige el medio de pago simulado</div>
+        <div class="wompi-method-tabs" id="wompiMethodTabs">
+          <button type="button" class="wompi-method-btn active" data-method="CARD">Tarjeta</button>
+          <button type="button" class="wompi-method-btn" data-method="NEQUI">Nequi App</button>
+          <button type="button" class="wompi-method-btn" data-method="PSE">PSE</button>
+          <button type="button" class="wompi-method-btn" data-method="BANCOLOMBIA_TRANSFER">Bancolombia</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="wompiSimulatedAccount" id="wompiSimulatedLabel">Número de tarjeta de prueba (Wompi Sandbox)</label>
+          <input type="text" id="wompiSimulatedAccount" class="form-control" value="4242 •••• •••• 4242">
+        </div>
+
+        <div class="wompi-sig-box">
+          <strong>Integridad SHA-256 verificada:</strong> <span id="wompiSignaturePreview">-</span><br>
+          <span>Ambiente de prueba sin débito real. Al aprobar, la orden queda conciliada automáticamente.</span>
+        </div>
+
+        <div id="wompiSandboxError" style="display:none;margin-bottom:12px;padding:10px 12px;background:var(--bad-bg);color:var(--bad);border:1px solid #FECACA;font-size:12px;font-weight:600;"></div>
+
+        <div class="wompi-actions-row">
+          <button type="button" class="btn-wompi-decline" id="btnWompiDecline">Simular pago rechazado</button>
+          <button type="button" class="btn-wompi-approve" id="btnWompiApprove">Simular pago aprobado ✓</button>
         </div>
       </div>
     </div>
@@ -436,13 +582,72 @@ $store = $initial_data['store'] ?? [];
     </div>
   </div>
 
+  <?php $legal = $store['legal'] ?? []; ?>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-title"><?php echo htmlspecialchars($legal['business_name'] ?? 'Tienda Los Duques S.A.S.'); ?></div>
+          <div class="footer-text">
+            NIT: <strong><?php echo htmlspecialchars($legal['nit'] ?? '901.845.320-4'); ?></strong><br>
+            Sede oficial: <?php echo htmlspecialchars(($store['address'] ?? 'Calle 29D # 21 - 45, Barrio Pie de la Popa') . ' · ' . ($store['city'] ?? 'Cartagena, Colombia')); ?><br>
+            WhatsApp: <?php echo htmlspecialchars($store['whatsapp_display'] ?? '+57 300 123 4567'); ?> · Correo: <?php echo htmlspecialchars($legal['pqrs_email'] ?? 'pqrs@tiendalosduques.co'); ?>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title">Términos, Datos y Consumidor</div>
+          <ul class="footer-links">
+            <li><a href="/terminos">Términos y Condiciones (Ley 1480 / 527)</a></li>
+            <li><a href="/privacidad">Política de Protección de Datos (Habeas Data — Ley 1581)</a></li>
+            <li><a href="/retracto">Derecho de Retracto y Reversión del Pago</a></li>
+            <li><a href="/pqrs">Canal PQRS y Derechos ARCO</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-title">Vigilancia y Seguridad en Pagos</div>
+          <ul class="footer-links">
+            <li><a href="<?php echo htmlspecialchars($legal['sic_url'] ?? 'https://www.sic.gov.co'); ?>" target="_blank" rel="noopener noreferrer">Superintendencia de Industria y Comercio (SIC)</a></li>
+            <li><a href="/terminos">Paridad de Precios y Garantía de Perecederos</a></li>
+            <li><a href="/retracto">Pagos Contra Entrega y Wompi Sandbox PCI</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <?php echo date('Y'); ?> <?php echo htmlspecialchars($legal['business_name'] ?? 'Tienda Los Duques S.A.S.'); ?> · Cartagena, Colombia</span>
+        <span>Comercio Electrónico Hiperlocal · Ley 1480 de 2011 · Ley 1581 de 2012</span>
+      </div>
+    </div>
+  </footer>
+
   <!-- Inyección de Datos Iniciales para el Catálogo -->
   <script>
     <?php
-      $public_initial_data = $initial_data;
-      unset($public_initial_data['ga4_config']);
+      $public_initial_data = [
+          'store' => [
+              'name' => $store['name'] ?? 'Tienda Los Duques',
+              'slogan' => $store['slogan'] ?? '',
+              'whatsapp_phone' => $store['whatsapp_phone'] ?? '573001234567',
+              'whatsapp_display' => $store['whatsapp_display'] ?? '+57 300 123 4567',
+              'nequi_phone' => $store['nequi_phone'] ?? '3001234567',
+              'address' => $store['address'] ?? '',
+              'city' => $store['city'] ?? 'Cartagena, Colombia',
+              'geo_lat' => $store['geo_lat'] ?? 10.4197,
+              'geo_lng' => $store['geo_lng'] ?? -75.5356,
+              'primary_radius_km' => $store['primary_radius_km'] ?? 1.5,
+              'secondary_radius_km' => $store['secondary_radius_km'] ?? 2.5,
+              'first_purchase_discount' => $store['first_purchase_discount'] ?? 5000,
+              'first_purchase_min_order' => $store['first_purchase_min_order'] ?? 25000,
+              'points_ratio_cop' => $store['points_ratio_cop'] ?? 1000,
+              'legal' => $store['legal'] ?? [],
+          ],
+          'shipping_zones' => $initial_data['shipping_zones'] ?? [],
+          'categories' => $initial_data['categories'] ?? [],
+          'products' => $initial_data['products'] ?? [],
+      ];
+      $wompi_public = $plugin->wompi->get_public_config();
     ?>
     window.STORE_INITIAL_DATA = <?php echo json_encode($public_initial_data, JSON_UNESCAPED_UNICODE); ?>;
+    window.WOMPI_PUBLIC_CONFIG = <?php echo json_encode($wompi_public, JSON_UNESCAPED_UNICODE); ?>;
   </script>
   <script src="assets/js/catalog.js"></script>
 

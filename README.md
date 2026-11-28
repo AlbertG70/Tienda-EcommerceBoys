@@ -1,6 +1,6 @@
 # 🛒 Manual de Usuario y Guía Operativa — Tienda EcommerceBoys
 > **Plataforma de Comercio Electrónico Hiperlocal y Domicilios en Menos de 45 Minutos**  
-> *Barrio Los Andes y Área Metropolitana de Barranquilla, Colombia*  
+> *Barrio Pie de la Popa y Área Metropolitana de Cartagena, Colombia*  
 > **Versión:** 1.2.0 (Producción / Arquitectura Ágil Scrum)
 
 ---

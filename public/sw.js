@@ -1,5 +1,5 @@
 /**
- * Service Worker — Tienda EcommerceBoys PWA
+ * Service Worker — Tienda Los Duques PWA
  * Estrategia de caché: Stale-While-Revalidate para navegación y Cache-First para recursos estáticos.
  */
 

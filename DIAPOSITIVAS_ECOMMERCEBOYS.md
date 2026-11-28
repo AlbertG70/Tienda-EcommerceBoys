@@ -6,7 +6,7 @@ description: Estructura en Markdown lista para generar diapositivas (Marp, Slide
 # 🛒 Tienda EcommerceBoys
 ## Comercio Electrónico Hiperlocal & Domicilios Express por WhatsApp
 
-- **Contexto:** Tienda de barrio digitalizada (Barrio Los Andes, Barranquilla, Colombia)
+- **Contexto:** Tienda de barrio digitalizada (Barrio Pie de la Popa, Cartagena, Colombia)
 - **Propuesta Central:** Mercado cotidiano a domicilio en **$\le$ 45 minutos**, al **mismo precio del mostrador** y sin fricción de pago
 - **Equipo:** EcommerceBoys Team
 
@@ -133,7 +133,7 @@ Tienda-EcommerceBoys/
 ## 📍 Checkout Inteligente, GPS y Pagos
 
 ### Cobertura Satelital Automática
-- Calcula la distancia geodésica (**fórmula de Haversine**) desde el celular del cliente hasta la tienda (`10.9878, -74.7889`).
+- Calcula la distancia geodésica (**fórmula de Haversine**) desde el celular del cliente hasta la tienda (`10.4197, -75.5356`, Pie de la Popa, Cartagena).
 - Asigna **Zona Primaria** ($\le$ 1.5 km, Envío GRATIS) o **Zona Secundaria** (1.5–2.5 km, \$3.000 COP).
 
 ### Incentivos, Recurrencia y Pagos

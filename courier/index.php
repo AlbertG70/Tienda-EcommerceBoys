@@ -1,6 +1,6 @@
 <?php
 /**
- * Portal Móvil para Repartidores Aliados — Tienda EcommerceBoys
+ * Portal Móvil para Repartidores Aliados — Tienda Los Duques
  * 
  * Implementa:
  * - [HU13] Flota de 3 mensajeros aliados independientes (Carlos, Andrés, Luisa)
@@ -53,11 +53,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                     $ord['courier_name'] = $current_courier['name'];
                 }
                 $ord['status'] = $new_status;
+                if ($voucher_ref !== '') {
+                    if (!preg_match('/^[A-Za-z0-9\-_]{4,80}$/', $voucher_ref)) {
+                        $action_error = 'La referencia de comprobante Nequi debe tener entre 4 y 80 caracteres alfanuméricos.';
+                        break;
+                    }
+                    if (!isset($ord['payment_details']) || !is_array($ord['payment_details'])) {
+                        $ord['payment_details'] = [];
+                    }
+                    $ord['payment_details']['voucher_ref'] = $voucher_ref;
+                }
                 if ($payment_reconciled) {
                     $ord['payment_reconciled'] = true;
-                }
-                if ($voucher_ref !== '' && isset($ord['payment_details'])) {
-                    $ord['payment_details']['voucher_ref'] = $voucher_ref;
+                    $ord['reconciled_at'] = date('c');
+                    $ord['reconciled_by'] = (string)($current_courier['id'] ?? 'courier');
                 }
                 $updated = true;
                 break;
@@ -105,7 +114,7 @@ $courier_initials = strtoupper(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Portal Repartidor — Tienda EcommerceBoys</title>
+  <title>Portal Repartidor — Tienda Los Duques</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/courier.css?v=2.0">
@@ -119,7 +128,7 @@ $courier_initials = strtoupper(
         <div class="courier-mark">EB</div>
         <div>
           <div class="courier-brand-title">Portal Repartidor</div>
-          <div class="courier-brand-sub">Tienda EcommerceBoys · flota aliada</div>
+          <div class="courier-brand-sub">Tienda Los Duques · flota aliada</div>
         </div>
       </div>
       <div class="hstats">
@@ -177,9 +186,9 @@ $courier_initials = strtoupper(
         <?php foreach ($my_orders as $ord):
           $is_delivered = ($ord['status'] === 'delivered');
           $is_transit   = ($ord['status'] === 'out_for_delivery');
-          $address_encoded = urlencode($ord['address'] . ', ' . $ord['neighborhood'] . ', Barranquilla, Colombia');
+          $address_encoded = urlencode($ord['address'] . ', ' . $ord['neighborhood'] . ', Cartagena, Colombia');
           $gmaps_url = "https://www.google.com/maps/dir/?api=1&destination={$address_encoded}";
-          $wa_text   = urlencode('¡Hola! Soy tu mensajero de Tienda EcommerceBoys. Voy en camino con tu pedido.');
+          $wa_text   = urlencode('¡Hola! Soy tu mensajero de Tienda Los Duques. Voy en camino con tu pedido.');
           $wa_phone  = preg_replace('/\D/', '', (string)($ord['customer_phone'] ?? ''));
           $wa_url    = "https://wa.me/{$wa_phone}?text={$wa_text}";
 

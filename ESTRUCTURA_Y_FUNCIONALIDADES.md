@@ -6,7 +6,7 @@ Documento de referencia técnica y funcional con la arquitectura completa, módu
 
 ## 1. Visión General y Propuesta de Valor
 
-**Tienda EcommerceBoys** digitaliza la operación completa de una tienda de barrio tradicional (ubicada en Barrio Los Andes, Barranquilla, Colombia) integrando catálogo web móvil, inventario sincronizado con punto de venta (**Loyverse POS**), cierre de ventas conversacional por **WhatsApp**, despacho logístico propio y analítica de negocio.
+**Tienda EcommerceBoys** digitaliza la operación completa de una tienda de barrio tradicional (ubicada en Barrio Pie de la Popa, Cartagena, Colombia) integrando catálogo web móvil, inventario sincronizado con punto de venta (**Loyverse POS**), cierre de ventas conversacional por **WhatsApp**, despacho logístico propio y analítica de negocio.
 
 ### Pilares de Propuesta de Valor
 * **Entrega Express Hiperlocal:** Despacho gratuito en **$\le$ 45 minutos** dentro de la Zona Primaria (radio $\le$ 1.5 km) y cobertura extendida en Zona Secundaria (radio 1.5 a 2.5 km) con tarifa plana de **\$3.000 COP**.
@@ -154,7 +154,7 @@ La lógica de negocio está encapsulada en `EcommerceBoys_Store_Plugin` (patrón
   * **Carrusel de 6 Categorías:** Filtrado instantáneo entre Combos Familiares, Abarrotes & Despensa, Lácteos & Huevos, Bebidas & Snacks, Aseo & Limpieza y Farmacia & Botiquín.
 * **Tarjetas de Producto Enriquecidas:** Muestran fotografía real del empaque, marca, presentación/unidad, cantidad exacta en stock, semáforo de disponibilidad (*Disponible* / *¡Últimas X!* / *Agotado*), etiqueta de ahorro en combos y sello de verificación *"✓ Precio mostrador"*.
 * **Canasta Persistente y 1-Click Reorder:** El carrito se guarda automáticamente en `localStorage`. Si el cliente ya compró antes, aparece un banner para cargar su último pedido en un solo toque.
-* **Autodetección GPS de Cobertura:** Al pulsar *"Detectar mi zona automáticamente por GPS"*, `catalog.js` calcula la distancia geodésica mediante la **fórmula de Haversine** respecto a la sede física (`10.9878, -74.7889`) y selecciona automáticamente Zona Primaria ($\le$ 1.5 km, gratis) o Zona Secundaria (\$3.000 COP).
+* **Autodetección GPS de Cobertura:** Al pulsar *"Detectar mi zona automáticamente por GPS"*, `catalog.js` calcula la distancia geodésica mediante la **fórmula de Haversine** respecto a la sede física (`10.4197, -75.5356`, Pie de la Popa, Cartagena) y selecciona automáticamente Zona Primaria ($\le$ 1.5 km, gratis) o Zona Secundaria (\$3.000 COP).
 * **Suscripción a Canasta Básica Quincenal:** Checkbox en el checkout para programar la repetición del mercado los días 15 y 30 de cada mes.
 * **Programa de Referidos ("Vecino Embajador"):** Detecta parámetros `?ref=telefono` en la URL para acreditar puntos al vecino que recomendó la tienda dentro del mensaje de pedido.
 * **Medios de Pago Contra Entrega:**

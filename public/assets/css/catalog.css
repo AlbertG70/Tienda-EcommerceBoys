@@ -1159,9 +1159,14 @@ body {
 
 .payment-selector-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   margin-bottom: 12px;
+}
+@media (max-width: 640px) {
+  .payment-selector-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 .payment-card-label {
   border: 1.5px solid var(--line);
@@ -1460,4 +1465,143 @@ body {
 }
 .btn-consent-accept {
   color: var(--primary);
+}
+
+/* Legal Footer */
+.site-footer {
+  margin-top: 48px;
+  background: #ffffff;
+  border-top: 1px solid var(--line);
+  padding: 28px 0 36px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 24px;
+}
+@media (max-width: 760px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+.footer-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.footer-text {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.footer-links a {
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+.footer-links a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.footer-bottom {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+/* Wompi Sandbox Modal */
+.wompi-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--tint);
+  border: 1px solid var(--tint-border);
+  margin-bottom: 16px;
+}
+.wompi-env-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  background: var(--deep);
+  color: #fff;
+  border-radius: var(--chip);
+}
+.wompi-method-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+@media (max-width: 600px) {
+  .wompi-method-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.wompi-method-btn {
+  padding: 10px 8px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: inherit;
+}
+.wompi-method-btn.active {
+  border-color: var(--primary);
+  background: #FBFAFF;
+  color: var(--deep);
+}
+.wompi-sig-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 16px;
+  word-break: break-all;
+}
+.wompi-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.btn-wompi-approve {
+  background: var(--ok);
+  color: #fff;
+  border: none;
+  padding: 13px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.btn-wompi-decline {
+  background: #fff;
+  color: var(--bad);
+  border: 1px solid #FECACA;
+  padding: 13px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
 }

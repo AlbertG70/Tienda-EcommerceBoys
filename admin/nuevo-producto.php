@@ -143,7 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Añadir Nuevo Artículo — Centro de Control EcommerceBoys</title>
+  <title>Añadir Nuevo Artículo — Tienda Los Duques</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -158,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     <div class="admin-brand">
       <div class="admin-mark">EB</div>
       <div>
-        <h1>Nuevo artículo — Tienda EcommerceBoys</h1>
+        <h1>Nuevo artículo — Tienda Los Duques</h1>
         <div class="admin-sub">Inventario digital · Paridad de precios · POS Loyverse</div>
       </div>
       <span class="badge-env"><i></i>Creador de artículos</span>
@@ -332,7 +332,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
                 <div class="form-field">
                   <label>Procedencia / Origen</label>
-                  <input type="text" name="origin" id="prodOrigin" placeholder="Ej: Barranquilla, Antioquia, Colombia...">
+                  <input type="text" name="origin" id="prodOrigin" placeholder="Ej: Cartagena, Antioquia, Colombia...">
                 </div>
               </div>
 

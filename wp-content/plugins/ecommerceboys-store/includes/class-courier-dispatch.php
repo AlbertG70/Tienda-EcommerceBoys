@@ -117,7 +117,7 @@ class EcommerceBoys_Courier_Dispatch {
                 '1. Separación estricta: Productos de aseo/químicos en bolsa sellada aparte de alimentos.',
                 '2. Protección de frágiles: Huevos, botellas de vidrio y galletas en la parte superior.',
                 '3. Cadena de frío: Lácteos y carnes frías empacados de último justo antes de la salida.',
-                '4. Sellado de seguridad: Cinta de garantía con logotipo de Tienda EcommerceBoys.',
+                '4. Sellado de seguridad: Cinta de garantía con logotipo de Tienda Los Duques.',
                 '5. Gasto asignado: $800 COP cargado automáticamente al costo operativo del pedido.'
             ]
         ];

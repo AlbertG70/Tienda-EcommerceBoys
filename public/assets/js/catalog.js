@@ -1,5 +1,5 @@
 /**
- * Tienda EcommerceBoys — Catálogo Mobile-First & Checkout WhatsApp
+ * Tienda Los Duques — Catálogo Mobile-First & Checkout WhatsApp
  * 
  * Implementa:
  * - [HU02] Catálogo web mobile-first
@@ -23,10 +23,10 @@
 (function () {
   'use strict';
 
-  // Coordenadas oficiales de la Tienda EcommerceBoys (Barrio Los Andes, Barranquilla)
+  // Coordenadas oficiales de Tienda Los Duques (Barrio Pie de la Popa, Cartagena)
   const STORE_LOCATION = {
-    lat: 10.9878,
-    lng: -74.7889
+    lat: Number(window.STORE_INITIAL_DATA?.store?.geo_lat || 10.4197),
+    lng: Number(window.STORE_INITIAL_DATA?.store?.geo_lng || -75.5356)
   };
 
   // Claves de almacenamiento local
@@ -112,8 +112,23 @@
     productDetailBody: document.getElementById('productDetailBody'),
     ga4ConsentBanner: document.getElementById('ga4ConsentBanner'),
     btnConsentAccept: document.getElementById('btnConsentAccept'),
-    btnConsentReject: document.getElementById('btnConsentReject')
+    btnConsentReject: document.getElementById('btnConsentReject'),
+    wompiSandboxModal: document.getElementById('wompiSandboxModal'),
+    btnCloseWompiModal: document.getElementById('btnCloseWompiModal'),
+    wompiOrderId: document.getElementById('wompiOrderId'),
+    wompiRefCode: document.getElementById('wompiRefCode'),
+    wompiAmountLabel: document.getElementById('wompiAmountLabel'),
+    wompiSignaturePreview: document.getElementById('wompiSignaturePreview'),
+    wompiMethodTabs: document.getElementById('wompiMethodTabs'),
+    wompiSimulatedLabel: document.getElementById('wompiSimulatedLabel'),
+    wompiSimulatedAccount: document.getElementById('wompiSimulatedAccount'),
+    wompiSandboxError: document.getElementById('wompiSandboxError'),
+    btnWompiApprove: document.getElementById('btnWompiApprove'),
+    btnWompiDecline: document.getElementById('btnWompiDecline')
   };
+
+  let activeWompiContext = null;
+  let activeWompiMethod = 'CARD';
 
   // Inicialización de la aplicación
   function init() {
@@ -133,13 +148,29 @@
       page_location: window.location.href
     }, { sendToGtag: false });
 
-    trackViewItemList('all', 'Catálogo Principal', state.products);
+    trackViewItemList(state.activeCategory, getCategoryLabel(state.activeCategory), getFilteredProducts());
+
+    // Deep-link SEO (?producto=ID)
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const prodParam = urlParams.get('producto');
+      if (prodParam) {
+        const idx = state.products.findIndex(p => p.id === prodParam);
+        if (idx >= 0) {
+          openProductDetailModal(prodParam, idx);
+        }
+      }
+    } catch (e) {}
   }
 
-  // Cargar parámetros UTM (volantes QR, Meta Ads) y referido (?ref=3012345678)
+  // Cargar parámetros UTM (volantes QR, Meta Ads), referido (?ref=3012345678) y categoría (?cat=...)
   function loadAttributionAndReferral() {
     try {
       const params = new URLSearchParams(window.location.search);
+      const catParam = params.get('cat');
+      if (catParam && state.categories.some(c => c.id === catParam)) {
+        state.activeCategory = catParam;
+      }
       const ref = params.get('ref');
       if (ref) {
         state.referrerPhone = ref.trim();
@@ -278,9 +309,9 @@
   // [HU02] Renderizar Píldoras de Categorías
   function renderCategoryPills() {
     if (!dom.categoryScroll) return;
-    let html = `<button class="cat-pill active" data-cat="all">Todos</button>`;
+    let html = `<button class="cat-pill ${state.activeCategory === 'all' ? 'active' : ''}" data-cat="all">Todos</button>`;
     state.categories.forEach(cat => {
-      html += `<button class="cat-pill" data-cat="${cat.id}">${escapeHtml(stripUiIcons(cat.name))}</button>`;
+      html += `<button class="cat-pill ${state.activeCategory === cat.id ? 'active' : ''}" data-cat="${cat.id}">${escapeHtml(stripUiIcons(cat.name))}</button>`;
     });
     dom.categoryScroll.innerHTML = html;
   }
@@ -481,7 +512,11 @@
 
     if (dom.totalAmount) dom.totalAmount.textContent = `$${formatNumber(total)} COP`;
     if (dom.btnSubmitOrder) {
-      dom.btnSubmitOrder.textContent = total > 0 ? `Pedir por WhatsApp · $${formatNumber(total)}` : 'Pedir por WhatsApp';
+      if (state.selectedPayment === 'wompi') {
+        dom.btnSubmitOrder.textContent = total > 0 ? `Pagar con Wompi Sandbox · $${formatNumber(total)}` : 'Pagar con Wompi Sandbox';
+      } else {
+        dom.btnSubmitOrder.textContent = total > 0 ? `Pedir por WhatsApp · $${formatNumber(total)}` : 'Pedir por WhatsApp';
+      }
     }
 
     // [HU08] Cálculo de cambio en efectivo
@@ -667,8 +702,8 @@
     recognition.start();
   }
 
-  // [HU06, HU07, Pilar 1, 3 y 6] Procesar y enviar pedido por WhatsApp
-  function submitOrderToWhatsApp() {
+  // [HU06, HU07, Pilar 1, 3 y 6] Procesar y validar pedido en servidor (WhatsApp o Wompi Sandbox)
+  async function submitOrderToWhatsApp() {
     const items = Object.entries(state.cart).map(([id, qty]) => {
       const prod = state.products.find(p => p.id === id);
       return { id: prod.id, name: prod.name, price: prod.price, qty };
@@ -679,9 +714,10 @@
       return;
     }
 
-    // [Pilar 6] Validación Obligatoria de Habeas Data (Ley 1581 de 2012)
+    // [Pilar 6] Validación Obligatoria de Habeas Data (Ley 1581 de 2012) y T&C (Ley 1480 de 2011)
     if (dom.habeasDataCheckbox && !dom.habeasDataCheckbox.checked) {
-      alert('Debes aceptar la autorización de tratamiento de datos personales (Ley 1581 de 2012) para que podamos despachar tu pedido.');
+      alert('Debes autorizar expresamente la Política de Protección de Datos (Ley 1581 de 2012) y aceptar los Términos y Condiciones para continuar.');
+      dom.habeasDataCheckbox.focus();
       return;
     }
 
@@ -697,114 +733,208 @@
       return;
     }
 
-    // Persistir datos del cliente para su próxima compra
     savePersistedCustomer({ name, phone, neighborhood, address });
 
     const subtotal = items.reduce((sum, item) => sum + (item.price * item.qty), 0);
     const shippingFee = (state.selectedZone === 'secondary') ? 3000 : 0;
     const discount = state.appliedCoupon ? state.appliedCoupon.discount : 0;
     const total = Math.max(0, subtotal + shippingFee - discount);
-
     const payingWith = (state.selectedPayment === 'efectivo') ? (parseInt(dom.payingWithInput?.value, 10) || total) : total;
-    const changeDue = Math.max(0, payingWith - total);
     const isSubscription = !!(dom.subscribeQuincenalCheckbox && dom.subscribeQuincenalCheckbox.checked);
 
-    // Generar ID único de pedido
-    const orderId = 'EB-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
-
-    const orderPayload = {
-      id: orderId,
+    const requestBody = {
+      action: 'create_order',
       customer_name: name,
       customer_phone: phone,
       zone: state.selectedZone,
-      neighborhood: neighborhood || (state.selectedZone === 'primary' ? 'Los Andes' : 'El Prado'),
-      address: address,
-      notes: notes,
-      items: items,
-      subtotal: subtotal,
-      shipping_fee: shippingFee,
-      discount: discount,
-      coupon_applied: state.appliedCoupon ? state.appliedCoupon.code : null,
-      total: total,
+      neighborhood: neighborhood || (state.selectedZone === 'primary' ? 'Pie de la Popa' : 'Centro Histórico'),
+      address,
+      notes,
+      items,
+      coupon_code: state.appliedCoupon ? state.appliedCoupon.code : '',
       payment_method: state.selectedPayment,
+      paying_with: payingWith,
       is_subscription: isSubscription,
       referrer_phone: state.referrerPhone,
-      payment_details: {
-        paying_with: payingWith,
-        change_due: changeDue
-      }
+      habeas_accepted: !!(dom.habeasDataCheckbox && dom.habeasDataCheckbox.checked)
     };
 
-    // [Pilar 1] Guardar último pedido para 1-Click Reorder
+    const originalBtnText = dom.btnSubmitOrder ? dom.btnSubmitOrder.textContent : '';
+    if (dom.btnSubmitOrder) {
+      dom.btnSubmitOrder.disabled = true;
+      dom.btnSubmitOrder.textContent = 'Validando pedido...';
+    }
+
+    try {
+      const resp = await fetch('/api/orders.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestBody)
+      });
+      const resData = await resp.json();
+
+      if (!resp.ok || !resData.success) {
+        alert(resData.message || 'No pudimos procesar tu pedido. Verifica los datos e intenta nuevamente.');
+        return;
+      }
+
+      const confirmedOrder = resData.order;
+      const waUrl = resData.whatsapp_url;
+
+      if (state.selectedPayment === 'wompi' && resData.wompi_checkout && resData.wompi_checkout.success) {
+        openWompiSandboxModal(confirmedOrder, resData.wompi_checkout, waUrl);
+        return;
+      }
+
+      finalizeOrderSuccess(confirmedOrder, waUrl, true);
+    } catch (err) {
+      alert('Error de comunicación con el servidor al validar el pedido. Verifica tu conexión e intenta nuevamente.');
+    } finally {
+      if (dom.btnSubmitOrder) {
+        dom.btnSubmitOrder.disabled = false;
+        dom.btnSubmitOrder.textContent = originalBtnText;
+      }
+    }
+  }
+
+  function finalizeOrderSuccess(orderPayload, waUrl, openWhatsApp = true) {
     try {
       localStorage.setItem(STORAGE_KEYS.lastOrder, JSON.stringify({
-        items: items,
-        total: total,
+        items: orderPayload.items,
+        total: orderPayload.total,
         date: new Date().toLocaleDateString('es-CO')
       }));
     } catch (e) {}
 
-    // [HU06] Construir mensaje estructurado de WhatsApp
-    const waNumber = state.store.whatsapp_phone || '573001234567';
-    const waText = buildOrderWhatsAppText(orderPayload);
-    const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`;
-
-    // [HU15, HU20] Rastrear eventos de compra/lead y consentimiento Habeas Data
-    if (dom.habeasDataCheckbox?.checked && getSavedConsent() !== 'denied') {
-      setAnalyticsConsent('granted', false);
-    }
-
-    if (isSubscription) {
+    if (orderPayload.is_subscription) {
       trackGA4Event('sign_up', {
         method: 'canasta_quincenal',
-        value: total,
+        value: orderPayload.total,
         currency: 'COP'
       }, { useBeacon: true });
     }
 
     trackGA4Event('purchase', {
-      transaction_id: orderId,
-      affiliation: state.store.name || 'Tienda EcommerceBoys',
-      value: total,
-      shipping: shippingFee,
-      discount: discount,
-      coupon: state.appliedCoupon ? state.appliedCoupon.code : undefined,
+      transaction_id: orderPayload.id,
+      affiliation: state.store.name || 'Tienda Los Duques',
+      value: orderPayload.total,
+      shipping: orderPayload.shipping_fee,
+      discount: orderPayload.discount,
+      coupon: orderPayload.coupon_applied || undefined,
       currency: 'COP',
-      payment_type: state.selectedPayment,
-      shipping_tier: state.selectedZone,
-      is_subscription: isSubscription ? 1 : 0,
-      referrer_phone: state.referrerPhone || undefined,
-      items: items.map((i, idx) => {
+      payment_type: orderPayload.payment_method,
+      shipping_tier: orderPayload.zone,
+      is_subscription: orderPayload.is_subscription ? 1 : 0,
+      referrer_phone: orderPayload.referrer_phone || undefined,
+      items: (orderPayload.items || []).map((i, idx) => {
         const prod = state.products.find(p => p.id === i.id) || i;
-        return buildGA4Item(prod, i.qty, idx, 'Checkout WhatsApp');
+        return buildGA4Item(prod, i.qty, idx, 'Checkout');
       })
     }, { useBeacon: true });
 
-    if (window.fbq) {
-      window.fbq('track', 'Purchase', {
-        value: total,
+    // [SEM] Conversión Google Ads si está configurada
+    const gaCfg = window.ECOMMERCEBOYS_GA4_CONFIG || {};
+    if (gaCfg.google_ads_id && gaCfg.google_ads_conversion_label && typeof window.gtag === 'function') {
+      window.gtag('event', 'conversion', {
+        send_to: `${gaCfg.google_ads_id}/${gaCfg.google_ads_conversion_label}`,
+        value: Number(orderPayload.total || 0),
         currency: 'COP',
-        content_type: 'product',
-        order_id: orderId
+        transaction_id: orderPayload.id
       });
     }
 
-    // [HU07] Mostrar pantalla de confirmación
+    if (window.fbq) {
+      window.fbq('track', 'Purchase', {
+        value: orderPayload.total,
+        currency: 'COP',
+        content_type: 'product',
+        order_id: orderPayload.id
+      });
+    }
+
     showOrderConfirmation(orderPayload, waUrl);
+    if (openWhatsApp && waUrl) {
+      window.open(waUrl, '_blank');
+    }
 
-    // Abrir WhatsApp en pestaña nueva o app
-    window.open(waUrl, '_blank');
-
-    // Vaciar carrito
     state.cart = {};
+    state.appliedCoupon = null;
     savePersistedCart();
     updateCartUI();
-    dom.cartModal.classList.remove('active');
+    dom.cartModal?.classList.remove('active');
+  }
+
+  function openWompiSandboxModal(orderPayload, wompiCheckout, fallbackWaUrl) {
+    activeWompiContext = { order: orderPayload, wompi: wompiCheckout, waUrl: fallbackWaUrl };
+    if (dom.wompiOrderId) dom.wompiOrderId.textContent = orderPayload.id;
+    if (dom.wompiRefCode) dom.wompiRefCode.textContent = wompiCheckout.reference;
+    if (dom.wompiAmountLabel) dom.wompiAmountLabel.textContent = `$${formatNumber(wompiCheckout.amount_cop)} COP`;
+    if (dom.wompiSignaturePreview) {
+      const sig = String(wompiCheckout.signature_integrity || '');
+      dom.wompiSignaturePreview.textContent = sig.slice(0, 22) + '...' + sig.slice(-12);
+    }
+    if (dom.wompiSandboxError) {
+      dom.wompiSandboxError.style.display = 'none';
+      dom.wompiSandboxError.textContent = '';
+    }
+    dom.cartModal?.classList.remove('active');
+    dom.wompiSandboxModal?.classList.add('active');
+  }
+
+  async function simulateWompiPayment(outcome) {
+    if (!activeWompiContext) return;
+    if (dom.wompiSandboxError) dom.wompiSandboxError.style.display = 'none';
+    if (dom.btnWompiApprove) dom.btnWompiApprove.disabled = true;
+    if (dom.btnWompiDecline) dom.btnWompiDecline.disabled = true;
+
+    try {
+      const resp = await fetch('/api/orders.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'wompi_simulate',
+          reference: activeWompiContext.wompi.reference,
+          payment_method_type: activeWompiMethod,
+          outcome,
+          label: dom.wompiSimulatedAccount ? dom.wompiSimulatedAccount.value.trim() : activeWompiMethod
+        })
+      });
+      const resData = await resp.json();
+      if (!resp.ok || !resData.success) {
+        if (dom.wompiSandboxError) {
+          dom.wompiSandboxError.textContent = resData.message || 'Error al simular transacción Wompi.';
+          dom.wompiSandboxError.style.display = 'block';
+        }
+        return;
+      }
+
+      if (!resData.payment_approved) {
+        if (dom.wompiSandboxError) {
+          dom.wompiSandboxError.textContent = resData.message || 'Pago rechazado en Wompi Sandbox. Puedes reintentar con otro método.';
+          dom.wompiSandboxError.style.display = 'block';
+        }
+        return;
+      }
+
+      dom.wompiSandboxModal?.classList.remove('active');
+      const finalOrder = resData.order || activeWompiContext.order;
+      const finalWaUrl = resData.whatsapp_url || activeWompiContext.waUrl;
+      finalizeOrderSuccess(finalOrder, finalWaUrl, false);
+      activeWompiContext = null;
+    } catch (e) {
+      if (dom.wompiSandboxError) {
+        dom.wompiSandboxError.textContent = 'Error de conexión al procesar la simulación Wompi.';
+        dom.wompiSandboxError.style.display = 'block';
+      }
+    } finally {
+      if (dom.btnWompiApprove) dom.btnWompiApprove.disabled = false;
+      if (dom.btnWompiDecline) dom.btnWompiDecline.disabled = false;
+    }
   }
 
   function buildOrderWhatsAppText(order) {
     const lines = [
-      `🛒 *NUEVO PEDIDO TIENDA ECOMMERCEBOYS* 🛒`,
+      `🛒 *NUEVO PEDIDO TIENDA LOS DUQUES* 🛒`,
       `═══════════════════════`,
       `🔖 *Pedido:* \`${order.id}\``,
       `👤 *Cliente:* ${order.customer_name}`,
@@ -849,7 +979,7 @@
 
     lines.push(`═══════════════════════`);
     lines.push(`🔒 *Consentimiento Legal:* Aceptado Habeas Data (Ley 1581/2012) y Ley 1480/2011.`);
-    lines.push(`¡Hola Tienda EcommerceBoys! Acabo de armar este pedido en el catálogo web. ¿Me confirman recepción y tiempo de entrega? ¡Gracias!`);
+    lines.push(`¡Hola Tienda Los Duques! Acabo de armar este pedido en el catálogo web. ¿Me confirman recepción y tiempo de entrega? ¡Gracias!`);
 
     return lines.join('\n');
   }
@@ -862,9 +992,14 @@
 
     if (orderIdEl) orderIdEl.textContent = order.id;
     if (orderDetailsEl) {
-      let paymentLabel = `Efectivo (Cambio de $${formatNumber(order.payment_details.change_due)})`;
+      let paymentLabel = `Efectivo (Cambio de $${formatNumber(order.payment_details?.change_due || 0)})`;
       if (order.payment_method === 'nequi') paymentLabel = 'Nequi al recibir';
       if (order.payment_method === 'fiado') paymentLabel = 'Cuenta Vecino (Fiado Digital - Corte quincenal)';
+      if (order.payment_method === 'wompi') {
+        paymentLabel = (order.payment_status === 'APPROVED')
+          ? `Wompi Online (PAGADO · Ref ${escapeHtml(order.payment_details?.wompi_tx_id || '')})`
+          : 'Wompi Online (Pendiente)';
+      }
 
       orderDetailsEl.innerHTML = `
         <div>Total <strong>$${formatNumber(order.total)} COP</strong> · ${paymentLabel}</div>
@@ -876,24 +1011,44 @@
     dom.confirmationModal.classList.add('active');
   }
 
-  // [HU18] Consulta de puntos por WhatsApp
-  function queryCustomerPoints() {
+  // [HU18] Consulta real y persistente de puntos por WhatsApp
+  async function queryCustomerPoints() {
     const phone = dom.pointsPhoneInput?.value.trim();
     if (!phone) {
       alert('Por favor ingresa tu número de WhatsApp.');
       return;
     }
-    const clean = phone.replace(/\D/g, '');
-    const seed = clean.length ? parseInt(clean.slice(-4), 10) : 45;
-    const points = (seed % 140) + 20;
+
+    if (dom.btnQueryPoints) {
+      dom.btnQueryPoints.disabled = true;
+      dom.btnQueryPoints.textContent = 'Consultando...';
+    }
+
+    let points = 0;
+    let customerName = '';
+    try {
+      const resp = await fetch(`/api/orders.php?action=points&phone=${encodeURIComponent(phone)}`);
+      const resData = await resp.json();
+      if (resp.ok && resData.success) {
+        points = Number(resData.points || 0);
+        customerName = resData.customer_name || '';
+      }
+    } catch (e) {
+      points = 0;
+    } finally {
+      if (dom.btnQueryPoints) {
+        dom.btnQueryPoints.disabled = false;
+        dom.btnQueryPoints.textContent = 'Consultar saldo';
+      }
+    }
 
     dom.pointsResultBox.style.display = 'block';
     trackGA4Event('view_loyalty_points', { points_balance: points });
     dom.pointsResultBox.innerHTML = `
       <div class="saldobox">
-        <div class="lb">Saldo de puntos</div>
+        <div class="lb">Saldo de puntos${customerName ? ` · ${escapeHtml(customerName)}` : ''}</div>
         <div class="val">${points} pts</div>
-        <small>Acumulas 1 punto por cada $1.000 COP en compras</small>
+        <small>Acumulas 1 punto por cada $1.000 COP en compras confirmadas</small>
       </div>
     `;
 
@@ -934,7 +1089,7 @@
     const item = {
       item_id: product.id,
       item_name: product.name,
-      affiliation: state.store.name || 'Tienda EcommerceBoys',
+      affiliation: state.store.name || 'Tienda Los Duques',
       item_brand: product.brand || 'Genérico',
       item_category: product.category || 'general',
       item_variant: product.unit || undefined,
@@ -1085,10 +1240,15 @@
   }
 
   function initConsentBanner() {
-    try {
-      localStorage.setItem(STORAGE_KEYS.gaConsent, 'granted');
-    } catch (e) {}
-    if (dom.ga4ConsentBanner) {
+    const cfg = window.ECOMMERCEBOYS_GA4_CONFIG || {};
+    const saved = getSavedConsent();
+    if (saved === 'granted' || saved === 'denied') {
+      setAnalyticsConsent(saved, true);
+      return;
+    }
+    if (cfg.consent_mode_enabled && dom.ga4ConsentBanner) {
+      dom.ga4ConsentBanner.style.display = 'flex';
+    } else if (dom.ga4ConsentBanner) {
       dom.ga4ConsentBanner.style.display = 'none';
     }
   }
@@ -1186,7 +1346,7 @@
           </div>
         </div>
         <div class="detail-body-col">
-          <div class="detail-eyebrow">${escapeHtml(stripUiIcons(getCategoryLabel(product.category)))} · ${escapeHtml(product.brand || 'Tienda EcommerceBoys')}</div>
+          <div class="detail-eyebrow">${escapeHtml(stripUiIcons(getCategoryLabel(product.category)))} · ${escapeHtml(product.brand || 'Tienda Los Duques')}</div>
           <h2 class="detail-title">${escapeHtml(product.name)}</h2>
           <div class="detail-brand">${escapeHtml(product.brand || 'Tienda Selección')}${product.sku ? ` · SKU ${escapeHtml(product.sku)}` : ''}</div>
           <div class="detail-pricerow">
@@ -1344,7 +1504,7 @@
       });
     });
 
-    // [HU08 & Pilar 3] Selector de Método de Pago
+    // [HU08, Pilar 3 & Wompi Sandbox] Selector de Método de Pago
     document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
       radio.addEventListener('change', e => {
         state.selectedPayment = e.target.value;
@@ -1354,41 +1514,75 @@
         const cashDetails = document.getElementById('cashPaymentDetails');
         const nequiDetails = document.getElementById('nequiPaymentDetails');
         const fiadoDetails = document.getElementById('fiadoPaymentDetails');
+        const wompiDetails = document.getElementById('wompiPaymentDetails');
 
-        if (state.selectedPayment === 'efectivo') {
-          if (cashDetails) cashDetails.style.display = 'block';
-          if (nequiDetails) nequiDetails.style.display = 'none';
-          if (fiadoDetails) fiadoDetails.style.display = 'none';
-        } else if (state.selectedPayment === 'nequi') {
-          if (cashDetails) cashDetails.style.display = 'none';
-          if (nequiDetails) nequiDetails.style.display = 'block';
-          if (fiadoDetails) fiadoDetails.style.display = 'none';
-        } else if (state.selectedPayment === 'fiado') {
-          if (cashDetails) cashDetails.style.display = 'none';
-          if (nequiDetails) nequiDetails.style.display = 'none';
-          if (fiadoDetails) fiadoDetails.style.display = 'block';
-        }
+        if (cashDetails) cashDetails.style.display = (state.selectedPayment === 'efectivo') ? 'block' : 'none';
+        if (nequiDetails) nequiDetails.style.display = (state.selectedPayment === 'nequi') ? 'block' : 'none';
+        if (fiadoDetails) fiadoDetails.style.display = (state.selectedPayment === 'fiado') ? 'block' : 'none';
+        if (wompiDetails) wompiDetails.style.display = (state.selectedPayment === 'wompi') ? 'block' : 'none';
+
         updateCartUI();
         trackPaymentInfo();
       });
     });
+
+    // Wompi Sandbox Modal Events
+    dom.btnCloseWompiModal?.addEventListener('click', () => {
+      dom.wompiSandboxModal?.classList.remove('active');
+    });
+    dom.wompiMethodTabs?.addEventListener('click', e => {
+      const btn = e.target.closest('.wompi-method-btn');
+      if (!btn) return;
+      dom.wompiMethodTabs.querySelectorAll('.wompi-method-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeWompiMethod = btn.dataset.method || 'CARD';
+      if (dom.wompiSimulatedLabel && dom.wompiSimulatedAccount) {
+        if (activeWompiMethod === 'NEQUI') {
+          dom.wompiSimulatedLabel.textContent = 'Celular Nequi de prueba (Sandbox)';
+          dom.wompiSimulatedAccount.value = '3001234567';
+        } else if (activeWompiMethod === 'PSE') {
+          dom.wompiSimulatedLabel.textContent = 'Banco PSE simulado (Sandbox)';
+          dom.wompiSimulatedAccount.value = 'Banco que aprueba (Sandbox)';
+        } else if (activeWompiMethod === 'BANCOLOMBIA_TRANSFER') {
+          dom.wompiSimulatedLabel.textContent = 'Botón Bancolombia Sandbox';
+          dom.wompiSimulatedAccount.value = 'Cuenta Ahorros Sandbox';
+        } else {
+          dom.wompiSimulatedLabel.textContent = 'Número de tarjeta de prueba (Wompi Sandbox)';
+          dom.wompiSimulatedAccount.value = '4242 •••• •••• 4242';
+        }
+      }
+    });
+    dom.btnWompiApprove?.addEventListener('click', () => simulateWompiPayment('APPROVED'));
+    dom.btnWompiDecline?.addEventListener('click', () => simulateWompiPayment('DECLINED'));
 
     // [HU08] Cambio en efectivo
     dom.payingWithInput?.addEventListener('input', () => {
       updateCartUI();
     });
 
-    // [HU17] Aplicar cupón
-    dom.btnApplyCoupon?.addEventListener('click', () => {
+    // [HU17] Aplicar cupón (validación server-side de uso único y mínimo)
+    dom.btnApplyCoupon?.addEventListener('click', async () => {
       const code = dom.couponInput?.value.trim().toUpperCase();
       if (!code) return;
 
       const summary = getCartSummary();
+      const phone = document.getElementById('customerPhone')?.value.trim() || '';
 
-      if (code === 'PRIMERACOMPRA5K' || code === 'BIENVENIDA5K') {
-        if (summary.subtotal >= (state.store.first_purchase_min_order || 25000)) {
-          state.appliedCoupon = { code, discount: 5000 };
-          dom.couponMessage.textContent = 'Cupón aplicado: $5.000 COP de descuento (mínimo $25.000).';
+      try {
+        const resp = await fetch('/api/orders.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'validate_coupon',
+            coupon_code: code,
+            subtotal: summary.subtotal,
+            customer_phone: phone
+          })
+        });
+        const res = await resp.json();
+        if (res.valid) {
+          state.appliedCoupon = { code: res.code, discount: Number(res.discount || 5000) };
+          dom.couponMessage.textContent = res.message || 'Cupón aplicado: $5.000 COP de descuento.';
           dom.couponMessage.style.color = 'var(--ok)';
           if (dom.couponInput) {
             dom.couponInput.style.background = 'var(--ok-bg)';
@@ -1397,19 +1591,20 @@
             dom.couponInput.style.fontWeight = '600';
           }
           trackGA4Event('select_promotion', {
-            promotion_id: code,
+            promotion_id: res.code,
             promotion_name: 'Primera Compra $5.000',
             creative_slot: 'checkout_coupon',
-            coupon: code,
-            value: 5000,
+            coupon: res.code,
+            value: Number(res.discount || 5000),
             currency: 'COP'
           });
         } else {
-          dom.couponMessage.textContent = 'Este cupón requiere una compra mínima de $25.000 COP.';
+          state.appliedCoupon = null;
+          dom.couponMessage.textContent = res.message || 'El código ingresado no es válido.';
           dom.couponMessage.style.color = 'var(--bad)';
         }
-      } else {
-        dom.couponMessage.textContent = 'El código ingresado no es válido.';
+      } catch (err) {
+        dom.couponMessage.textContent = 'No se pudo validar el cupón en el servidor.';
         dom.couponMessage.style.color = 'var(--bad)';
       }
       updateCartUI();
