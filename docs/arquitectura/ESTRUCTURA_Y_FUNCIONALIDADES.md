@@ -80,11 +80,19 @@ Tienda-EcommerceBoys/
 │       ├── class-order-reconciliation.php    # Cuadre diario de caja (Efectivo vs Nequi) por orden y por repartidor
 │       └── class-kpi-analytics.php           # Tablero de KPIs mensuales, embudo GA4 de 5 etapas y evaluador de expansión a 2.0 km
 │
-└── Documentación del Proyecto
-    ├── README.md                       # Manual de usuario e instalación paso a paso
-    ├── PRODUCT_BACKLOG.md              # Especificación de las 5 épicas y 21 historias de usuario
-    ├── SPRINT_BACKLOG.md               # Planificación y desglose técnico de tareas de los 4 sprints
-    └── CHANGELOG.md                    # Historial de versiones y cambios implementados
+├── docs/                               # DOCUMENTACIÓN MAESTRA DEL PROYECTO
+│   ├── scrum/                          # Product Backlog, Sprint Backlog y Compilado Daily Scrum (PDF)
+│   ├── arquitectura/                   # Definición de tienda, estructura, registro de cambios y CHANGELOG
+│   └── presentacion/                   # Guion de diapositivas y presentación PPTX
+│
+├── artefactos/                         # ARTEFACTOS DE INTERFAZ, FLUJOS, TAXONOMÍAS Y REDISEÑO
+│   ├── 01-interfaces/                  # Especificaciones por pantalla y pestaña
+│   ├── 02-menus-navegacion-y-flujos/   # Mapas de menús, rutas y diagramas de flujo
+│   ├── 03-categorias-y-taxonomias/     # Catálogo 71 ítems, zonas, pagos, RFM y APIs
+│   ├── capturas/                       # 22 capturas reales de ejecución
+│   └── redesign-ecommerceboys/         # Prototipos HTML Minimalista Violeta
+│
+└── README.md                           # Manual de usuario e instalación paso a paso (raíz)
 ```
 
 ---

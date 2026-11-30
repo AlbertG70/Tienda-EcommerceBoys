@@ -30,7 +30,7 @@ if (
     || strpos($decoded_uri, '..') !== false
     || strpos($decoded_uri, '\\') !== false
     || preg_match('#/\.#', $decoded_uri)
-    || preg_match('#^/(data|scratch|wp-content)(/|$)#i', $decoded_uri)
+    || preg_match('#^/(data|docs|artefactos|scratch|wp-content)(/|$)#i', $decoded_uri)
     || preg_match('#^/(Dockerfile|entrypoint\.sh|railway\.toml|uploads\.ini|docker-compose\.yml|[^/]+\.md)$#i', $decoded_uri)
 ) {
     http_response_code(403);

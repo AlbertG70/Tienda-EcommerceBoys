@@ -226,4 +226,15 @@ Ambas suites deben reportar **100% de pruebas aprobadas sin errores**.
 * Todos los datos están centralizados en `data/store_data.json`, garantizando portabilidad instantánea, respaldo sencillo y compatibilidad tanto en entornos PHP puros como bajo contenedores Docker y WordPress.
 
 ---
+
+## 📚 Documentación y Artefactos del Proyecto
+
+| Carpeta | Contenido |
+| :--- | :--- |
+| **[`docs/scrum/`](docs/scrum/)** | [`PRODUCT_BACKLOG.md`](docs/scrum/PRODUCT_BACKLOG.md), [`SPRINT_BACKLOG.md`](docs/scrum/SPRINT_BACKLOG.md) y [`Compilado Daily Scrum - Tienda EcommerceBoys (morado).pdf`](docs/scrum/Compilado%20Daily%20Scrum%20-%20Tienda%20EcommerceBoys%20(morado).pdf) |
+| **[`docs/arquitectura/`](docs/arquitectura/)** | [`TIENDA_ECOMMERCEBOYS.md`](docs/arquitectura/TIENDA_ECOMMERCEBOYS.md), [`ESTRUCTURA_Y_FUNCIONALIDADES.md`](docs/arquitectura/ESTRUCTURA_Y_FUNCIONALIDADES.md), [`CAMBIOS_IMPLEMENTACION_TIENDA.md`](docs/arquitectura/CAMBIOS_IMPLEMENTACION_TIENDA.md) y [`CHANGELOG.md`](docs/arquitectura/CHANGELOG.md) |
+| **[`docs/presentacion/`](docs/presentacion/)** | [`DIAPOSITIVAS_ECOMMERCEBOYS.md`](docs/presentacion/DIAPOSITIVAS_ECOMMERCEBOYS.md) y [`Tienda_EcommerceBoys_Presentacion.pptx`](docs/presentacion/Tienda_EcommerceBoys_Presentacion.pptx) |
+| **[`artefactos/`](artefactos/README.md)** | Especificaciones de interfaces, menús/flujos, taxonomías, 22 capturas reales y rediseño Minimalista Violeta |
+
+---
 *Tienda EcommerceBoys — Tecnología hiperlocal al servicio del comercio vecinal.*

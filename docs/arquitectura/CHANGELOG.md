@@ -9,14 +9,14 @@ Todas las modificaciones notables de este proyecto están documentadas en este a
 ### Agregado (Implementación Completa de los 6 Pilares de Mejoras Estratégicas)
 
 - **Pilar 1: UX & Conversión Móvil Hiperlocal:**
-  - **PWA (Progressive Web App):** Creación de [`public/manifest.json`](public/manifest.json) y [`public/sw.js`](public/sw.js) con soporte offline, modo standalone, iconos adaptativos y Service Worker con caché inteligente (Cache-First para assets estáticos y Network-First para catálogo y precios).
+  - **PWA (Progressive Web App):** Creación de [`public/manifest.json`](../../public/manifest.json) y [`public/sw.js`](../../public/sw.js) con soporte offline, modo standalone, iconos adaptativos y Service Worker con caché inteligente (Cache-First para assets estáticos y Network-First para catálogo y precios).
   - **Autodetección Satelital GPS de Cobertura:** Integración de la API de Geolocalización del navegador y cálculo de distancia geodésica mediante la fórmula de Haversine con respecto a la tienda física en Pie de la Popa, Cartagena (Lat `10.4197`, Lng `-75.5356`). Selección automática de Zona Primaria (≤ 1.5 km, Envío GRATIS) o Zona Secundaria ($3.000 COP).
   - **Búsqueda por Voz (Web Speech API):** Botón con micrófono en la barra de búsqueda para dictado por voz en español colombiano (`es-CO`) y filtrado en tiempo real sin digitar.
   - **1-Click Reorder ("Repetir mi pedido anterior"):** Banner inteligente condicional en el catálogo que lee el último pedido almacenado en `localStorage` y permite cargarlo en la canasta con un solo toque.
   - **Canasta Persistente en `localStorage`:** Almacenamiento local automático de los artículos del carrito para no perder selecciones si el usuario cierra el navegador o cambia de aplicación.
 
 - **Pilar 2: Operaciones y Logística en Tiempo Real:**
-  - **Portal Web Exclusivo para Repartidores ([`courier/index.php`](courier/index.php)):** Aplicación móvil independiente para la flota de mensajeros (Carlos, Andrés y Luisa) optimizada para uso en motocicleta y bicicleta eléctrica.
+  - **Portal Web Exclusivo para Repartidores ([`courier/index.php`](../../courier/index.php)):** Aplicación móvil independiente para la flota de mensajeros (Carlos, Andrés y Luisa) optimizada para uso en motocicleta y bicicleta eléctrica.
   - **Autenticación Rápida por PIN de 4 Dígitos:** Acceso sin usuario ni contraseña mediante teclado numérico touch (PINs: Carlos `1101`, Andrés `2202`, Luisa `3303`).
   - **Navegación GPS Directa a Domicilio:** Botones de enlace profundo con Google Maps (`geo:` / `google.navigation`) y Waze (`waze://`) con un solo clic.
   - **Enlace de Contacto Inmediato:** Botón para chatear directamente por WhatsApp con el cliente que realizó la orden.
@@ -28,12 +28,12 @@ Todas las modificaciones notables de este proyecto están documentadas en este a
   - **Programa de Referidos "Vecino Embajador":** Detección automática de códigos de referido en la URL (`?ref=telefono`), acreditando puntos al cliente que recomendó la tienda en el mensaje de WhatsApp.
 
 - **Pilar 4: Arquitectura, Seguridad y Roles (RBAC):**
-  - **Endpoint Webhook en Tiempo Real para Loyverse POS ([`api/loyverse-webhook.php`](api/loyverse-webhook.php)):** Receptor de eventos `inventory.updated` y `receipt.created` con validación de firma secreta, actualización instantánea de stock y semáforos de disponibilidad.
+  - **Endpoint Webhook en Tiempo Real para Loyverse POS ([`api/loyverse-webhook.php`](../../api/loyverse-webhook.php)):** Receptor de eventos `inventory.updated` y `receipt.created` con validación de firma secreta, actualización instantánea de stock y semáforos de disponibilidad.
   - **Sistema de Roles y Control de Acceso:** Estructura de credenciales para Dueño (PIN `1234`), Cajero/Despachador (PIN `4321`) y Repartidores con permisos segmentados.
-  - **Enrutador Raíz Inteligente ([`index.php`](index.php)):** Servidor unificado que resuelve peticiones para `/public`, `/admin`, `/courier`, `/api` y los recursos `/manifest.json` y `/sw.js`.
+  - **Enrutador Raíz Inteligente ([`index.php`](../../index.php)):** Servidor unificado que resuelve peticiones para `/public`, `/admin`, `/courier`, `/api` y los recursos `/manifest.json` y `/sw.js`.
 
 - **Pilar 5: Analítica Avanzada y Medición:**
-  - **Meta Conversions API (CAPI Server-Side):** Despachador de eventos de servidor en [`class-meta-ads-qr.php`](wp-content/plugins/ecommerceboys-store/includes/class-meta-ads-qr.php) con deduplicación de eventos (`event_id`), hash SHA-256 de números telefónicos y resiliencia ante bloqueadores de anuncios.
+  - **Meta Conversions API (CAPI Server-Side):** Despachador de eventos de servidor en [`class-meta-ads-qr.php`](../../wp-content/plugins/ecommerceboys-store/includes/class-meta-ads-qr.php) con deduplicación de eventos (`event_id`), hash SHA-256 de números telefónicos y resiliencia ante bloqueadores de anuncios.
   - **Matriz de Segmentación RFM (Pestaña Admin):** Clasificación del padrón de 392 clientes en 4 segmentos estratégicos (Campeones ⭐, Leales Quincenales, En Riesgo de Abandono ⚠️, Nuevos Clientes) con playbooks de acción y botones para disparar campañas de WhatsApp Business.
 
 - **Pilar 6: Cumplimiento Legal y Normativo en Colombia:**
@@ -47,7 +47,7 @@ Todas las modificaciones notables de este proyecto están documentadas en este a
 ### Agregado (Expansión de Catálogo e Inventario Digital)
 - **Expansión del Catálogo a 40 Artículos con Especificaciones Completas:** Incorporación de 40 productos de consumo masivo para la canasta familiar y combos de ahorro, clasificados en las 5 categorías oficiales de la tienda.
 - **Especificaciones Técnicas por Artículo:** Cada uno de los 40 productos incluye código de barras EAN-13 (para lector Loyverse POS), SKU, marca, presentación comercial, peso/volumen neto, condición de conservación/almacenamiento, lugar de origen y descripción detallada.
-- **Módulo y Vista Administrativa para Creación de Artículos ([`admin/nuevo-producto.php`](admin/nuevo-producto.php)):**
+- **Módulo y Vista Administrativa para Creación de Artículos ([`admin/nuevo-producto.php`](../../admin/nuevo-producto.php)):**
   - Interfaz integral para el tendero y administradores con validación en tiempo real de paridad de precios (precio web vs mostrador Loyverse POS con botón de auto-igualación).
   - Autogeneración de códigos SKU correlativos y códigos de barras EAN-13 para pistolas ópticas.
   - Soporte completo para Combos Familiares con cálculo automático de porcentaje de ahorro y lista de ítems.
@@ -61,7 +61,7 @@ Todas las modificaciones notables de este proyecto están documentadas en este a
 ## [1.0.0] — 2026-11-10
 
 ### Agregado (Sprint 4: Business Intelligence, Fidelización y Expansión)
-- **[HU10] Trazabilidad y Conciliación Diaria de Caja:** Módulo [`class-order-reconciliation.php`](wp-content/plugins/ecommerceboys-store/includes/class-order-reconciliation.php) para cuadre de caja diario entre efectivo físico entregado por mensajeros y transferencias verificadas en Nequi, con desglose individual por mensajero aliado y control de pedidos pendientes.
+- **[HU10] Trazabilidad y Conciliación Diaria de Caja:** Módulo [`class-order-reconciliation.php`](../../wp-content/plugins/ecommerceboys-store/includes/class-order-reconciliation.php) para cuadre de caja diario entre efectivo físico entregado por mensajeros y transferencias verificadas en Nequi, con desglose individual por mensajero aliado y control de pedidos pendientes.
 - **[HU19] Tablero Mensual de KPIs:** Módulo ejecutivo en tiempo real con tarjetas de métricas para ventas totales ($14.850.000 COP), volumen mensual (392 pedidos), ticket promedio (AOV $37.882 COP), tasa de cumplimiento SLA ≤ 45 min (94.2%), deducción de empaques ($313.600 COP) y retención barrial (46.5%).
 - **[HU20] Optimización del Embudo de Conversión GA4:** Medición de comercio electrónico mejorado con 5 etapas (`view_item_list`, `view_item`, `add_to_cart`, `begin_checkout`, `purchase_whatsapp`), tasas de abandono entre pasos y recomendaciones automáticas de optimización de conversión.
 - **[HU18] Programa de Puntos por WhatsApp:** Motor de lealtad con acumulación de 1 punto por cada $1.000 COP en compras, consulta interactiva de saldo por número de celular y catálogo de recompensas canjeables ($1.500, $3.500 y $8.000 COP de descuento).

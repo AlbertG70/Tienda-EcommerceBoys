@@ -37,6 +37,11 @@
 2. [zonas-pagos-fidelizacion-rfm.md](./03-categorias-y-taxonomias/zonas-pagos-fidelizacion-rfm.md) — Zonas GPS/tarifas, métodos de pago/fiado, cupones, niveles de puntos WhatsApp, suscripciones, matriz RFM y criterios de expansión 2.0 km.
 3. [roles-apis-webhooks-analitica.md](./03-categorias-y-taxonomias/roles-apis-webhooks-analitica.md) — Roles RBAC, enrutamiento `index.php`, APIs GA4/Loyverse, PWA (`manifest.json`, `sw.js`), Meta Pixel/CAPI y categorías de mensajes WhatsApp.
 
+### 📁 `../docs/` — Documentación Maestra del Proyecto
+- **Scrum (`docs/scrum/`):** [PRODUCT_BACKLOG.md](../docs/scrum/PRODUCT_BACKLOG.md) · [SPRINT_BACKLOG.md](../docs/scrum/SPRINT_BACKLOG.md) · [Compilado Daily Scrum - Tienda EcommerceBoys (morado).pdf](../docs/scrum/Compilado%20Daily%20Scrum%20-%20Tienda%20EcommerceBoys%20(morado).pdf)
+- **Arquitectura (`docs/arquitectura/`):** [TIENDA_ECOMMERCEBOYS.md](../docs/arquitectura/TIENDA_ECOMMERCEBOYS.md) · [ESTRUCTURA_Y_FUNCIONALIDADES.md](../docs/arquitectura/ESTRUCTURA_Y_FUNCIONALIDADES.md) · [CAMBIOS_IMPLEMENTACION_TIENDA.md](../docs/arquitectura/CAMBIOS_IMPLEMENTACION_TIENDA.md) · [CHANGELOG.md](../docs/arquitectura/CHANGELOG.md)
+- **Presentación (`docs/presentacion/`):** [DIAPOSITIVAS_ECOMMERCEBOYS.md](../docs/presentacion/DIAPOSITIVAS_ECOMMERCEBOYS.md) · [Tienda_EcommerceBoys_Presentacion.pptx](../docs/presentacion/Tienda_EcommerceBoys_Presentacion.pptx)
+
 ---
 
 ## 3. Índice de Capturas Reales (`capturas/`)
